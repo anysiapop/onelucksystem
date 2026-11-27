@@ -101,7 +101,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .cc{min-height:52px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .cc.out{visibility:hidden}.cc.today{outline:1.5px solid var(--red)}.cc.sel{background:var(--pink2)}.cc:focus-visible{outline:2px solid var(--red)}
 .dots{display:flex;gap:3px;height:6px}.dt{width:6px;height:6px;border-radius:50%;display:inline-block}.dt.full{background:var(--red)}.dt.part{background:var(--pink)}.dt.ev{background:var(--burg)}
-#etext,#edate{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--burg);border-radius:20px;padding:8px 14px}
+#etext,#edate,#eext input{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--burg);border-radius:20px;padding:8px 14px}
 .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}@media(max-width:800px){.cols3{grid-template-columns:1fr}}
 .sumline{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg);margin:0 0 4px}.sumline b{color:var(--red);font-weight:400;font-size:30px}
 .wscroll{overflow-x:auto}.wgrid{display:grid;grid-template-columns:104px repeat(7,minmax(38px,1fr)) 70px;gap:8px 4px;align-items:center;min-width:600px}
@@ -129,6 +129,16 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 @media(prefers-reduced-motion:reduce){.jflash{animation:none;outline:2px solid var(--red);outline-offset:2px}}
 [data-jump][tabindex="-1"]:focus{outline:none}[data-jump][tabindex="-1"]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .oldnote{border-left:2px solid var(--pink);padding:2px 0 2px 14px;margin:6px 0 14px}
+/* quotes */
+.qt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.qt:first-child{border-top:0}
+.qt blockquote{margin:0;flex:1;min-width:0}.qt p{margin:0;font:italic 400 19px/1.45 'Bodoni Moda',serif;color:var(--ink);overflow-wrap:anywhere}
+.qt cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.qt .pmk{width:13px;height:13px;color:var(--red);margin-right:6px;vertical-align:-1px}
+.qb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}
+.qarch{margin-top:14px}.qarch summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}.qarch summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}.qt.arch p{font-size:16px;color:var(--mute)}
+@media(max-width:600px){.qt{flex-direction:column;gap:6px}.qb{justify-content:flex-start;max-width:none}}
+#eext label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .hero{margin:4px 0 0}#clover{width:min(210px,60vw);height:auto;display:block;margin:0 auto;overflow:visible}
 .sway{animation:sw 9s ease-in-out infinite;transform-origin:0 0}@keyframes sw{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
@@ -223,7 +233,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 </div>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Appearance" hidden><div class="dbox sbox" id="sbox"></div></div>
-<div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><input id="edate" type="date" aria-label="Date" hidden><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
+<div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><input id="edate" type="date" aria-label="Date" hidden><div id="eext"></div><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -613,7 +623,19 @@ function routine(t,title){const items=X().rt[t],m=(X().d[today()]||{})[t]||{};re
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP()),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
 return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
 +sec('Weekly & monthly care',REC.map(recRow).join('')+`<h4>New month plan · ${MON[+MP().slice(5)-1]}</h4><textarea data-xi="plan" placeholder="Recap the month in your journal, then write the plan for the new one here…">${esc(X().plan[MP()]||'')}</textarea>`)
-+sec('Cycle',`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`)}
++quotesSec()+sec('Cycle',`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`)}
+/* Quotes I live by: a list in core. Pinned quotes first, archived ones in a collapsed list at the bottom. */
+let QOPEN=false;
+const PINMK='<svg class="pmk" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.6 1.4 14.6 5.4 12.9 6.1 10.4 8.6 10.9 12 9.9 13 6.9 10 2.8 14.1 1.9 13.2 6 9.1 3 6.1 4 5.1 7.4 5.6 9.9 3.1z"/></svg>';
+function quotesSec(){const L=(X().quotes=X().quotes||[]),all=L.map((q,i)=>({...q,i})),act=all.filter(q=>!q.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||a.i-b.i),arch=all.filter(q=>q.arch);
+ const qb=q=>`<blockquote><p>${q.pin&&!q.arch?PINMK+'<span class="sr">Pinned. </span>':''}“${esc(q.t)}”</p>${q.a?`<cite>— ${esc(q.a)}</cite>`:''}</blockquote>`;
+ const row=q=>`<div class="qt" data-jump="q:${q.i}">${qb(q)}<div class="qb"><button class="mini wide" data-x="qpin" data-i="${q.i}" aria-pressed="${!!q.pin}">${q.pin?'Unpin':'Pin'}</button><button class="mini" data-x="qedit" data-i="${q.i}" aria-label="Edit quote">✎</button><button class="mini wide" data-x="qarch" data-i="${q.i}">Archive</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
+ const arow=q=>`<div class="qt arch">${qb(q)}<div class="qb"><button class="mini wide" data-x="qrest" data-i="${q.i}">Restore</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
+ return sec('Quotes I live by',(act.length?`<div>${act.map(row).join('')}</div>`:`<p class="mut">${arch.length?'Every quote is archived. Restore one below, or add a new one.':'Words that steady you. Pin your favourites to keep them on top.'}</p>`)
+  +`<div class="addrow"><input data-xe="qadd" data-qt placeholder="A quote you live by…" aria-label="Quote"><input data-xe="qadd" data-qa placeholder="Author (optional)" aria-label="Author" style="flex:0 1 200px;min-width:120px"><button class="pill" data-x="qaddb">Add</button></div>`
+  +(arch.length?`<details class="qarch"${QOPEN?' open':''}><summary>Archive (${arch.length})</summary>${arch.map(arow).join('')}</details>`:''))}
+function quoteAdd(row){const q=row.querySelector('[data-qt]'),a=row.querySelector('[data-qa]'),t=q.value.trim();if(!t){q.focus();return false}(X().quotes=X().quotes||[]).push({t,a:a.value.trim()});return true}
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qarch'))QOPEN=e.target.open},true);
 function tRel(){const R=[['rel_p','Partner'],['rel_f','Friends'],['rel_fam','Family'],['rel_c','Community']];return R.map(([k,l])=>sec(l,listUI(k,`Plan quality time with ${l.toLowerCase()}…`,{date:true})+strip([[LST(k).filter(i=>i.done).length,'done'],[LST(k).filter(i=>!i.done).length,'planned']]))).join('')+bdaySec()}
 /* --- Rhythm --- */
 const fmtT=s=>{s=Math.floor(s);return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
@@ -716,9 +738,13 @@ function flashJump(){if(JUMP){const j=JUMP;JUMP=null;const el=jumpEl(j);if(!el)r
 function oldNote(k){const n=X().d[k]||{};return `<div class="oldnote" data-jump="note"><h4>Note from ${new Date(k+'T00:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h4>${n.note?`<div class="vlog">${esc(n.note)}</div>`:''}${n.vlog?`<div class="vlog">${esc(n.vlog)}</div>`:''}<button class="mini wide" data-x="jnclose">Close</button></div>`}
 /* --- Edit dialog --- */
 let epend=null;
-function editOpen(label,val,cb,date){epend={cb};$('el').textContent=label;$('edate').hidden=date===undefined;$('edate').value=date||'';$('etext').value=val;$('edlg').hidden=false;$('etext').focus();$('etext').select()}
-function editClose(){$('edlg').hidden=true;epend=null}
-$('esave').addEventListener('click',()=>{const v=$('etext').value.trim();if(!v||!epend)return;epend.cb(v,$('edate').value);save();editClose();render()});
+/* ext: optional extra fields [{k,l (label),v,type,min,max,ph}]; their values reach cb as a third argument. cb may return false to keep the dialog open. */
+function editOpen(label,val,cb,date,ext){epend={cb};$('el').textContent=label;$('edate').hidden=date===undefined;$('edate').value=date||'';$('etext').value=val;
+ $('eext').innerHTML=(ext||[]).map(f=>`<label>${esc(f.l)}<input data-ek="${f.k}" type="${f.type||'text'}" value="${esc(f.v??'')}"${f.min!=null?` min="${f.min}"`:''}${f.max!=null?` max="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.type==='number'?' step="any" inputmode="decimal"':''}></label>`).join('');
+ $('edlg').hidden=false;$('etext').focus();$('etext').select()}
+function editClose(){$('edlg').hidden=true;$('eext').innerHTML='';epend=null}
+$('esave').addEventListener('click',()=>{const v=$('etext').value.trim();if(!v||!epend)return;const ex={};document.querySelectorAll('#eext [data-ek]').forEach(i=>{ex[i.dataset.ek]=i.value.trim()});if(epend.cb(v,$('edate').value,ex)===false)return;save();editClose();render()});
+$('eext').addEventListener('keydown',e=>{if(e.key==='Enter')$('esave').click();if(e.key==='Escape')editClose()});
 $('ecancel').addEventListener('click',editClose);
 $('etext').addEventListener('keydown',e=>{if(e.key==='Enter')$('esave').click();if(e.key==='Escape')editClose()});
 $('rplain').addEventListener('click',()=>{if(!pend)return;const p=pend;p.rm();save();dlgClose();render()});
@@ -865,6 +891,12 @@ else if(n==='tmr'){timerToggle()}
 else if(n==='log'){const i=b.parentElement.querySelector('input'),m=Math.round(+i.value);if(m>0)addWork(t,m);else return}
 else if(n==='spice'){spice(t,b);return}
 else if(n==='gen'){gen(ds.k,b);return}
+else if(n==='qaddb'){if(!quoteAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-qt]');if(q)q.focus();return}
+else if(n==='qpin'){const q=x_.quotes[+ds.i];q.pin=!q.pin}
+else if(n==='qarch'){x_.quotes[+ds.i].arch=true}
+else if(n==='qrest'){x_.quotes[+ds.i].arch=false}
+else if(n==='qedit'){const q=x_.quotes[+ds.i];editOpen('Quote',q.t,(v,d,ex)=>{q.t=v;q.a=ex.a||''},undefined,[{k:'a',l:'Author (optional)',v:q.a||''}]);return}
+else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];dlgOpen(q.t,'quote',()=>{L.splice(L.indexOf(q),1)});return}
 else if(n==='gdone'){x_.goals[+ds.i].done=!x_.goals[+ds.i].done}
 else if(n==='gdel'){const q=x_.goals[+ds.i];dlgOpen(q.t,'goal',()=>{x_.goals.splice(+ds.i,1)});return}
 else return;
@@ -891,6 +923,7 @@ else if(n==='radd'){const L=x_.rt[ds.t];if(!L.includes(v))L.push(v)}
 else if(n==='log'){const m=Math.round(+v);if(m>0)addWork(t,m);else return}
 else if(n==='chkadd'){chkList().push({id:'c'+Date.now(),t:v,m:Math.max(1,+(row.querySelector('input[type=number]')||{}).value||12),last:''})}
 else if(n==='bday'){const q=row.querySelector('input[type=date]');if(!dt)return;(x_.bdays=x_.bdays||[]).push({n:v,d:dt})}
+else if(n==='qadd'){if(!quoteAdd(row))return}
 else if(n==='goaladd'){x_.goals.push({h:row.querySelector('select').value,t:v,hrs:+(row.querySelector('input[type=number]')||{}).value||0})}
 else return;
 save();render();const q=document.querySelector(`[data-xe="${n}"]${ds.k?`[data-k="${ds.k}"]`:''}${ds.t?`[data-t="${ds.t}"]`:''}`);if(q)q.focus()}
