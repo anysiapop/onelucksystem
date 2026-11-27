@@ -219,7 +219,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ---- Supabase: paste your own values (Supabase > Project Settings > API).
-   Only the public "anon" key belongs here. Never put a service_role key in this file. ---- */
+   Only the public "anon" (publishable) key belongs here, never a secret key. ---- */
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 
@@ -235,37 +235,144 @@ const fixS=o=>{o=(o&&typeof o==='object')?o:{weeks:{}};if(!o.weeks)o.weeks={};re
 function getMeta(){try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}}
 function setMeta(m){try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}}
 function readLocal(){try{const r=localStorage.getItem(KEY);return r?fixS(JSON.parse(r)):null}catch(e){return null}}
-function save(){if(!USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setMeta({uid:USER.id,t:Date.now(),dirty:true});Sync.queue()}
+function cacheS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!USER)return;cacheS();const m=getMeta();setMeta({...(m.uid===USER.id?m:{h:{},loaded:[]}),uid:USER.id,t:Date.now(),dirty:true});Sync.queue()}
+/* ---- Rows: user_data holds one 'core' row plus one row per calendar year. In memory the app still works on one merged S. ---- */
+const ARCH='archive-before-split',YEAR_RE=/^(19|20)\d\d$/;
+const yOfKey=k=>{const m=/(\d{4})-\d\d/.exec(String(k));return m&&YEAR_RE.test(m[1])?m[1]:null};
+const yOfLog=l=>!l||typeof l!=='object'?null:l.d?yOfKey(l.d):(typeof l.t==='number'&&isFinite(l.t)?String(new Date(l.t).getFullYear()):null);
+/* date-keyed data: [parent ('' = top level), key, 'obj' keyed by date | 'arr' of dated items, year of a key or an item]. Week boards go by the year of their Monday. Anything without a date stays in core. */
+const ROW_DATED=[['x','d','obj',yOfKey],['x','rc','obj',yOfKey],['x','plan','obj',yOfKey],['','weeks','obj',yOfKey],
+ ['x','exp','arr',e=>e&&yOfKey(e.d)],['x','gas','arr',e=>e&&yOfKey(e.d)],['x','washes','arr',yOfKey],['x','log','arr',yOfLog],['','log','arr',yOfLog]];
+const host=(o,p,mk)=>!p?o:(o[p]&&typeof o[p]==='object'?o[p]:(mk?(o[p]={}):null));
+const clone=o=>JSON.parse(JSON.stringify(o===undefined?{}:o));
+/* an untouched week board is exactly what wk() creates on demand, so it is not saved (browsing an old month must not create a row) */
+const BLANK_WEEK='{"d":[{},{},{},{},{}],"meal":2,"hold":[]}',blankWeek=w=>!!w&&typeof w==='object'&&(JSON.stringify(w)===BLANK_WEEK||JSON.stringify({...w,hold:w.hold||[]})===BLANK_WEEK);
+const dropBlankWeeks=o=>{if(o&&o.weeks&&typeof o.weeks==='object')for(const k of Object.keys(o.weeks))if(blankWeek(o.weeks[k]))delete o.weeks[k];return o};
+function splitData(src){const core=dropBlankWeeks(clone(src)),years={};
+ for(const[p,k,kind,yof]of ROW_DATED){const h=host(core,p);if(!h)continue;const v=h[k];
+  if(kind==='obj'){if(!v||typeof v!=='object'||Array.isArray(v))continue;for(const key of Object.keys(v)){const y=yof(key);if(y){const t=host(years[y]=years[y]||{},p,1);(t[k]=t[k]||{})[key]=v[key];delete v[key]}}}
+  else{if(!Array.isArray(v))continue;const keep=[];for(const it of v){const y=yof(it);if(y){const t=host(years[y]=years[y]||{},p,1);(t[k]=t[k]||[]).push(it)}else keep.push(it)}h[k]=keep}}
+ return{core,years}}
+/* add a year row's entries into dst; with remoteWins a loaded entry replaces a same-key one created here meanwhile (e.g. an empty week placeholder) */
+function mergeYear(dst,row,remoteWins){for(const[p,k,kind]of ROW_DATED){const s=host(row||{},p);if(!s||s[k]==null)continue;const h=host(dst,p,1);
+  if(kind==='obj'){const d=h[k]=(h[k]&&typeof h[k]==='object'&&!Array.isArray(h[k]))?h[k]:{};for(const key of Object.keys(s[k]))if(remoteWins||!(key in d))d[key]=clone(s[k][key])}
+  else if(Array.isArray(s[k]))h[k]=(Array.isArray(h[k])?h[k]:[]).concat(clone(s[k]))}}
+function mergeData(sp){const out=clone(sp.core||{});Object.keys(sp.years||{}).sort().forEach(y=>mergeYear(out,sp.years[y],false));return fixS(out)}
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const hsh=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length};
+const rowHash=d=>hsh(canon(d||{}));
+/* same content: dated lists may come back in a different order, empty collections count as absent */
+function sameData(a,b){const n=o=>{const c=dropBlankWeeks(clone(o||{}));for(const[p,k,kind]of ROW_DATED){const h=host(c,p);if(!h||h[k]==null)continue;if(kind==='arr'&&Array.isArray(h[k]))h[k]=h[k].map(canon).sort();if(typeof h[k]==='object'&&!Object.keys(h[k]).length)delete h[k]}if(c.x&&!Object.keys(c.x).length)delete c.x;return canon(c)};return n(a)===n(b)}
+function dataCounts(o){const x=(o&&o.x)||{};return{days:Object.keys(x.d||{}).length,weeks:Object.values((o&&o.weeks)||{}).filter(w=>!blankWeek(w)).length,lists:Object.keys(x.lists||{}).length,listItems:Object.values(x.lists||{}).reduce((a,l)=>a+(Array.isArray(l)?l.length:0),0),images:imgRefs(o||{}).length,exp:(x.exp||[]).length,gas:(x.gas||[]).length,washes:(x.washes||[]).length,log:((o&&o.log)||[]).length+(x.log||[]).length}}
+/* every day record, list and image reference must survive the split, and the whole content must match */
+function checkSplit(a,b){if(canon(dataCounts(a))!==canon(dataCounts(b)))return false;
+ const da=(a.x&&a.x.d)||{},db=(b.x&&b.x.d)||{};for(const k of Object.keys(da))if(canon(da[k])!==canon(db[k]))return false;
+ const la=(a.x&&a.x.lists)||{},lb=(b.x&&b.x.lists)||{};for(const k of Object.keys(la))if(canon(la[k])!==canon(lb[k]))return false;
+ if(imgRefs(a).map(r=>r.v).sort().join('|')!==imgRefs(b).map(r=>r.v).sort().join('|'))return false;
+ return sameData(a,b)}
 const SB=(window.supabase&&!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
  /* keepalive lets the last save finish while the page closes (browsers cap keepalive bodies at 64 KB) */
  global:{fetch:(u,o)=>fetch(u,Sync.keep&&o&&typeof o.body==='string'&&o.body.length<60000?{...o,keepalive:true}:o)}}):null;
-const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,keep:false,
+const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,keep:false,loading:null,blocked:false,
+ years:new Map(),failed:new Map(),periods:null,allP:null,archSize:null,
  status(t){const e=document.getElementById('sync');if(e)e.textContent=t},
  queue(){this.status('Saving…');clearTimeout(this.timer);const n=Date.now();if(!this.first)this.first=n;
   /* ~1.5 s after the last change, but never later than 10 s into a burst of typing */
   this.timer=setTimeout(()=>this.push(),Math.max(0,Math.min(1500,this.first+10000-n)))},
  fail(){this.status('Offline, will retry');clearTimeout(this.retryT);this.retryT=setTimeout(()=>this.push(),Math.min(60000,4000*2**this.tries++))},
+ /* meta: t = last local edit, h = hash of each row as last synced, loaded = rows whose content is in S */
+ meta(){const m=getMeta();return m.uid===(USER&&USER.id)?{...m,h:{...(m.h||{})},loaded:[...(Array.isArray(m.loaded)?m.loaded:[])]}:{uid:USER&&USER.id,h:{},loaded:[]}},
+ isLoaded(p){return this.meta().loaded.includes(String(p))},
+ hasYears(ys){return ys.every(y=>this.isLoaded(y))},
+ rowsOf(sp,m){const o={};for(const p of m.loaded)o[p]=p==='core'?sp.core:(sp.years[p]||{});return o},
+ changed(m){const sp=splitData(S),r=this.rowsOf(sp,m);return Object.keys(r).some(p=>rowHash(r[p])!==m.h[p])||Object.keys(sp.years).some(y=>!m.loaded.includes(y))},
+ async fetch(uid,ps){const{data,error}=await SB.from('user_data').select('period,data,updated_at').eq('user_id',uid).in('period',ps);if(error)throw error;const o={};(data||[]).forEach(r=>o[r.period]=r);return o},
+ async list(uid){const{data,error}=await SB.from('user_data').select('period,updated_at').eq('user_id',uid);if(error)throw error;this.periods=new Set((data||[]).map(r=>r.period));return data||[]},
+ /* upsert only the rows whose content changed since they were last saved */
  async push(){clearTimeout(this.timer);this.first=0;if(!USER||!SB)return;
+  if(this.blocked){this.status('Your data could not be split safely. Changes stay in this browser.');return}
   if(!this.ready)return this.load();
-  const m=getMeta();if(!m.dirty||m.uid!==USER.id){this.status('Saved');return}
   if(this.busy){this.again=true;return this.busy}
-  const uid=USER.id,t=m.t;
-  this.busy=(async()=>{try{const{error}=await SB.from('user_data').upsert({user_id:uid,data:S,updated_at:new Date(t).toISOString()},{onConflict:'user_id'});if(error)throw error;
-    const m2=getMeta();if(m2.uid===uid&&m2.t===t){m2.dirty=false;setMeta(m2)}this.tries=0;if(USER&&USER.id===uid)this.status(getMeta().dirty?'Saving…':'Saved')}
+  const uid=USER.id;
+  /* `await 0` first: with nothing to send the body would otherwise finish (and clear busy) before busy is even assigned */
+  this.busy=(async()=>{await 0;try{
+    /* a year with new entries that was never loaded is fetched first, so its other entries are kept */
+    const todo=Object.keys(splitData(S).years).filter(y=>!this.isLoaded(y));
+    if(todo.length){await this.need(todo);if(!this.hasYears(todo))throw new Error('year not loaded')}
+    const m=this.meta(),rows=this.rowsOf(splitData(S),m),at=new Date(m.t||Date.now()).toISOString(),send=[],hs={};
+    for(const p of Object.keys(rows)){const h=rowHash(rows[p]);if(h!==m.h[p]){send.push({user_id:uid,period:p,data:rows[p],updated_at:at});hs[p]=h}}
+    if(send.length){const{error}=await SB.from('user_data').upsert(send,{onConflict:'user_id,period'});if(error)throw error;if(this.periods)send.forEach(r=>this.periods.add(r.period))}
+    if(!USER||USER.id!==uid)return;const m2=this.meta();Object.assign(m2.h,hs);m2.dirty=this.changed(m2);setMeta(m2);
+    this.tries=0;this.status(m2.dirty?'Saving…':'Saved')}
    catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.busy=null}})();
   await this.busy;if(this.again){this.again=false;return this.push()}},
- /* Reconcile this browser's cache with the user's row: no row → create it from the cache; remote newer → use remote; unsynced local newer → push local. */
- async load(){if(!USER||!SB||this.loading)return this.loading;const uid=USER.id;
-  this.loading=(async()=>{try{const{data:row,error}=await SB.from('user_data').select('data,updated_at').eq('user_id',uid).maybeSingle();if(error)throw error;
-    if(!USER||USER.id!==uid)return;const m=getMeta(),mine=m.uid===uid;
-    if(!row){this.ready=true;setMeta({uid,t:(mine&&m.t)||Date.now(),dirty:true});await this.push();return}
-    const rt=Date.parse(row.updated_at)||0;
-    if(mine&&m.dirty&&m.t>rt){this.ready=true;await this.push();return}
-    S=fixS(row.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setMeta({uid,t:rt,dirty:false});this.ready=true;this.tries=0;this.status('Saved');render()}
-   catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.loading=null;if(this.ready&&USER&&USER.id===uid)setTimeout(migrateImages)}})();
+ /* On sign-in: load 'core', this year and last year (plus any row with unsynced edits here). Remote wins unless this browser has newer unsynced edits. */
+ async load(){if(!USER||!SB||this.loading||this.blocked)return this.loading;const uid=USER.id;
+  this.loading=(async()=>{try{
+   const list=await this.list(uid);if(!USER||USER.id!==uid)return;
+   const rt=new Map(list.map(r=>[r.period,Date.parse(r.updated_at)||0])),m=getMeta(),mine=m.uid===uid,fresh=mine&&Array.isArray(m.loaded);
+   if(!rt.has('core')){
+    if(rt.has('all')){await this.splitAll(uid,rt.get('all'),mine?m:null);return}
+    /* brand-new account: this browser's data (if any) becomes the first rows */
+    this.ready=true;setMeta({uid,t:(mine&&m.t)||Date.now(),dirty:true,h:{},loaded:['core',...Object.keys(splitData(S).years)]});await this.push();return}
+   if(rt.has('all')&&!rt.has(ARCH))this.archive(uid);
+   const cy=new Date().getFullYear(),want=new Set(['core',String(cy),String(cy-1)]),loc=fresh?{...m,h:m.h||{}}:{h:{},loaded:[]},spL=splitData(S),lrow=p=>p==='core'?spL.core:(spL.years[p]||{});
+   const dirtyP=p=>loc.loaded.includes(p)&&rowHash(lrow(p))!==loc.h[p],extra=fresh?Object.keys(spL.years).filter(y=>!loc.loaded.includes(y)):[];
+   loc.loaded.forEach(p=>{if(dirtyP(p))want.add(p)});extra.forEach(y=>want.add(y));
+   const rows=await this.fetch(uid,[...want]);if(!USER||USER.id!==uid)return;
+   const keepLocal=p=>dirtyP(p)&&(loc.t||0)>(rt.get(p)||0),rdata=p=>rows[p]?rows[p].data:{};
+   const out=clone(keepLocal('core')?spL.core:rdata('core')),h={};h.core=keepLocal('core')?loc.h.core:rowHash(rdata('core'));
+   for(const p of want)if(p!=='core'){let d=keepLocal(p)?lrow(p):rdata(p);if(extra.includes(p)){d=clone(d);mergeYear(d,spL.years[p],false)}mergeYear(out,d,false);h[p]=keepLocal(p)?loc.h[p]:rowHash(rdata(p))}
+   S=fixS(out);const nm={uid,t:fresh?loc.t:Date.now(),h,loaded:[...want]};nm.dirty=(USER&&USER.id===uid)?this.changed(nm):false;setMeta(nm);cacheS();
+   this.ready=true;this.tries=0;render();if(nm.dirty)await this.push();else this.status('Saved')}
+  catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.loading=null;if(this.ready&&USER&&USER.id===uid)setTimeout(migrateImages)}})();
   return this.loading},
- reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.status('')}};
+ /* One-time split of the old single row ('all'). Nothing is written until the split is verified; the old row is renamed, never deleted. */
+ async splitAll(uid,rtAll,m){this.status('Organising your data…');
+  const got=await this.fetch(uid,['all']);if(!USER||USER.id!==uid)return;
+  const remote=fixS(got.all?clone(got.all.data):{}),base=(m&&m.dirty&&(m.t||0)>rtAll)?fixS(clone(S)):remote;
+  const sp=splitData(base),merged=mergeData(sp);
+  if(!checkSplit(base,merged)){this.blocked=true;S=base;render();this.status('Your data could not be split safely. Nothing was changed.');console.warn('split check failed',dataCounts(base),dataCounts(merged));return}
+  const at=new Date().toISOString(),send=[{user_id:uid,period:'core',data:sp.core,updated_at:at}].concat(Object.keys(sp.years).sort().map(y=>({user_id:uid,period:y,data:sp.years[y],updated_at:at})));
+  const{error}=await SB.from('user_data').upsert(send,{onConflict:'user_id,period'});if(error)throw error;
+  /* read the new rows back and check again before retiring the old row */
+  const back=await this.fetch(uid,send.map(r=>r.period)),again=mergeData({core:back.core&&back.core.data,years:Object.fromEntries(Object.keys(sp.years).map(y=>[y,back[y]&&back[y].data]))});
+  if(!checkSplit(base,again)){try{await SB.from('user_data').delete().eq('user_id',uid).in('period',send.map(r=>r.period))}catch(e){}this.blocked=true;S=base;render();this.status('Your data could not be split safely. Your original row is untouched.');return}
+  await this.archive(uid);
+  S=merged;const h={};send.forEach(r=>h[r.period]=rowHash(r.data));const nm={uid,t:Date.now(),dirty:false,h,loaded:send.map(r=>r.period)};setMeta(nm);cacheS();
+  send.forEach(r=>this.periods&&this.periods.add(r.period));this.ready=true;this.tries=0;render();
+  if(this.changed(nm)){const mm=this.meta();mm.dirty=true;setMeta(mm);await this.push()}else this.status('Saved')},
+ async archive(uid){try{const{error}=await SB.from('user_data').update({period:ARCH}).eq('user_id',uid).eq('period','all');if(!error&&this.periods){this.periods.delete('all');this.periods.add(ARCH)}}catch(e){}},
+ /* load year rows when the screen needs them, and keep them for the session. Entries created here before the year arrived are kept. */
+ need(ys){if(!USER||!SB||!this.ready)return Promise.resolve();const uid=USER.id,ps=[...new Set(ys.map(String))].filter(p=>YEAR_RE.test(p)&&!this.isLoaded(p));
+  const wait=ps.filter(p=>this.years.has(p)).map(p=>this.years.get(p)),go=ps.filter(p=>!this.years.has(p)&&(this.failed.get(p)||0)<Date.now());
+  if(go.length){const pr=(async()=>{try{const rows=await this.fetch(uid,go);if(!USER||USER.id!==uid)return;const m=this.meta();
+     for(const p of go){if(m.loaded.includes(p))continue;const d=rows[p]?rows[p].data:{};mergeYear(S,d,true);m.h[p]=rowHash(d);m.loaded.push(p)}
+     m.dirty=this.changed(m);setMeta(m);cacheS();render();if(m.dirty&&!this.busy)this.queue()}
+    catch(e){go.forEach(p=>this.failed.set(p,Date.now()+15000));if(USER&&USER.id===uid)this.status('Offline, will retry')}finally{go.forEach(p=>this.years.delete(p))}})();
+   go.forEach(p=>this.years.set(p,pr));wait.push(pr)}
+  return Promise.all(wait)},
+ /* every year this user has (Level, streaks, achievements, backup and row sizes count them all) */
+ needAll(){if(!USER||!SB||!this.ready)return Promise.resolve();if(this.allP)return this.allP;const uid=USER.id;
+  this.allP=(async()=>{try{if(!this.allListed){await this.list(uid);this.allListed=true}await this.need([...this.periods].filter(p=>YEAR_RE.test(p)))}catch(e){}finally{this.allP=null}})();return this.allP},
+ allLoaded(){return !!this.periods&&!!this.allListed&&[...this.periods].filter(p=>YEAR_RE.test(p)).every(p=>this.isLoaded(p))},
+ /* years the current screen shows: today and last year, the week on screen, the calendar month, the report month, and every year on the Progress page */
+ want(){if(!this.ready||!USER)return;const ys=[],add=y=>{y=+y;if(y>1900)ys.push(y,y-1)},x=S.x||{},s=x.sel||{};
+  add(new Date().getFullYear());add(cur.getFullYear());add(addDays(cur,4).getFullYear());add(MO.y);if(x.cal)add(x.cal.y);if(x.rmon)add(String(x.rmon).slice(0,4));
+  this.need(ys);if(s.tab==='overview'&&curSub(s)==='progress')this.needAll()},
+ /* restore replaces everything: rows in the backup are rewritten, year rows not in it are emptied */
+ async restoreAll(o){S=fixS(o);const uid=USER.id,sp=splitData(S);let ys=[...(this.periods||[])];try{ys=(await this.list(uid)).map(r=>r.period)}catch(e){}
+  if(!USER||USER.id!==uid)return;setMeta({uid,t:Date.now(),dirty:true,h:{},loaded:[...new Set(['core',...Object.keys(sp.years),...ys.filter(p=>YEAR_RE.test(p))])]});cacheS();return this.push()},
+ /* bytes per row: core, each year, and the archived original */
+ async sizes(){if(!USER)return null;const uid=USER.id;await this.needAll();if(!USER||USER.id!==uid)return null;
+  const te=new TextEncoder(),sz=d=>te.encode(JSON.stringify(d)).length,m=this.meta(),r=this.rowsOf(splitData(S),m),out=[['core',sz(r.core||{})]];
+  Object.keys(r).filter(p=>p!=='core'&&(Object.keys(r[p]).length||(this.periods&&this.periods.has(p)))).sort().reverse().forEach(p=>out.push([p,sz(r[p])]));
+  if(this.periods&&this.periods.has(ARCH)){if(this.archSize==null)try{const a=await this.fetch(uid,[ARCH]);this.archSize=a[ARCH]?sz(a[ARCH].data):null}catch(e){}if(this.archSize!=null)out.push([ARCH,this.archSize])}
+  return{rows:out,complete:this.allLoaded()}},
+ reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.blocked=false;this.years.clear();this.failed.clear();this.periods=null;this.allListed=false;this.allP=null;this.archSize=null;this.status('')}};
+
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')Sync.push();else Sync.keep=false});
 addEventListener('pagehide',()=>{Sync.keep=true;Sync.push()});
 addEventListener('pageshow',()=>{Sync.keep=false});
@@ -328,7 +435,7 @@ async function migrateOnce(){if(!USER||!SB||!Sync.ready)return false;const uid=U
  for(const r of imgRefs(S))if(isData(r.v)&&done.has(r.v))setRef(r,done.get(r.v));
  save();await Sync.push();if(!getMeta().dirty)try{localStorage.removeItem(PRE)}catch(e){}render();return true}
 /* backups embed every stored image as base64 so the file works on its own */
-async function backupJson(){const o=JSON.parse(JSON.stringify(S));for(const r of imgRefs(o))if(isPath(r.v))setRef(r,await blobToData(await IMG.get(r.v)));return JSON.stringify({...o,exportedAt:new Date().toISOString()},null,1)}
+async function backupJson(){await Sync.needAll();if(!Sync.allLoaded())throw new Error('Some years could not be loaded');const o=JSON.parse(JSON.stringify(S));for(const r of imgRefs(o))if(isPath(r.v))setRef(r,await blobToData(await IMG.get(r.v)));return JSON.stringify({...o,exportedAt:new Date().toISOString()},null,1)}
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const g=x.getDay();if(g===6)x.setDate(x.getDate()+2);else if(g===0)x.setDate(x.getDate()+1);else x.setDate(x.getDate()-(g-1));return x}
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -608,7 +715,7 @@ async function saveFile(name,data,btn){try{const ext=name.split('.').pop(),type=
 const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);flash(btn,'Downloaded')}catch(e){flash(btn,'Could not save')}}
 let bkMsg='';
 function backupSec(){const mon=X().rmon||MP();return sec('Report & backup',`<h4>Monthly report</h4><div class="addrow"><input type="month" data-xc="rmon" value="${mon}" aria-label="Month"><button class="pill solid" data-x="reppdf">Report (PDF)</button><button class="pill" data-x="repmd">Report (text)</button></div><p class="mut">Everything you did and logged that month. The PDF shows Latin text only. If your notes use Cyrillic or special characters, use the text version, which keeps everything.</p><h4>Backup</h4><div class="addrow"><button class="pill solid" data-x="backup">Download backup</button><label class="pill" style="cursor:pointer">Restore from backup<input type="file" accept=".json,application/json" data-xf="restore" hidden></label></div><p class="mut">${bkMsg||'Your data is saved to your account and cached in this browser. A backup download once a month is still a good idea. Restoring replaces what is in the app now.'}</p>`)}
-document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.xf!=='restore')return;const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.weeks)throw 0;delete o.exportedAt;const oldP=imgRefs(S).map(r=>r.v).filter(isPath);S=fixS(o);const up=imgRefs(S).some(r=>isData(r.v));bkMsg=up?'Backup restored. Uploading its images…':'Backup restored.';save();Sync.push();render();
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.xf!=='restore')return;const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.weeks)throw 0;delete o.exportedAt;const oldP=imgRefs(S).map(r=>r.v).filter(isPath);const up=imgRefs(o).some(r=>isData(r.v));bkMsg=up?'Backup restored. Uploading its images…':'Backup restored.';Sync.restoreAll(o);render();
  /* once the restored images are in Storage, delete the files only the replaced data used */
  (up?migrateImages():Promise.resolve(true)).then(ok=>{if(ok)IMG.drop(oldP);if(up){bkMsg=ok?'Backup restored.':'Backup restored. Its images will upload when you are back online.';render()}})}catch(err){bkMsg='That file is not a backup from this app.';render()}};r.readAsText(f)});
 /* --- PDF report --- */
@@ -644,8 +751,9 @@ function settingsHtml(){const m=(X().bg=X().bg||{}),b=m[setPg]||{},has=hasImg(b)
 const opts=[['all','All tabs (default)'],...PAGES].map(([k,l])=>`<option value="${k}" ${k===setPg?'selected':''}>${l}${hasImg(m[k])?' ✓':''}</option>`).join('');
 return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
 function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
-function accountHtml(){if(!USER)return '';setTimeout(()=>IMG.loadStats());const b=dataSize(),mb=b/1048576,txt=mb>=0.1?mb.toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
-return `<h4>Account</h4><p class="mut">Signed in as ${esc(USER.email||'')}. Your saved data is about ${txt}.<span id="imgstat">${IMG.statText()}</span></p><div class="addrow"><button class="pill" id="logout" type="button">Log out</button></div>`}
+function accountHtml(){if(!USER)return '';setTimeout(()=>{IMG.loadStats();Sync.sizes().then(r=>{const el=document.getElementById('rowstat');if(!el||!r)return;const tot=r.rows.reduce((a,x)=>a+x[1],0);
+ el.textContent=` Saved data: about ${fmtB(tot)} in ${r.rows.length} rows (${r.rows.map(([p,b])=>(p===ARCH?'your original, kept as “'+ARCH+'”':p)+' '+fmtB(b)).join(' · ')})${r.complete?'':'; some years could not be loaded right now'}.`}).catch(()=>{})});
+return `<h4>Account</h4><p class="mut">Signed in as ${esc(USER.email||'')}.<span id="rowstat"> Measuring saved data…</span><span id="imgstat">${IMG.statText()}</span></p><div class="addrow"><button class="pill" id="logout" type="button">Log out</button></div>`}
 function openSettings(){setPg=pageKey();imgMsg='';$('sbox').innerHTML=settingsHtml();$('sdlg').hidden=false}
 function closeSettings(){$('sdlg').hidden=true;save();applyBg()}
 $('setbtn').addEventListener('click',openSettings);
@@ -671,7 +779,7 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 function vibeHtml(slot){const ref=(X().vib||{})[slot],p=ref&&typeof ref==='object'?(ref.path||ref.img):ref,src=(isData(p)||isPath(p))?IMG.src(p):VIBE_REM;return `<figure class="vibe"><img src="${src||BLANK}" ${isPath(p)?`data-ipath="${esc(p)}"`:''} alt="A little motivation"></figure>`}
 const LEAF='M0 -8C-30 -28 -42 -64 -18 -80C-7 -86 0 -77 0 -68C0 -77 7 -86 18 -80C42 -64 30 -28 0 -8Z';
 $('hero').innerHTML=`<svg id="clover" viewBox="-100 -100 200 200" role="group" aria-label="The four pillars"><g class="sway">${[['meaning','Meaning',0,1],['belonging','Belonging',90],['rhythm','Rhythm',180],['stability','Stability',270]].map(([id,l,a,dis],i)=>`<g class="lf ${dis?'off':''}" data-x="go" data-t="${id}" ${dis?'aria-disabled="true"':'tabindex="0" role="button"'} aria-label="${l}"><g transform="rotate(${a})"><path class="leaf" d="${LEAF}" style="animation-delay:${i*-1.3}s"/></g><text x="${[0,50,0,-50][i]}" y="${[-45,4,52,4][i]}" text-anchor="middle">${l}</text></g>`).join('')}<circle r="7" class="core"/></g></svg>`;
-const _render=render;render=function(){_render();renderX();applyBg()};
+const _render=render;render=function(){_render();renderX();applyBg();Sync.want()};
 /* --- Events --- */
 async function ask(prompt,btn,done){const lab=btn.textContent;btn.disabled=true;btn.textContent='Writing…';try{const s=window.claude&&await claude.use('sample');if(!s){btn.textContent='Not available here';btn.disabled=false;setTimeout(()=>{btn.textContent=lab},2500);return}const r=await s(prompt,{modelTier:'quick',cache:false});done(r.text);save();render()}catch(err){btn.textContent=(err&&err.code==='not_granted')?'Permission needed':'Try again';btn.disabled=false;setTimeout(()=>{btn.textContent=lab},2500)}}
 function spice(k,b){const d=D(k);if(!(d.note||'').trim()){b.textContent='Write a note first';setTimeout(()=>{b.textContent='Spice it up'},2000);return}ask(`Rewrite this daily note as a short, warm, polished first-person vlog entry (90 to 140 words). Make it emotionally hooking and natural, neither generic nor AI-sounding. Keep every fact and add none. Plain text only.\n\nHours worked today: ${((d.work||0)/60).toFixed(1)}\nNote: ${d.note}`,b,t=>{d.vlog=t})}
@@ -702,6 +810,7 @@ else if(n==='bedit'){const q=x_.bdays[+ds.i];editOpen('Birthday · name',q.n,(v,
 else if(n==='bdel'){const q=x_.bdays[+ds.i];dlgOpen(q.n,'birthday',()=>{x_.bdays.splice(+ds.i,1)});return}
 else if(n==='nospend'){x_.exp.push({d:t,a:0})}
 else if(n==='backup'){b.dataset.l=b.dataset.l||b.textContent;b.textContent='Preparing…';backupJson().then(j=>saveFile(`luck-system-backup-${t}.json`,j,b)).catch(()=>flash(b,'Could not fetch images, try again'));return}
+else if((n==='reppdf'||n==='repmd'||n==='rephtml')&&!Sync.allLoaded()){/* a report lists achievements so far, which count every year */b.dataset.l=b.dataset.l||b.textContent;b.textContent='Loading…';Sync.needAll().then(()=>{b.textContent=b.dataset.l;if(Sync.allLoaded())b.click();else flash(b,'Offline, try again')});return}
 else if(n==='reppdf'){const pre=x_.rmon||MP(),d=rpdf(reportModel(pre));if(!d){flash(b,'PDF not available');return}saveFile(`luck-system-report-${pre}.pdf`,d.output('arraybuffer'),b);return}
 else if(n==='rephtml'||n==='repmd'){const pre=x_.rmon||MP(),m=reportModel(pre);if(n==='rephtml')saveFile(`luck-system-report-${pre}.html`,rhtml(m),b);else saveFile(`luck-system-report-${pre}.md`,rmd(m),b);return}
 else if(n==='ledit'){const q=LST(ds.k)[+ds.i],dt=DATED.includes(ds.k);editOpen(LBL[ds.k]||'Edit',q.t,(v,d)=>{q.t=v;if(dt)q.d=d||''},dt?(q.d||''):undefined);return}
