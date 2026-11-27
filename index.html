@@ -123,7 +123,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 /* calendar day rows that open the place an item lives */
 .cdr.jl{width:calc(100% + 16px);margin:0 -8px;padding:7px 8px;background:none;border:0;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left;align-items:center}
 .cdr.jl:hover{background:var(--pink2)}.cdr.jl:focus-visible{outline:2px solid var(--red);outline-offset:1px}
-.cdr.jl b{overflow-wrap:anywhere}.cdr.jl i{font-style:normal;color:var(--burg);margin-left:10px;display:inline-block;transition:transform .2s}.cdr.jl:hover i{transform:translateX(3px)}
+.cdr.jl b{flex:1;text-align:right;overflow-wrap:anywhere}.cdr.jl i{flex:none;font-style:normal;color:var(--burg);margin-left:-4px;display:inline-block;transition:transform .2s}.cdr.jl:hover i{transform:translateX(3px)}
 .cdr.jl.late b{color:var(--red)}
 .jflash{animation:jf 2.2s ease-out;border-radius:12px}@keyframes jf{0%,35%{box-shadow:0 0 0 3px var(--red);background-color:var(--pink2)}100%{box-shadow:0 0 0 3px transparent}}
 @media(prefers-reduced-motion:reduce){.jflash{animation:none;outline:2px solid var(--red);outline-offset:2px}}
@@ -813,7 +813,7 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  chkList().forEach((c,i)=>{const due=chkDue(c);if(c.last===s)J('Checkup done',c.t,'chk:'+i,'stability','health',H+' › Checkups');else if(due&&keyOf(due)===s)J('Checkup due',c.t,'chk:'+i,'stability','health',H+' › Checkups',{late:s<t})});
  REC.forEach(([id,l])=>{if((x.rec[id]||{}).last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF)});
  if(sx.note)J('Note',clip(sx.note),'note','rhythm','work',RX,{note:s});if(sx.vlog)J('Vlog',clip(sx.vlog),'note','rhythm','work',RX,{note:s});
- const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}<i aria-hidden="true">›</i></b></button>`;
+ const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}</b><i aria-hidden="true">›</i></button>`;
  return `<h4>${sd.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})}</h4>`+(out.length?out.map(btn).join(''):`<p class="mut">${s>t?'Nothing planned. Add dated plans in Relationships, Enjoyment or Car.':'Nothing logged on this day.'}</p>`)}
 /* Jump: open the place, scroll to the item and flash it briefly. Week, money month and past-note views are set first. */
 let JUMP=null,JFL=null,JNOTE=null,BILLM=null;const MV={exp:null,gas:null};
