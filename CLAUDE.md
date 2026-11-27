@@ -7,5 +7,15 @@ Single-file app: everything lives in `index.html` (HTML, CSS and one inline scri
 1. **Phones (up to 700px wide): images stack under text.** Any section with an image next to text uses the shared class `stack-m` on the container and `stack-img` on the image. On phones the text comes first at full width and the image sits below it, centered (max about 260px wide). New sections get this by using the same two classes. Always check at 375px.
 2. **Phones: buttons go under the text.** Rows with text plus buttons use the shared class `row-m`. On phones the text takes the full line and the buttons sit on their own line below it. (Tiny icon-only buttons such as ✎ and ✕ may stay inline when they don't squeeze the text.)
 3. **Bills and subscriptions are always separate lists** (`x.bills` / `x.bm` and `x.subs` / `x.sm`). Never merge them, and never add a "type" field to bills.
-4. **Every change bumps the version.** Update `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value (format `YYYY.MM.DD.N`).
+4. **Every change bumps the version.** Update `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value (format `YYYY.MM.DD.N`). See "Automatic updates" below.
 5. **Commit per part, summarize briefly.** Never put a secret or `service_role` key in the repo. Only the public anon (publishable) key belongs in `index.html`.
+
+## Automatic updates (home-screen app)
+
+- `index.html` has `const APP_VERSION='…'`, and `version.json` holds `{"version":"…"}`. Both must always match in a commit.
+- On load, and whenever the app comes back to the foreground (at most once every 5 minutes), the page fetches `version.json` with `cache: 'no-store'`.
+- If the version there differs from `APP_VERSION`, a new version has been deployed:
+  - If nothing is being typed, no dialog is open, the work timer isn't running and everything is saved, the page shows "Updating to the new version…" and reloads by itself after a few seconds.
+  - Otherwise it shows a quiet banner, "A new version is ready. Tap to refresh". Tapping it saves first, then reloads.
+- The reload goes to `?v=<new version>` so that no cached copy of the old page is used. The `?v=` is removed from the address bar after loading. If the page still comes back old (a slow cache), it won't reload again by itself: only the banner shows.
+- There is no service worker.

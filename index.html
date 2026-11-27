@@ -206,6 +206,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 .abox .pill:disabled{opacity:.5;cursor:default}
 #amsg{min-height:1.5em;margin:14px 0 0}
 .fl.ck{color:var(--ink);cursor:pointer}.fl.ck input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.updbar{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;font:inherit;font-size:13px;color:var(--burg);background:var(--card);border:1px solid var(--burg);border-radius:20px;padding:8px 16px;box-shadow:0 4px 14px rgba(107,26,44,.15);cursor:pointer}.updbar[hidden]{display:none}.updbar:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .sync{text-align:center;font-size:11px;color:var(--mute);opacity:.75;margin:0;min-height:1.4em;letter-spacing:.03em}
 /* AI buttons ("Spice it up", weekly/monthly recap "Generate") are hidden until a Supabase Edge Function calls the Claude API. Delete this one line to bring them back. */
 [data-x="spice"],[data-x="gen"]{display:none!important}
@@ -258,6 +259,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <div class="foot"><button id="setbtn" class="gear" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button></div>
 <p class="sync" id="sync" aria-live="polite"></p>
 </div>
+<button id="updbar" class="updbar" type="button" aria-live="polite" hidden>A new version is ready. Tap to refresh</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Appearance" hidden><div class="dbox sbox" id="sbox"></div></div>
 <div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><select id="edmode" aria-label="Exact date or month only" hidden><option value="d">Exact date</option><option value="m">Month only (day not set)</option></select><input id="edate" type="date" aria-label="Date" hidden><input id="emonth" type="month" placeholder="YYYY-MM" aria-label="Month" hidden><div id="eext"></div><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
@@ -268,6 +270,8 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
    Only the public "anon" (publishable) key belongs here, never a secret key. ---- */
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
+/* App version: bump it together with version.json on every change (see CLAUDE.md). */
+const APP_VERSION='2026.11.27.1';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -421,7 +425,7 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
   return{rows:out,complete:this.allLoaded()}},
  reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.blocked=false;this.years.clear();this.failed.clear();this.periods=null;this.allListed=false;this.allP=null;this.archSize=null;this.status('')}};
 
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerLeave();Sync.push()}else Sync.keep=false});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerLeave();Sync.push()}else{Sync.keep=false;UPD.check()}});
 addEventListener('pagehide',()=>{Sync.keep=true;timerLeave();Sync.push()});
 addEventListener('pageshow',()=>{Sync.keep=false});
 addEventListener('online',()=>{if(USER){Sync.tries=0;Sync.push()}});
@@ -1111,7 +1115,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#logout');
  /* keep the cache only if it still holds changes that never reached Supabase */
  if(!getMeta().dirty){try{localStorage.removeItem(KEY);localStorage.removeItem(META)}catch(err){}}
  try{await SB.auth.signOut({scope:'local'})}catch(err){}leave('You are logged out.')});
-function boot(){if(!SB){showAuth(window.supabase?'Add your Supabase URL and anon key at the top of index.html to sign in.':'Could not reach the sign-in service. Check your connection and reload.');return}
+/* --- Updates for the home-screen app (no service worker). On load, and when the app comes back to the foreground (at most every 5 minutes),
+   version.json is fetched without cache. A different version means a new deploy: when nothing is being typed, no dialog is open, the timer is
+   not running and everything is saved, the page reloads by itself after a few seconds; otherwise a quiet banner offers "Tap to refresh".
+   The reload goes to ?v=<version> so no cached copy of the old page is used; if the page still comes back old, only the banner shows. --- */
+{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}
+const UPD={last:0,remote:null,ok:0,t:0,
+ async check(force){if(!/^https?:$/.test(location.protocol))return;const n=Date.now();if(!force&&n-this.last<300000)return;this.last=n;
+  try{const r=await fetch('version.json?t='+n,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=String((j&&j.version)||'');if(v&&v!==APP_VERSION){this.remote=v;this.start()}}catch(e){}},
+ typing(){const a=document.activeElement;return !!a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color)$/.test(a.type)))},
+ quiet(){return !this.typing()&&['dlg','edlg','sdlg'].every(id=>$(id).hidden)&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
+ auto(){return sessionStorage.getItem('upd-tried')!==this.remote},
+ show(){const b=$('updbar');b.hidden=false;b.textContent=this.auto()&&this.quiet()?'Updating to the new version…':'A new version is ready. Tap to refresh'},
+ start(){this.show();if(this.t)return;this.t=setInterval(()=>{if(document.visibilityState!=='visible')return;if(this.auto()&&this.quiet()){if(++this.ok>=2)this.go()}else this.ok=0;this.show()},2000)},
+ async go(){clearInterval(this.t);$('updbar').textContent='Updating…';try{sessionStorage.setItem('upd-tried',this.remote)}catch(e){}
+  if(USER)try{await Promise.race([Sync.push(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(this.remote))}};
+$('updbar').addEventListener('click',()=>UPD.go());
+function boot(){UPD.check(true);if(!SB){showAuth(window.supabase?'Add your Supabase URL and anon key at the top of index.html to sign in.':'Could not reach the sign-in service. Check your connection and reload.');return}
  const q=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),le=q.get('error_description');
  if(le){showAuth(le+'. Try signing in again.');history.replaceState(null,'',backTo())}
  /* fires INITIAL_SESSION right away (session kept between visits), then on every sign-in / sign-out */
