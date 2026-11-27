@@ -138,6 +138,9 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .qb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}
 .qarch{margin-top:14px}.qarch summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}.qarch summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}.qt.arch p{font-size:16px;color:var(--mute)}
 @media(max-width:600px){.qt{flex-direction:column;gap:6px}.qb{justify-content:flex-start;max-width:none}}
+/* quote of the day */
+.qod{margin:4px 0 6px}.qod p{margin:0;font:italic 400 24px/1.4 'Bodoni Moda',serif;color:var(--burg);overflow-wrap:anywhere}.qod cite{display:block;font-style:normal;font-size:14px;color:var(--mute);margin-top:8px}
+.qlink{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.qlink:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 #eext label{display:block;font-size:13px;color:var(--mute);margin-top:10px}#eext label[hidden]{display:none}#eext select{display:block;width:100%;margin-top:2px}.emove{margin-top:16px;font-size:13px;padding:6px 14px}
 /* bills */
 .bmnav{display:flex;align-items:center;gap:10px;margin:0 0 8px;flex-wrap:wrap}.bmnav b{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg);min-width:150px;text-align:center}
@@ -271,7 +274,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.27.2';
+const APP_VERSION='2026.11.27.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -774,7 +777,12 @@ function quotesSec(){const L=(X().quotes=X().quotes||[]),all=L.map((q,i)=>({...q
  const arow=q=>`<div class="qt arch">${qb(q)}<div class="qb"><button class="mini wide" data-x="qrest" data-i="${q.i}">Restore</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
  return sec('Quotes I live by',(act.length?`<div>${act.map(row).join('')}</div>`:`<p class="mut">${arch.length?'Every quote is archived. Restore one below, or add a new one.':'Words that steady you. Pin your favourites to keep them on top.'}</p>`)
   +`<div class="addrow"><input data-xe="qadd" data-qt placeholder="A quote you live by…" aria-label="Quote"><input data-xe="qadd" data-qa placeholder="Author (optional)" aria-label="Author" style="flex:0 1 200px;min-width:120px"><button class="pill" data-x="qaddb">Add</button></div>`
-  +(arch.length?`<details class="qarch"${QOPEN?' open':''}><summary>Archive (${arch.length})</summary>${arch.map(arow).join('')}</details>`:''))}
+  +(arch.length?`<details class="qarch"${QOPEN?' open':''}><summary>Archive (${arch.length})</summary>${arch.map(arow).join('')}</details>`:''),'','data-jump="quotes"')}
+/* Quote of the day: the active quotes in their list order (pinned first), one per day in turn, so it stays all day and the next day differs */
+function qodSec(){const L=(X().quotes||[]).map((q,i)=>({...q,i})).filter(q=>!q.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||a.i-b.i),lk=l=>`<button class="qlink" data-x="jump" data-j="quotes" data-t="belonging" data-s="self">${l}</button>`;
+ if(!L.length)return sec('Quote of the day',`<p class="mut">Add the words you live by and one will greet you here each day.</p>${lk('Add my first quote')}`);
+ const t=today(),n=Math.floor(Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8))/864e5),q=L[n%L.length];
+ return sec('Quote of the day',`<blockquote class="qod"><p>“${esc(q.t)}”</p>${q.a?`<cite>— ${esc(q.a)}</cite>`:''}</blockquote>${lk('All my quotes')}`)}
 function quoteAdd(row){const q=row.querySelector('[data-qt]'),a=row.querySelector('[data-qa]'),t=q.value.trim();if(!t){q.focus();return false}(X().quotes=X().quotes||[]).push({t,a:a.value.trim()});return true}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qarch'))QOPEN=e.target.open},true);
 function tRel(){const R=[['rel_p','Partner'],['rel_f','Friends'],['rel_fam','Family'],['rel_c','Community']];return R.map(([k,l])=>sec(l,listUI(k,`Plan quality time with ${l.toLowerCase()}…`,{date:true})+strip([[LST(k).filter(i=>i.done).length,'done'],[LST(k).filter(i=>!i.done).length,'planned']]))).join('')+bdaySec()}
@@ -851,7 +859,7 @@ chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(
 billReminders(t).forEach(r=>R.push(r));
 R.sort((a,b)=>a.d-b.d);
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
-const tToday=()=>reminders()+ovx('g');
+const tToday=()=>reminders()+qodSec()+ovx('g');
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&!isMo(it.d))(ev[it.d]=ev[it.d]||[]).push({t:it.t,k,done:it.done})}));
