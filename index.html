@@ -154,9 +154,34 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 
 @media(max-width:900px){.week{grid-template-columns:1fr}.goals{grid-template-columns:1fr 1fr}.hr{grid-template-columns:110px repeat(4,1fr);font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* --- Sign-in & sync --- */
+body.locked .wrap,body.locked #bgtile{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:36px 20px}.auth[hidden]{display:none}
+.abox{width:100%;max-width:420px;text-align:center}
+.abox form{background:var(--card);padding:26px 24px;margin-top:28px;border-radius:2px 2px 26px 2px;text-align:left}
+.abox form h3{font:italic 400 26px 'Bodoni Moda',serif;color:var(--burg);margin:0 0 14px}
+.abox label{display:block;font-size:13px;color:var(--mute)}
+.abox input{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:9px 14px;margin:4px 0 14px}
+.abox input:focus-visible,.abox .pill:focus-visible,.abox .plain:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.abox .pill:disabled{opacity:.5;cursor:default}
+#amsg{min-height:1.5em;margin:14px 0 0}
+.sync{text-align:center;font-size:11px;color:var(--mute);opacity:.75;margin:0;min-height:1.4em;letter-spacing:.03em}
+/* AI buttons ("Spice it up", weekly/monthly recap "Generate") are hidden until a Supabase Edge Function calls the Claude API. Delete this one line to bring them back. */
+[data-x="spice"],[data-x="gen"]{display:none!important}
 </style>
 </head>
-<body>
+<body class="locked">
+<main id="auth" class="auth" hidden><div class="abox">
+<svg class="bow" viewBox="0 0 76 44" aria-hidden="true"><path d="M38 22C28 6 10 2 5 10c-4 8 6 24 33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M38 22c10-16 28-20 33-12 4 8-6 24-33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M36 24c-6 6-10 14-12 19M40 24c6 6 10 14 12 19" stroke="var(--burg)" stroke-width="1.5" fill="none"/><rect x="33" y="17" width="10" height="11" rx="4" fill="var(--red)"/></svg>
+<h1>The 1% Luck System</h1>
+<p class="tag">my lucky life, in practice</p>
+<form id="aform" novalidate><h3>Bonjour, sign in</h3>
+<label>Email<input id="aemail" type="email" autocomplete="email" required></label>
+<label>Password<input id="apass" type="password" autocomplete="current-password"></label>
+<div class="dbtn"><button type="submit" id="asign" class="pill solid">Sign in</button><button type="button" id="alink" class="pill">Email me a magic link</button></div>
+<p class="mut" id="amsg" role="status" aria-live="polite"></p>
+<button type="button" id="aup" class="plain">First time here? Create my account</button>
+</form></div></main>
 <div id="bgtile" aria-hidden="true"></div>
 <div class="wrap">
 <header class="mast">
@@ -185,20 +210,67 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 <div class="pane" id="xpane" hidden></div>
 <p class="note">Small rituals, done beautifully.</p>
 <div class="foot"><button id="setbtn" class="gear" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button></div>
+<p class="sync" id="sync" aria-live="polite"></p>
 </div>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Appearance" hidden><div class="dbox sbox" id="sbox"></div></div>
 <div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><input id="edate" type="date" aria-label="Date" hidden><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
+/* ---- Supabase: paste your own values (Supabase > Project Settings > API).
+   Only the public "anon" key belongs here. Never put a service_role key in this file. ---- */
+const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
+
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GOAL={work:5,pilates:3,fish:5,water:5};
 const KEY='ma-semaine-v1';
 let S={weeks:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)||{weeks:{}};if(!S.weeks)S.weeks={}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* Data stays empty until someone signs in (see boot() at the end). localStorage is a cache tagged with the user id. */
+const META=KEY+'-meta';let USER=null;
+const fixS=o=>{o=(o&&typeof o==='object')?o:{weeks:{}};if(!o.weeks)o.weeks={};return o};
+function getMeta(){try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}}
+function setMeta(m){try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}}
+function readLocal(){try{const r=localStorage.getItem(KEY);return r?fixS(JSON.parse(r)):null}catch(e){return null}}
+function save(){if(!USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setMeta({uid:USER.id,t:Date.now(),dirty:true});Sync.queue()}
+const SB=(window.supabase&&!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+ /* keepalive lets the last save finish while the page closes (browsers cap keepalive bodies at 64 KB) */
+ global:{fetch:(u,o)=>fetch(u,Sync.keep&&o&&typeof o.body==='string'&&o.body.length<60000?{...o,keepalive:true}:o)}}):null;
+const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,keep:false,
+ status(t){const e=document.getElementById('sync');if(e)e.textContent=t},
+ queue(){this.status('Saving…');clearTimeout(this.timer);const n=Date.now();if(!this.first)this.first=n;
+  /* ~1.5 s after the last change, but never later than 10 s into a burst of typing */
+  this.timer=setTimeout(()=>this.push(),Math.max(0,Math.min(1500,this.first+10000-n)))},
+ fail(){this.status('Offline, will retry');clearTimeout(this.retryT);this.retryT=setTimeout(()=>this.push(),Math.min(60000,4000*2**this.tries++))},
+ async push(){clearTimeout(this.timer);this.first=0;if(!USER||!SB)return;
+  if(!this.ready)return this.load();
+  const m=getMeta();if(!m.dirty||m.uid!==USER.id){this.status('Saved');return}
+  if(this.busy){this.again=true;return this.busy}
+  const uid=USER.id,t=m.t;
+  this.busy=(async()=>{try{const{error}=await SB.from('user_data').upsert({user_id:uid,data:S,updated_at:new Date(t).toISOString()},{onConflict:'user_id'});if(error)throw error;
+    const m2=getMeta();if(m2.uid===uid&&m2.t===t){m2.dirty=false;setMeta(m2)}this.tries=0;if(USER&&USER.id===uid)this.status(getMeta().dirty?'Saving…':'Saved')}
+   catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.busy=null}})();
+  await this.busy;if(this.again){this.again=false;return this.push()}},
+ /* Reconcile this browser's cache with the user's row: no row → create it from the cache; remote newer → use remote; unsynced local newer → push local. */
+ async load(){if(!USER||!SB||this.loading)return this.loading;const uid=USER.id;
+  this.loading=(async()=>{try{const{data:row,error}=await SB.from('user_data').select('data,updated_at').eq('user_id',uid).maybeSingle();if(error)throw error;
+    if(!USER||USER.id!==uid)return;const m=getMeta(),mine=m.uid===uid;
+    if(!row){this.ready=true;setMeta({uid,t:(mine&&m.t)||Date.now(),dirty:true});await this.push();return}
+    const rt=Date.parse(row.updated_at)||0;
+    if(mine&&m.dirty&&m.t>rt){this.ready=true;await this.push();return}
+    S=fixS(row.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setMeta({uid,t:rt,dirty:false});this.ready=true;this.tries=0;this.status('Saved');render()}
+   catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.loading=null}})();
+  return this.loading},
+ reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.status('')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')Sync.push();else Sync.keep=false});
+addEventListener('pagehide',()=>{Sync.keep=true;Sync.push()});
+addEventListener('pageshow',()=>{Sync.keep=false});
+addEventListener('online',()=>{if(USER){Sync.tries=0;Sync.push()}});
+addEventListener('offline',()=>{if(USER&&getMeta().dirty)Sync.status('Offline, will retry')});
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const g=x.getDay();if(g===6)x.setDate(x.getDate()+2);else if(g===0)x.setDate(x.getDate()+1);else x.setDate(x.getDate()-(g-1));return x}
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -474,10 +546,11 @@ return{title:`${MON[M-1]} ${Y}`,blocks:[
 const rmd=m=>'# '+m.title+'\n\n'+m.blocks.map(b=>'## '+b.h+'\n\n'+(b.type==='kv'?b.rows.map(r=>`- ${r[0]}: ${r[1]}`).join('\n'):b.type==='table'?(b.rows.length?`| ${b.head.join(' | ')} |\n|${b.head.map(()=>'---').join('|')}|\n`+b.rows.map(r=>`| ${r.join(' | ')} |`).join('\n'):'_Nothing logged._'):b.type==='list'?(b.items.length?b.items.map(i=>'- '+i).join('\n'):'_Nothing._'):(b.text||'_Nothing._'))).join('\n\n')+'\n';
 const rhtml=m=>`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(m.title)} · The 1% Luck System</title><style>body{background:#f9f3e9;color:#4a1220;font:16px/1.6 Georgia,serif;max-width:860px;margin:40px auto;padding:0 24px}h1{font-style:italic;font-weight:400;font-size:46px;color:#6b1a2c;margin:0}h2{font-style:italic;font-weight:400;color:#6b1a2c;margin:38px 0 8px;font-size:26px}p.s{color:#8a6a63;margin:4px 0 0}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #e8d9c7}th{color:#8a6a63;font-weight:400}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.kv b{display:block;font-size:26px;font-style:italic;color:#b0202e;font-weight:400}.kv span{font-size:12px;color:#8a6a63}.t{white-space:pre-wrap}li{margin:3px 0}@media print{body{background:#fff}}</style></head><body><h1>${esc(m.title)}</h1><p class="s">The 1% Luck System · monthly report</p>`+m.blocks.map(b=>`<h2>${esc(b.h)}</h2>`+(b.type==='kv'?`<div class="kv">${b.rows.map(r=>`<div><b>${esc(r[1])}</b><span>${esc(r[0])}</span></div>`).join('')}</div>`:b.type==='table'?(b.rows.length?`<table><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing logged.</p>'):b.type==='list'?(b.items.length?`<ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<p>Nothing.</p>'):`<p class="t">${esc(b.text||'Nothing.')}</p>`)).join('')+'</body></html>';
 const flash=(b,t)=>{const l=b.dataset.l||b.textContent;b.dataset.l=l;b.textContent=t;setTimeout(()=>{b.textContent=l},2400)};
-async function saveFile(name,data,btn){try{const dl=window.claude&&await claude.use('downloads');if(!dl){flash(btn,'Not available here');return}await dl.save({filename:name,data});flash(btn,'Saved')}catch(e){flash(btn,e&&e.code==='declined'?'Cancelled':'Could not save')}}
+async function saveFile(name,data,btn){try{const ext=name.split('.').pop(),type={pdf:'application/pdf',json:'application/json',md:'text/markdown;charset=utf-8',html:'text/html;charset=utf-8'}[ext]||'application/octet-stream';
+const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);flash(btn,'Downloaded')}catch(e){flash(btn,'Could not save')}}
 let bkMsg='';
-function backupSec(){const mon=X().rmon||MP();return sec('Report & backup',`<h4>Monthly report</h4><div class="addrow"><input type="month" data-xc="rmon" value="${mon}" aria-label="Month"><button class="pill solid" data-x="reppdf">Report (PDF)</button><button class="pill" data-x="repmd">Report (text)</button></div><p class="mut">Everything you did and logged that month. The PDF shows Latin text only. If your notes use Cyrillic or special characters, use the text version, which keeps everything.</p><h4>Backup</h4><div class="addrow"><button class="pill solid" data-x="backup">Download backup</button><label class="pill" style="cursor:pointer">Restore from backup<input type="file" accept=".json,application/json" data-xf="restore" hidden></label></div><p class="mut">${bkMsg||'Your data lives in this browser only, so download a backup once a month. Restoring replaces what is in the app now.'}</p>`)}
-document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.xf!=='restore')return;const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.weeks)throw 0;delete o.exportedAt;S=o;bkMsg='Backup restored.';save();render()}catch(err){bkMsg='That file is not a backup from this app.';render()}};r.readAsText(f)});
+function backupSec(){const mon=X().rmon||MP();return sec('Report & backup',`<h4>Monthly report</h4><div class="addrow"><input type="month" data-xc="rmon" value="${mon}" aria-label="Month"><button class="pill solid" data-x="reppdf">Report (PDF)</button><button class="pill" data-x="repmd">Report (text)</button></div><p class="mut">Everything you did and logged that month. The PDF shows Latin text only. If your notes use Cyrillic or special characters, use the text version, which keeps everything.</p><h4>Backup</h4><div class="addrow"><button class="pill solid" data-x="backup">Download backup</button><label class="pill" style="cursor:pointer">Restore from backup<input type="file" accept=".json,application/json" data-xf="restore" hidden></label></div><p class="mut">${bkMsg||'Your data is saved to your account and cached in this browser. A backup download once a month is still a good idea. Restoring replaces what is in the app now.'}</p>`)}
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.xf!=='restore')return;const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.weeks)throw 0;delete o.exportedAt;S=fixS(o);bkMsg='Backup restored.';save();Sync.push();render()}catch(err){bkMsg='That file is not a backup from this app.';render()}};r.readAsText(f)});
 /* --- PDF report --- */
 function rpdf(m){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;const doc=new J({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),mx=48;let y=64;
 const cl=v=>String(v).replace(/✓/g,'x').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\n]/g,'?');
@@ -509,7 +582,10 @@ function applyBg(){const mm=X().bg||{};Object.keys(mm).forEach(q=>{if(q.includes
 function fileToTile(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.82))};im.onerror=()=>cb(null);im.src=r.result};r.readAsDataURL(f)}
 function settingsHtml(){const m=(X().bg=X().bg||{}),b=m[setPg]||{},has=!!b.img,op=b.op??15,sz=b.size||120,fb=!has&&setPg!=='all'&&m.all&&m.all.img;
 const opts=[['all','All tabs (default)'],...PAGES].map(([k,l])=>`<option value="${k}" ${k===setPg?'selected':''}>${l}${m[k]&&m[k].img?' ✓':''}</option>`).join('');
-return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" style="${has?`background-image:url('${b.img}');background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div><label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p><div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
+return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" style="${has?`background-image:url('${b.img}');background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div><label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
+function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
+function accountHtml(){if(!USER)return '';const b=dataSize(),mb=b/1048576,txt=mb>=0.1?mb.toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+return `<h4>Account</h4><p class="mut">Signed in as ${esc(USER.email||'')}. Your stored data is about ${txt}.${mb>2?' That is over 2 MB, mostly tile and vibe images. Moving those images to Supabase Storage would keep saving fast.':''}</p><div class="addrow"><button class="pill" id="logout" type="button">Log out</button></div>`}
 function openSettings(){setPg=pageKey();$('sbox').innerHTML=settingsHtml();$('sdlg').hidden=false}
 function closeSettings(){$('sdlg').hidden=true;save();applyBg()}
 $('setbtn').addEventListener('click',openSettings);
@@ -612,7 +688,31 @@ else if((e.key==='Enter'||e.key===' ')&&ds.x&&el.getAttribute('tabindex')!==null
 document.addEventListener('input',e=>{const el=e.target,n=el.dataset&&el.dataset.xi;if(!n)return;if(n==='note')D(today()).note=el.value;else if(n==='plan')X().plan[MP()]=el.value;else if(n.startsWith('rv_')){const w=rvKey(),X_=X();X_.rv=X_.rv||{};(X_.rv[w]=X_.rv[w]||{})[n.slice(3)]=el.value}save()});
 setInterval(()=>{const e=$('tmr');if(e){const s=secNow();e.textContent=fmtT(s);const b=$('tbar');if(b)b.style.width=Math.min(100,s/144)+'%'}},1000);
 
-render();
+/* --- Sign-in --- */
+function amsg(t){$('amsg').textContent=t||''}
+function showAuth(t){document.body.classList.add('locked');$('auth').hidden=false;if(t!==undefined)amsg(t)}
+const backTo=()=>location.origin+location.pathname;
+function enter(u){USER=u;const m=getMeta();S=((!m.uid||m.uid===u.id)&&readLocal())||{weeks:{}};Sync.reset();$('auth').hidden=true;$('apass').value='';amsg('');document.body.classList.remove('locked');render();Sync.status('Loading…');Sync.load()}
+function leave(t){USER=null;Sync.reset();S={weeks:{}};$('sdlg').hidden=true;$('sbox').innerHTML='';showAuth(t);render()}
+async function authCall(btn,fn){const bs=[$('asign'),$('alink'),$('aup')];bs.forEach(b=>b.disabled=true);try{await fn()}catch(e){amsg((e&&e.message)||'Something went wrong. Please try again.')}finally{bs.forEach(b=>b.disabled=false)}}
+const aEmail=()=>$('aemail').value.trim();
+$('aform').addEventListener('submit',e=>{e.preventDefault();const email=aEmail(),password=$('apass').value;if(!email||!password){amsg('Enter your email and password.');return}
+ authCall($('asign'),async()=>{amsg('Signing in…');const{error}=await SB.auth.signInWithPassword({email,password});if(error)throw error})});
+$('alink').addEventListener('click',()=>{const email=aEmail();if(!email){amsg('Enter your email first.');return}
+ authCall($('alink'),async()=>{amsg('Sending…');const{error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:backTo()}});if(error)throw error;amsg('Check your inbox: the link signs you in here.')})});
+$('aup').addEventListener('click',()=>{const email=aEmail(),password=$('apass').value;if(!email||password.length<8){amsg('Choose your email and a password of at least 8 characters.');return}
+ authCall($('aup'),async()=>{const{data,error}=await SB.auth.signUp({email,password,options:{emailRedirectTo:backTo()}});if(error)throw error;if(!data.session)amsg('Check your inbox to confirm your email, then sign in.')})});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logout');if(!b)return;b.disabled=true;b.textContent='Logging out…';
+ for(let i=0;i<2&&getMeta().dirty&&navigator.onLine;i++)await Sync.push();
+ /* keep the cache only if it still holds changes that never reached Supabase */
+ if(!getMeta().dirty){try{localStorage.removeItem(KEY);localStorage.removeItem(META)}catch(err){}}
+ try{await SB.auth.signOut({scope:'local'})}catch(err){}leave('You are logged out.')});
+function boot(){if(!SB){showAuth(window.supabase?'Add your Supabase URL and anon key at the top of index.html to sign in.':'Could not reach the sign-in service. Check your connection and reload.');return}
+ const q=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),le=q.get('error_description');
+ if(le){showAuth(le+'. Try signing in again.');history.replaceState(null,'',backTo())}
+ /* fires INITIAL_SESSION right away (session kept between visits), then on every sign-in / sign-out */
+ SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{const u=session&&session.user;if(u){if(!USER||USER.id!==u.id)enter(u);else USER=u}else if(USER)leave('');else showAuth()},0)})}
+boot();
 </script>
 </body>
 </html>
