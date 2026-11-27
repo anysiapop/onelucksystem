@@ -138,6 +138,11 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .qb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}
 .qarch{margin-top:14px}.qarch summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}.qarch summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}.qt.arch p{font-size:16px;color:var(--mute)}
 @media(max-width:600px){.qt{flex-direction:column;gap:6px}.qb{justify-content:flex-start;max-width:none}}
+/* work timer pill (Today) and dot (Rhythm tab) */
+.tpill{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;width:fit-content;max-width:100%;margin:18px auto 0;padding:8px 10px 8px 18px;border:1px solid var(--burg);border-radius:30px;background:var(--card);font-size:14px;color:var(--ink)}
+.tpill>span{text-align:center}.tpill b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--burg)}
+.tdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:0 8px 0 0;vertical-align:middle;animation:tdp 2s ease-in-out infinite}.tab .tdot{margin:0 0 0 6px;vertical-align:super}
+@keyframes tdp{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.tdot{animation:none}}
 /* quote of the day */
 .qod{margin:4px 0 6px}.qod p{margin:0;font:italic 400 24px/1.4 'Bodoni Moda',serif;color:var(--burg);overflow-wrap:anywhere}.qod cite{display:block;font-style:normal;font-size:14px;color:var(--mute);margin-top:8px}
 .qlink{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.qlink:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -274,7 +279,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.27.3';
+const APP_VERSION='2026.11.27.4';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -836,7 +841,7 @@ function tEnjoy(){return sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a
 /* --- Shell --- */
 const curSub=s=>{const L=SUBS[s.tab]||[];return L.some(q=>q[0]===s.sub)?s.sub:(L[0]||[''])[0]};
 function renderX(){const s=X().sel,sub=curSub(s);document.body.dataset.tab=s.tab;$('pane-overview').hidden=s.tab!=='overview';$('xpane').hidden=s.tab==='overview';
-$('tabs').innerHTML=TABS.map(([id,l,dis])=>dis?`<span class="tab off" aria-disabled="true">${l}</span>`:`<button class="tab ${s.tab===id?'on':''}" data-x="go" data-t="${id}">${l}</button>`).join('');
+$('tabs').innerHTML=TABS.map(([id,l,dis])=>dis?`<span class="tab off" aria-disabled="true">${l}</span>`:`<button class="tab ${s.tab===id?'on':''}" data-x="go" data-t="${id}">${l}${id==='rhythm'&&X().timer?'<i class="tdot" aria-hidden="true"></i><span class="sr"> (work timer running)</span>':''}</button>`).join('');
 $('subtabs').innerHTML=(SUBS[s.tab]||[]).map(([id,l])=>`<button class="stab ${sub===id?'on':''}" data-x="go" data-t="${s.tab}" data-s="${id}">${l}</button>`).join('');
 document.querySelectorAll('.lf').forEach(g=>g.classList.toggle('on',g.dataset.t===s.tab));
 $('ov-week').hidden=true;$('ov-prog').hidden=!(s.tab==='overview'&&sub==='progress');document.body.dataset.view=s.tab==='overview'?sub:'';
@@ -859,7 +864,9 @@ chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(
 billReminders(t).forEach(r=>R.push(r));
 R.sort((a,b)=>a.d-b.d);
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
-const tToday=()=>reminders()+qodSec()+ovx('g');
+/* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
+function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
+const tToday=()=>tpill()+reminders()+qodSec()+ovx('g');
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&!isMo(it.d))(ev[it.d]=ev[it.d]||[]).push({t:it.t,k,done:it.done})}));
@@ -1167,7 +1174,7 @@ else return;
 save();render();const q=document.querySelector(`[data-xe="${n}"]${ds.k?`[data-k="${ds.k}"]`:''}${ds.t?`[data-t="${ds.t}"]`:''}`);if(q)q.focus()}
 else if((e.key==='Enter'||e.key===' ')&&ds.x&&el.getAttribute('tabindex')!==null){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('input',e=>{const el=e.target,n=el.dataset&&el.dataset.xi;if(!n)return;if(n==='note')D(today()).note=el.value;else if(n==='plan')X().plan[MP()]=el.value;else if(n.startsWith('rv_')){const w=rvKey(),X_=X();X_.rv=X_.rv||{};(X_.rv[w]=X_.rv[w]||{})[n.slice(3)]=el.value}save()});
-setInterval(()=>{if(document.visibilityState==='visible'&&timerCheck())render();const e=$('tmr');if(e){const s=secNow();e.textContent=fmtT(s);const b=$('tbar');if(b)b.style.width=Math.min(100,s/144)+'%'}},1000);
+setInterval(()=>{if(document.visibilityState==='visible'&&timerCheck())render();const p=$('tpt');if(p)p.textContent=fmtT(secNow());const e=$('tmr');if(e){const s=secNow();e.textContent=fmtT(s);const b=$('tbar');if(b)b.style.width=Math.min(100,s/144)+'%'}},1000);
 
 /* --- Sign-in --- */
 function amsg(t){$('amsg').textContent=t||''}
