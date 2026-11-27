@@ -189,6 +189,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .clvset{display:grid;gap:8px;margin:6px 0 4px}.clvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.clvrow span{min-width:76px}
 .clvth{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--pink2);border:1px solid var(--line);flex:none}
 .sbox input[type=range]:disabled{opacity:.45}
+.bow.rib{height:auto;max-width:80vw;object-fit:contain}.ribprev{display:flex;justify-content:center;align-items:center;min-height:60px;padding:10px;margin:6px 0 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.ribprev .bow{margin:0}.ribprev img{height:auto;max-width:100%}
 
 @media(max-width:900px){.week{grid-template-columns:1fr}.goals{grid-template-columns:1fr 1fr}.hr{grid-template-columns:110px repeat(4,1fr);font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -224,7 +225,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <div id="bgtile" aria-hidden="true"></div>
 <div class="wrap">
 <header class="mast">
-<svg class="bow" viewBox="0 0 76 44" aria-hidden="true"><path d="M38 22C28 6 10 2 5 10c-4 8 6 24 33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M38 22c10-16 28-20 33-12 4 8-6 24-33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M36 24c-6 6-10 14-12 19M40 24c6 6 10 14 12 19" stroke="var(--burg)" stroke-width="1.5" fill="none"/><rect x="33" y="17" width="10" height="11" rx="4" fill="var(--red)"/></svg>
+<div id="ribbon"><svg class="bow" viewBox="0 0 76 44" aria-hidden="true"><path d="M38 22C28 6 10 2 5 10c-4 8 6 24 33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M38 22c10-16 28-20 33-12 4 8-6 24-33 12z" fill="var(--pink)" stroke="var(--burg)" stroke-width="1.5"/><path d="M36 24c-6 6-10 14-12 19M40 24c6 6 10 14 12 19" stroke="var(--burg)" stroke-width="1.5" fill="none"/><rect x="33" y="17" width="10" height="11" rx="4" fill="var(--red)"/></svg></div>
 <h1>The 1% Luck System</h1>
 <p class="tag">my lucky life, in practice</p>
 <p class="sub" id="sub"></p>
@@ -442,7 +443,7 @@ const IMG={urls:new Map(),blobs:new Map(),fail:new Map(),stat:null,statP:null,
   this.blobs.set(path,p);p.catch(()=>{this.blobs.delete(path);this.fail.set(path,Date.now()+30000)});return p},
  async keep(uid,path,blob){try{if(window.caches)await (await caches.open(this.cname(uid))).put(this.ck(path),new Response(blob,{headers:{'Content-Type':blob.type||'image/jpeg'}}))}catch(e){}},
  show(path,blob){if(!this.urls.has(path))this.urls.set(path,URL.createObjectURL(blob));this.refresh()},
- refresh(){applyBg();renderHero();document.querySelectorAll('img[data-ipath]').forEach(i=>{const u=this.urls.get(i.dataset.ipath);if(u&&i.src!==u)i.src=u});const pv=document.querySelector('.tprev[data-ipath]'),u=pv&&this.urls.get(pv.dataset.ipath);if(u)pv.style.backgroundImage=`url("${u}")`},
+ refresh(){applyBg();renderHero();renderRib();document.querySelectorAll('img[data-ipath]').forEach(i=>{const u=this.urls.get(i.dataset.ipath);if(u&&i.src!==u)i.src=u});const pv=document.querySelector('.tprev[data-ipath]'),u=pv&&this.urls.get(pv.dataset.ipath);if(u)pv.style.backgroundImage=`url("${u}")`},
  /* Resize in the browser: longest side at most `max`, JPEG unless it is a PNG that really uses transparency */
  async prepare(blob,max){const url=URL.createObjectURL(blob);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file is not an image this browser can read.'));i.src=url});
   const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
@@ -900,14 +901,14 @@ function applyBg(){const mm=X().bg||{};Object.keys(mm).forEach(q=>{if(q.includes
 /* tile images are resized and uploaded by IMG.upload */
 function settingsHtml(){const m=(X().bg=X().bg||{}),b=m[setPg]||{},has=hasImg(b),op=b.op??15,sz=b.size||120,fb=!has&&setPg!=='all'&&hasImg(m.all),ps=has?IMG.src(b):'';
 const opts=[['all','All tabs (default)'],...PAGES].map(([k,l])=>`<option value="${k}" ${k===setPg?'selected':''}>${l}${hasImg(m[k])?' ✓':''}</option>`).join('');
-return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${clvSetHtml()}${timerSetHtml()}${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
+return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${clvSetHtml()}${ribSetHtml()}${timerSetHtml()}${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
 function timerSetHtml(){return `<h4>Work timer</h4><label class="fl ck"><input type="checkbox" data-xs="tpause" ${TP_ON()?'checked':''}> Pause the timer when I leave the page</label><p class="mut">When on, leaving the page (another tab or app, locking the phone, closing it) stops the timer and keeps the minutes so far.</p>`}
 function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
 function accountHtml(){if(!USER)return '';setTimeout(()=>{IMG.loadStats();Sync.sizes().then(r=>{const el=document.getElementById('rowstat');if(!el||!r)return;const tot=r.rows.reduce((a,x)=>a+x[1],0);
  el.textContent=` Saved data: about ${fmtB(tot)} in ${r.rows.length} rows (${r.rows.map(([p,b])=>(p===ARCH?'your original, kept as “'+ARCH+'”':p)+' '+fmtB(b)).join(' · ')})${r.complete?'':'; some years could not be loaded right now'}.`}).catch(()=>{})});
 return `<h4>Account</h4><p class="mut">Signed in as ${esc(USER.email||'')}.<span id="rowstat"> Measuring saved data…</span><span id="imgstat">${IMG.statText()}</span></p><div class="addrow"><button class="pill" id="logout" type="button">Log out</button></div>`}
 function openSettings(){setPg=pageKey();imgMsg='';$('sbox').innerHTML=settingsHtml();$('sdlg').hidden=false}
-function closeSettings(){$('sdlg').hidden=true;save();applyBg();renderHero()}
+function closeSettings(){$('sdlg').hidden=true;save();applyBg();renderHero();renderRib()}
 $('setbtn').addEventListener('click',openSettings);
 $('sdlg').addEventListener('click',e=>{if(e.target===$('sdlg'))closeSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sdlg').hidden)closeSettings()});
@@ -916,20 +917,27 @@ if(n==='close'){closeSettings();return}
 if(n==='remove'){const old=m[setPg]&&m[setPg].path;delete m[setPg];imgMsg='';setTimeout(()=>IMG.drop([old]))}
 else if(n==='all'){const old=m.all&&m.all.path;m.all={...m[setPg]};setTimeout(()=>IMG.drop([old]))}
 else if(n==='clvrm'){const c=X().clv||{},lf=el.dataset.leaf,old=c[lf]&&c[lf].path;delete c[lf];clvMsg='';setTimeout(()=>IMG.drop([old]))}
+else if(n==='ribrm'){const x=X(),old=x.rib&&x.rib.path;delete x.rib;ribMsg='';setTimeout(()=>IMG.drop([old]))}
 else return;
-save();applyBg();renderHero();$('sbox').innerHTML=settingsHtml()});
+save();applyBg();renderHero();renderRib();$('sbox').innerHTML=settingsHtml()});
 document.addEventListener('change',e=>{const el=e.target,n=el.dataset&&el.dataset.xs;if(!n)return;const m=(X().bg=X().bg||{});
 if(n==='page'){setPg=el.value;imgMsg='';$('sbox').innerHTML=settingsHtml()}
 else if(n==='clvfile'){const f=el.files[0];el.value='';if(!f)return;const lf=el.dataset.leaf,redraw=()=>{if(!$('sdlg').hidden)$('sbox').innerHTML=settingsHtml()};
  if(f.size>MAX_UPLOAD){clvMsg='That image is over 10 MB. Please choose a smaller one.';redraw();return}
  clvMsg='Uploading…';redraw();
  IMG.upload(f,'leaf',lf,600).then(path=>{const c=(X().clv=X().clv||{}),old=c[lf]&&c[lf].path;c[lf]={path};clvMsg='';save();renderHero();IMG.drop([old])}).catch(err=>{clvMsg=(err&&err.message)||'Upload failed. Please try again.'}).finally(redraw)}
+else if(n==='ribfile'){const f=el.files[0];el.value='';if(!f)return;const redraw=()=>{if(!$('sdlg').hidden)$('sbox').innerHTML=settingsHtml()};
+ if(f.size>MAX_UPLOAD){ribMsg='That image is over 10 MB. Please choose a smaller one.';redraw();return}
+ ribMsg='Uploading…';redraw();
+ IMG.upload(f,'ribbon','bow',600).then(path=>{const x=X(),old=x.rib&&x.rib.path;x.rib={path,size:(x.rib&&x.rib.size)||76};ribMsg='';save();renderRib();IMG.drop([old])}).catch(err=>{ribMsg=(err&&err.message)||'Upload failed. Please try again.'}).finally(redraw)}
 else if(n==='tpause'){const x=X();if(el.checked){delete x.tpOff;if(x.timer){x.timer.hb=Date.now();x.timer.dev=TAB_ID}}else{x.tpOff=true;delete x.tpz}save();render()}
 else if(n==='file'){const f=el.files[0];el.value='';if(!f)return;const pg=setPg,redraw=()=>{if(!$('sdlg').hidden)$('sbox').innerHTML=settingsHtml()};
  if(f.size>MAX_UPLOAD){imgMsg='That image is over 10 MB. Please choose a smaller one.';redraw();return}
  imgMsg='Uploading…';redraw();
  IMG.upload(f,'tile',pg,800).then(path=>{const mm=(X().bg=X().bg||{}),b=mm[pg]||{},old=b.path;mm[pg]={path,op:b.op??15,size:b.size||120};imgMsg='';save();applyBg();IMG.drop([old])}).catch(err=>{imgMsg=(err&&err.message)||'Upload failed. Please try again.'}).finally(redraw)}
 else{save()}});
+document.addEventListener('input',e=>{const el=e.target,n=el.dataset&&el.dataset.xs;if(n!=='ribsize')return;const r=X().rib;if(!hasImg(r))return;r.size=+el.value;$('ribszv').textContent=r.size+'px';
+ const i=document.querySelector('#ribbon img');if(i)i.style.width=r.size+'px';const p=document.querySelector('.ribprev img');if(p)p.style.width=Math.min(r.size,200)+'px'});
 document.addEventListener('input',e=>{const el=e.target,n=el.dataset&&el.dataset.xs;if(n!=='clvop'&&n!=='clvsize')return;const c=(X().clv=X().clv||{}),v=+el.value;
  if(n==='clvop'){c.op=v;$('clvopv').textContent=v+'%'}else{c.size=v;$('clvszv').textContent=v+'%'}heroLive()});
 document.addEventListener('input',e=>{const el=e.target,n=el.dataset&&el.dataset.xs;if(n!=='op'&&n!=='size')return;const m=(X().bg=X().bg||{}),b=m[setPg];if(!hasImg(b)){el.value=n==='op'?15:120;return}
@@ -955,8 +963,14 @@ function clvSetHtml(){const c=clvOf(),op=c.op??70,sz=c.size||120,any=LEAVES.some
   return `<div class="clvrow"><img class="clvth" src="${h?(IMG.src(c[id])||BLANK):BLANK}" ${p?`data-ipath="${esc(p)}"`:''} alt=""><span>${l}</span><label class="pill${h?'':' solid'}" style="cursor:pointer">${h?'Change':'Choose image'}<input type="file" accept="image/*" data-xs="clvfile" data-leaf="${id}" hidden></label>${h?`<button class="pill" data-xs="clvrm" data-leaf="${id}">Remove</button>`:''}</div>`}).join('')}</div>${clvMsg?`<p class="mut" role="status">${esc(clvMsg)}</p>`:''}
   <label class="fl">Fade <input type="range" min="10" max="100" value="${op}" data-xs="clvop" aria-label="Leaf image fade"${any?'':' disabled'}> <b id="clvopv">${op}%</b></label><label class="fl">Size <input type="range" min="100" max="250" step="5" value="${sz}" data-xs="clvsize" aria-label="Leaf image size"${any?'':' disabled'}> <b id="clvszv">${sz}%</b></label>`}
 let clvMsg='';
+/* Ribbon above the title: x.rib = {path, size px}. Without it, the original bow. PNG transparency is kept by IMG.prepare. */
+let BOW_SVG=null,ribSig=null,ribMsg='';
+function renderRib(){const el=$('ribbon');if(!el)return;if(BOW_SVG===null)BOW_SVG=el.innerHTML;const r=S.x&&S.x.rib,has=hasImg(r),src=has?IMG.src(r):'',sz=(r&&r.size)||76,sig=has?src+'|'+sz:'';
+ if(sig===ribSig)return;ribSig=sig;el.innerHTML=has?`<img class="bow rib" src="${src||BLANK}" alt="" style="width:${sz}px">`:BOW_SVG}
+function ribSetHtml(){const r=X().rib,has=hasImg(r),sz=(r&&r.size)||76,p=has&&r.path;
+ return `<h4>Ribbon</h4><div class="ribprev">${has?`<img src="${IMG.src(r)||BLANK}" ${p?`data-ipath="${esc(p)}"`:''} alt="Your ribbon" style="width:${Math.min(sz,200)}px">`:(BOW_SVG||'')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">${has?'Change image':'Choose image'}<input type="file" accept="image/*" data-xs="ribfile" hidden></label>${has?'<button class="pill" data-xs="ribrm">Reset to default bow</button>':''}</div>${ribMsg?`<p class="mut" role="status">${esc(ribMsg)}</p>`:''}<label class="fl">Size <input type="range" min="40" max="240" step="2" value="${sz}" data-xs="ribsize" aria-label="Ribbon size"${has?'':' disabled'}> <b id="ribszv">${sz}px</b></label><p class="mut">Replaces the bow above the title. A PNG with a transparent background keeps its transparency.</p>`}
 renderHero();
-const _render=render;render=function(){if(document.visibilityState==='visible')timerCheck();_render();renderHero();renderX();applyBg();flashJump();Sync.want()};
+const _render=render;render=function(){if(document.visibilityState==='visible')timerCheck();_render();renderHero();renderRib();renderX();applyBg();flashJump();Sync.want()};
 /* --- Events --- */
 async function ask(prompt,btn,done){const lab=btn.textContent;btn.disabled=true;btn.textContent='Writing…';try{const s=window.claude&&await claude.use('sample');if(!s){btn.textContent='Not available here';btn.disabled=false;setTimeout(()=>{btn.textContent=lab},2500);return}const r=await s(prompt,{modelTier:'quick',cache:false});done(r.text);save();render()}catch(err){btn.textContent=(err&&err.code==='not_granted')?'Permission needed':'Try again';btn.disabled=false;setTimeout(()=>{btn.textContent=lab},2500)}}
 function spice(k,b){const d=D(k);if(!(d.note||'').trim()){b.textContent='Write a note first';setTimeout(()=>{b.textContent='Spice it up'},2000);return}ask(`Rewrite this daily note as a short, warm, polished first-person vlog entry (90 to 140 words). Make it emotionally hooking and natural, neither generic nor AI-sounding. Keep every fact and add none. Plain text only.\n\nHours worked today: ${((d.work||0)/60).toFixed(1)}\nNote: ${d.note}`,b,t=>{d.vlog=t})}
