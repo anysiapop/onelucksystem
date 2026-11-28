@@ -123,6 +123,13 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .schip{cursor:default}.schip input{flex:1 1 90px;min-width:0;max-width:140px;padding:4px 10px}
 .xs p.late{color:var(--red)}
 .bl a.blink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.bl a.blink:hover{color:var(--red)}.bl a.blink i{font-style:normal;font-size:12px;color:var(--mute)}.bl .bx{flex-wrap:wrap}
+.bmday{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0 10px;border-bottom:1px solid var(--line)}.bmday b{font:italic 400 26px 'Bodoni Moda',serif;color:var(--burg)}
+.bmsts{display:grid;gap:6px;margin:14px 0}
+.bmst{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;width:100%;background:none;border:1px solid var(--line);border-radius:2px 2px 14px 2px;padding:10px 14px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
+.bmst b{font-weight:500;font-size:14px}.bmst.ok b{color:var(--mute);font-weight:400}.bmst.due{background:var(--pink2);border-color:var(--pink)}.bmst.due b{color:var(--red)}.bmst:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bmboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 8px}@media(max-width:700px){.bmboxes{grid-template-columns:1fr}}
+.bmbox{border:1px solid var(--line);border-radius:2px 2px 14px 2px;padding:10px 12px}.xs .bmbox h4{margin:0 0 6px}
+.bmbox p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;padding:4px 6px;border-radius:2px}.bmbox p span{font-size:13px;color:var(--mute)}.bmbox p b{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg)}.bmbox p.due{background:var(--pink2)}.bmbox p.due b{color:var(--red)}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
@@ -294,7 +301,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.16';
+const APP_VERSION='2026.11.28.17';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -848,18 +855,27 @@ function bmSecs(){kSetup();const M=BILLM||MP(),y=M.slice(0,4),ok=Sync.ready&&Syn
  /* opening a month stores its records (once its year has loaded, so nothing loaded later is overwritten) */
  const get=k=>{if(!ok)return kMonth(k,M);const o=kMonth(k,M,true);if(o.made)made=true;return o.r},rb=get('bill'),rs=get('sub'),rx=get('mex');if(made)setTimeout(save);
  return bmBar(M)+billsSec(M,rb)+mexSec(M,rx)+subsSec(M,rs)}
-function bmBar(M){jLoad();const jm=jPart(null,M),y=M.slice(0,4),bt=kTotals('bill',M),st=kTotals('sub',M),xt=kTotals('mex',M),dsum=p=>X().exp.filter(e=>e.d.startsWith(p)).reduce((s,e)=>s+e.a,0),daily=dsum(M),yd=dsum(y),yb=billsPaid(y),ys=subsPaid(y),yx=mexPaid(y);
+/* The month at a glance, kept simple: daily spending; one line per list (all paid, or how many are open and how much is due; tap to
+   open the list); then Paid and Still due for everything, for Jimmy and for me. Pink always means something is due.
+   Jimmy: his part of this month's bills and expenses, settled with him (paid me) or not yet (still owes). Me: paid or due minus Jimmy's part. */
+function bmBar(M){jLoad();const bt=kTotals('bill',M),xt=kTotals('mex',M),st=kTotals('sub',M),daily=X().exp.filter(e=>e.d.startsWith(M)).reduce((s,e)=>s+e.a,0);
+ let jp=0,jd=0,jOnPaid=0,jOnDue=0;['bill','mex'].forEach(k=>Object.entries(kMonth(k,M)).forEach(([id,e])=>{const a=bAmt(e)*jShare(k,id);if(e.js)jp+=a;else jd+=a;if(e.paid)jOnPaid+=a;else jOnDue+=a}));
+ const paid=daily+bt.paid+xt.paid+st.paid,due=bt.still+xt.still+st.still,all=jOwes();
+ const line=(l,j,T,done,open)=>`<button class="bmst ${T.open?'due':'ok'}" data-x="jump" data-j="${j}" data-t="stability" data-s="foundation" data-mm="${M}" data-mk="bill"><span>${l}</span><b>${!T.n?'none this month':T.open?`${T.open} ${open} · ${mkd(T.still)} due`:'✓ '+done}</b></button>`;
+ const box=(h,p,d,pl,dl)=>`<div class="bmbox"><h4>${h}</h4><p><span>${pl}</span><b>${mkd(p)}</b></p><p class="${d>0?'due':''}"><span>${dl}</span><b>${mkd(d)}</b></p></div>`;
  return sec('Bills, expenses and subscriptions',`<div class="bmnav"><button class="mini" data-x="bmo" data-n="-1" aria-label="Previous month">←</button><b>${monthName(M)}</b><button class="mini" data-x="bmo" data-n="1" aria-label="Next month">→</button>${M!==MP()?'<button class="mini wide" data-x="bmo" data-n="0">This month</button>':''}</div>`
-  +`<div class="bsum" aria-label="Spending in ${monthName(M)}"><div><span>Daily spending</span><b>${mkd(daily)}</b></div><div><span>Paid bills</span><b>${mkd(bt.paid)}</b></div><div><span>Paid monthly expenses</span><b>${mkd(xt.paid)}</b></div><div><span>Renewed subscriptions</span><b>${mkd(st.paid)}</b></div><div class="tot"><span>Total spent</span><b>${mkd(daily+bt.paid+xt.paid+st.paid)}</b></div><div><span>Bills still to pay</span><b>${mkd(bt.still)}</b></div><div><span>Expenses still to pay</span><b>${mkd(xt.still)}</b></div><div><span>Subscriptions still to renew</span><b>${mkd(st.still)}</b></div><div><span>Jimmy’s part (bills and expenses)</span><b>${mkd(jm)}</b></div><div class="${jOwes()?"tot":"jz"}"><span>Jimmy owes you so far (bills ${mkd(jOwes('bill'))} + expenses ${mkd(jOwes('mex'))})</span><b>${mkd(jOwes())}</b></div><div><span>My part (bills and expenses)</span><b>${mkd(bt.tot+xt.tot-jm)}</b></div></div>`
-  +`<p class="mut">${y}: daily spending ${mkd(yd)} · paid bills ${mkd(yb)} · monthly expenses ${mkd(yx)} · renewed subscriptions ${mkd(ys)} · total ${mkd(yd+yb+yx+ys)}. Each counts once you tick Paid or Renewed.</p>`
-,'','data-jump="bmonth"')}
+  +`<div class="bmday"><span>Daily spending</span><b>${mkd(daily)}</b></div>`
+  +`<div class="bmsts">${line('Bills','bills',bt,'all paid','not paid')}${line('Monthly expenses','mexs',xt,'all paid','not paid')}${line('Subscriptions','subs',st,'all renewed','not renewed')}</div>`
+  +`<div class="bmboxes">${box('Everything',paid,due,'Paid','Still due')}${box('Jimmy',jp,jd,'Paid me','Still owes')}${box('Me',paid-jOnPaid,due-jOnDue,'Paid','Still due')}</div>`
+  +`<p class="mut">Paid counts daily spending plus everything ticked Paid or Renewed. Jimmy’s numbers are his part of this month’s bills and expenses.${all?` For things you already paid he owes you ${mkd(all)} so far (all months).`:''}</p>`
+ ,'','data-jump="bmonth"')}
 /* items on the list that are not in month M: added later, or deleted for that month only */
 function kRest(k,M,r){return kList(k).filter(b=>!r[b.id]&&(k!=='sub')&&!b.once).map(b=>{const sk=(b.skip||[]).includes(M);return `<div class="it row-m"><span>${esc(b.n)}<em>${sk?'deleted for '+monthName(M)+' only':'starts '+monthName(b.since||MP())} · due day ${b.due}</em></span>${sk?`<button class="mini wide" data-x="kunskip" data-k="${k}" data-id="${esc(b.id)}" data-m="${M}">Bring back</button>`:''}<button class="mini" data-x="billedit" data-k="${k}" data-id="${esc(b.id)}" aria-label="Edit ${esc(b.n)}">✎</button><button class="mini" data-x="billdel" data-k="${k}" data-id="${esc(b.id)}" data-m="${M}" aria-label="Delete ${esc(b.n)}">✕</button></div>`}).join('')}
 function billsSec(M,r){const t=today(),ids=kSort(r),bt=kTotals('bill',M);
  const rest=kRest('bill',M,r),jb=jPart('bill',M);
  return sec('Monthly bills',(ids.length?ids.map(id=>kRow('bill',M,r,id,t)).join(''):'<p class="mut">No bills for this month.</p>')
   +(rest?`<h4>Not in ${monthName(M)}</h4>${rest}`:'')
-  +strip([[mkd(bt.tot),'bills this month'],[mkd(bt.paid),'paid'],[mkd(bt.still),'still to pay'],[mkd(bt.tot-jb),'my part'],[mkd(jb),'Jimmy’s part']])
+  +strip([[mkd(bt.tot),'bills this month'],[mkd(bt.paid),'paid'],[mkd(bt.tot-jb),'my part'],[mkd(jb),'Jimmy’s part']])
   +jimmySec('bill')
   +`<div class="addrow"><input data-xe="billadd" data-bn placeholder="New bill…" aria-label="Bill name"><input type="number" data-xe="billadd" data-bamt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Default amount in MKD" style="width:110px"><input type="number" data-xe="billadd" data-bday min="1" max="31" placeholder="due day" aria-label="Due day of the month, 1 to 31" style="width:110px"><input data-xe="billadd" data-bnote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><select data-brep aria-label="How often"><option value="o" selected>Only ${monthName(M)}</option><option value="m">Every month</option></select><button class="pill" data-x="billaddb">Add</button></div><p class="mut">New bills are for the month on screen only unless you pick Every month. ✎ changes that, and a bill’s name, due day, amount, Jimmy’s part and payment link. ✕ deletes it, for this month only or forever. Each month starts with last month’s amount; change it for one month right in the list.</p>`,'','data-jump="bills"')}
 /* monthly expenses: like bills (one list, edit and delete on each row); each says what Jimmy pays (all mine unless set) */
@@ -867,13 +883,13 @@ function mexSec(M,r){const t=today(),ids=kSort(r),xt=kTotals('mex',M),jx=jPart('
  const rest=kRest('mex',M,r);
  return sec('Monthly expenses',(ids.length?ids.map(id=>kRow('mex',M,r,id,t)).join(''):`<p class="mut">Regular costs that aren’t bills, like the mortgage or nails. Add one below.</p>`)
   +(rest?`<h4>Not in ${monthName(M)}</h4>${rest}`:'')
-  +strip([[mkd(xt.tot),'expenses this month'],[mkd(xt.paid),'paid'],[mkd(xt.still),'still to pay'],[mkd(xt.tot-jx),'my part'],[mkd(jx),'Jimmy’s part']])
+  +strip([[mkd(xt.tot),'expenses this month'],[mkd(xt.paid),'paid'],[mkd(xt.tot-jx),'my part'],[mkd(jx),'Jimmy’s part']])
   +jimmySec('mex')
   +`<div class="addrow"><input data-xe="mexadd" data-bn placeholder="New monthly expense…" aria-label="Expense name"><input type="number" data-xe="mexadd" data-bamt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Usual amount in MKD" style="width:110px"><input type="number" data-xe="mexadd" data-bday min="1" max="31" placeholder="due day" aria-label="Due day of the month, 1 to 31" style="width:110px"><input data-xe="mexadd" data-bnote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><select data-brep aria-label="How often"><option value="o" selected>Only ${monthName(M)}</option><option value="m">Every month</option></select><button class="pill" data-x="mexaddb">Add</button></div><p class="mut">New expenses are for the month on screen only unless you pick Every month. ✎ changes that, what Jimmy pays (half, nothing or all) and a payment link. ✕ deletes, for this month only or forever. Each month starts with last month’s amount; change it for one month right in the list.</p>`,'','data-jump="mexs"')}
 function subsSec(M,r){const t=today(),ids=kSort(r),st=kTotals('sub',M),mo=+MP().slice(5),when=b=>b.once?`only ${monthName(b.once)}, day ${b.due}`:b.mon?`yearly, ${b.due} ${MON[b.mon-1].slice(0,3)}`:`monthly, day ${b.due}`;
  const tpl=subList().filter(b=>!b.once||b.once>=MP()||b.once===M).map(b=>`<div class="it"><span>${esc(b.n)}<em>${b.a!=null&&b.a!==''?mkd(+b.a):'no amount'} · ${when(b)}${b.note?' · '+esc(b.note):''}</em></span><button class="mini" data-x="subedit" data-id="${esc(b.id)}" aria-label="Edit ${esc(b.n)}">✎</button><button class="mini" data-x="subdel" data-id="${esc(b.id)}" aria-label="Remove ${esc(b.n)}">✕</button></div>`).join('');
  return sec('Subscriptions',(ids.length?ids.map(id=>kRow('sub',M,r,id,t)).join(''):`<p class="mut">No subscriptions renew in ${monthName(M)}.</p>`)
-  +strip([[mkd(st.tot),'subscriptions total'],[mkd(st.paid),'renewed'],[mkd(st.still),'still to renew']])
+  +strip([[mkd(st.tot),'subscriptions total'],[mkd(st.paid),'renewed']])
   +`<h4>Your subscriptions</h4>${tpl||'<p class="mut">No subscriptions yet.</p>'}<div class="addrow"><input data-xe="subadd" data-sn placeholder="New subscription…" aria-label="Subscription name"><input type="number" data-xe="subadd" data-samt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Amount in MKD" style="width:110px"><select data-sfreq aria-label="How often it renews"><option value="o" selected>Only ${monthName(M)}</option><option value="m">Monthly</option><option value="y">Yearly</option></select><select data-smon aria-label="Renewal month" hidden>${MON.map((m,i)=>`<option value="${i+1}"${i+1===mo?' selected':''}>${m}</option>`).join('')}</select><input type="number" data-xe="subadd" data-sday min="1" max="31" placeholder="day" aria-label="Day of the month, 1 to 31" style="width:90px"><input data-xe="subadd" data-snote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="subaddb">Add</button></div><p class="mut">New ones are for the month on screen only unless you pick Monthly or Yearly (✎ changes it later). A monthly subscription shows every month, a yearly one only in its renewal month. ✕ deletes, for the month on screen only or forever.</p>`,'','data-jump="subs"')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-sfreq]'))return;const m=el.parentElement.querySelector('[data-smon]');if(m)m.hidden=el.value!=='y'});
 /* Quotes I live by: a list in core. Pinned quotes first, archived ones in a collapsed list at the bottom. */
