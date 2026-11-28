@@ -119,6 +119,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .rvwrap{display:flex;gap:24px;align-items:center}.rvl{flex:1;min-width:0}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dnav input{width:auto;padding:4px 10px}.mini:disabled{opacity:.35;cursor:default}
 .dm{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.dm>span{flex:1;min-width:0}.dm b{font-weight:500}.dm em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.dm.open em{color:var(--red)}.dm.done b{color:var(--red)}
+.xs.miss{border-left:3px solid var(--red)}.xs.miss .it em{display:block;font-style:normal;font-size:12px;color:var(--red)}.xs.miss .it.on{background:var(--pink2)}.dok{color:var(--red);margin:14px 0 0}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
@@ -287,7 +288,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.8';
+const APP_VERSION='2026.11.28.9';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -895,6 +896,15 @@ function lunchPlanUI(){const t=today(),P=X().lunch||{},up=Object.keys(P).filter(
   +`<div class="addrow"><input type="date" data-lpd min="${t}" value="${keyOf(addDays(new Date(t+'T00:00'),1))}" aria-label="Day"><select data-lpw aria-label="How lunch is sorted">${LUNCHK.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><input data-xe="lpadd" data-lpn placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="lpaddb">Add</button></div>`}
 function lunchAdd(row){const d=row.querySelector('[data-lpd]'),k=d.value;if(!k||k<today()){d.focus();return false}const x=X();x.lunch=x.lunch||{};x.lunch[k]={w:row.querySelector('[data-lpw]').value,n:row.querySelector('[data-lpn]').value.trim()};return true}
 const mustOpen=k=>musts(k).filter(m=>m.st==='open');
+/* Past days with a must not filled in stay listed on Today until each one is done, given a value or marked "didn't". Counting starts the
+   day this arrived (x.mustFrom), so older history doesn't flood in. Days in a year not loaded yet wait until it loads. */
+function missedDays(){const x=X(),t=today();if(!x.mustFrom){x.mustFrom=t;setTimeout(save)}const out=[];
+ for(let d=new Date(x.mustFrom+'T00:00');keyOf(d)<t;d=addDays(d,1)){const k=keyOf(d);if(Sync.ready&&!Sync.isLoaded(k.slice(0,4)))continue;const o=mustOpen(k);if(o.length)out.push({k,o})}
+ return out.reverse()}
+function missedSec(){const L=missedDays();if(!L.length)return '';const sh=L.slice(0,10);
+ return sec('Still to fill in',`<p class="mut">These days have musts not filled in yet. They stay here until each is done, given a number, or marked “didn’t”.</p>`
+  +sh.map(({k,o})=>`<div class="it row-m ${k===tday()?'on':''}"><span>${esc(dLong(k))}<em>${o.map(m=>m.l).join(', ')}</em></span><button class="mini wide" data-x="fillday" data-d="${k}">Fill in</button></div>`).join('')
+  +(L.length>sh.length?`<p class="mut">And ${L.length-sh.length} more day${L.length-sh.length===1?'':'s'} before that.</p>`:''),'miss','data-jump="missed"')}
 function dayNav(k){const t=today();return `<div class="dnav"><button class="mini" data-x="tday" data-n="-1" aria-label="Previous day">←</button><input type="date" data-xc="tdayset" value="${k}" max="${t}" aria-label="Day to show"><button class="mini" data-x="tday" data-n="1" aria-label="Next day"${k>=t?' disabled':''}>→</button>${k<t?'<button class="mini wide" data-x="tday" data-n="0">Back to today</button>':''}</div>`}
 /* an earlier day: each must with its own controls */
 function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return sec(esc(dLong(k)),dayNav(k)+'<p class="mut">Loading this day…</p>','','data-jump="tday"');
@@ -909,6 +919,7 @@ function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return
  return sec(esc(dLong(k)),dayNav(k)+`<p class="sumline"><b>${filled} of ${L.length}</b> filled in · ${done} done</p>`
   +L.map(m=>`<div class="dm row-m ${m.st}"><span><b>${m.l}</b><em>${m.st==='no'?'didn’t':m.txt||(m.st==='open'?'not filled in':'')}</em></span><div class="dmb">${ctl(m)}${m.st==='done'||(m.f==='lunch'&&lunchOf(k)!=='y')?'':no(m)}</div></div>`).join('')
   +(lunchOf(k)==='n'?`<p class="mut">Lunch: ${lunchPlan(k)&&(X().d[k]||{}).lunch!=='n'?esc(lunchTxt(lunchPlan(k))):'no need to make it'}. <button class="qlink" data-x="lunchq" data-v="y" data-d="${k}">I made lunch after all</button></p>`:'')
+  +(L.every(m=>m.st!=='open')?(()=>{const nx=missedDays().find(z=>z.k!==k);return `<p class="dok">✓ Everything filled in for this day.${nx?` <button class="mini wide" data-x="fillday" data-d="${nx.k}">Next day to fill in</button>`:''}</p>`})():'')
   +`<p class="mut">“Didn’t” fills a must in without doing it. Everything else on the app stays on today.</p>`,'','data-jump="tday"')}
 function glanceHtml(all){const t=today(),pd=[1,3,5].includes(new Date().getDay()),R3=['Morning','Night','Work'],ch=all.filter(c=>!(c[0]==='Pilates'&&!pd)),done=ch.filter(c=>c[2]).length,n=(bdy(t)||{}).water||0;
 const lu=lunchChip(t),tot=ch.length+(lu?1:0),dn=done+(lu&&lu.done?1:0);
@@ -967,7 +978,7 @@ return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
 /* reminders and the quote share one row when there is room; when there isn't, the quote wraps below (reminders stay first) */
-const tToday=()=>tpill()+`<div class="rqrow">${reminders()}${qodSec()}</div>`+ovx('g');
+const tToday=()=>tpill()+missedSec()+`<div class="rqrow">${reminders()}${qodSec()}</div>`+ovx('g');
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&!isMo(it.d))(ev[it.d]=ev[it.d]||[]).push({t:it.t,k,done:it.done})}));
@@ -1210,6 +1221,7 @@ else if(n==='lunchq'){const d=D(ds.d);d.lunch=ds.v;if(ds.v!=='y')delete d.lunchd
 else if(n==='lunchd'){const d=D(ds.d);d.lunch='y';d.lunchd=!d.lunchd;if(d.lunchd&&d.no)delete d.no.lunch}
 else if(n==='lpaddb'){if(!lunchAdd(b.parentElement))return}
 else if(n==='lpdel'){const P=x_.lunch||{};delete P[ds.d]}
+else if(n==='fillday'){TDAY=ds.d<t?ds.d:null;JUMP='tday'}
 else if(n==='tday'){const v=+ds.n;TDAY=v?keyOf(addDays(new Date(tday()+'T00:00'),v)):null;if(TDAY&&TDAY>=t)TDAY=null}
 else if(n==='dno'){const d=D(ds.d),f=ds.f;d.no=d.no||{};if(d.no[f])delete d.no[f];else d.no[f]=true}
 else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f]}
