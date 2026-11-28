@@ -121,6 +121,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .dm{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.dm>span{flex:1;min-width:0}.dm b{font-weight:500}.dm em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.dm.open em{color:var(--red)}.dm.done b{color:var(--red)}
 .xs.miss{border-left:3px solid var(--red)}.xs.miss .it em{display:block;font-style:normal;font-size:12px;color:var(--red)}.xs.miss .it.on{background:var(--pink2)}.dok{color:var(--red);margin:14px 0 0}
 .schip{cursor:default}.schip input{flex:1 1 90px;min-width:0;max-width:140px;padding:4px 10px}
+.xs p.late{color:var(--red)}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
@@ -289,7 +290,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.10';
+const APP_VERSION='2026.11.28.11';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -443,7 +444,7 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
  want(){if(!this.ready||!USER)return;const ys=[],add=y=>{y=+y;if(y>1900)ys.push(y,y-1)},x=S.x||{},s=x.sel||{};
   add(new Date().getFullYear());add(cur.getFullYear());add(addDays(cur,4).getFullYear());add(MO.y);if(x.cal)add(x.cal.y);if(x.rmon)add(String(x.rmon).slice(0,4));
   /* the bills month on screen; in December next January's bills are already in the reminders */
-  if(BILLM)add(BILLM.slice(0,4));if(TDAY)add(TDAY.slice(0,4));if(new Date().getMonth()===11)ys.push(new Date().getFullYear()+1);
+  if(BILLM)add(BILLM.slice(0,4));if(TDAY)add(TDAY.slice(0,4));if(PGY)add(PGY);if(new Date().getMonth()===11)ys.push(new Date().getFullYear()+1);
   this.need(ys);if(s.tab==='overview'&&curSub(s)==='progress')this.needAll()},
  /* restore replaces everything: rows in the backup are rewritten, year rows not in it are emptied */
  async restoreAll(o){S=fixS(o);const uid=USER.id,sp=splitData(S);let ys=[...(this.periods||[])];try{ys=(await this.list(uid)).map(r=>r.period)}catch(e){}
@@ -677,10 +678,12 @@ const an=(a)=>strip([[a.pil,'pilates sessions'],[avgS(a),'avg steps'],[a.fish,'f
 const G=tday()===t?glanceHtml(chips):dayEdit(tday());const G_unused=sec('Today at a glance',`<div class="chips">${chips.map(c=>`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||'go'}" data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>`);const P=sec('Level & rewards',lvl)+sec('Achievements',`<div class="badges">${BD.map(([n,d,f])=>`<div class="bdg ${f(g.T)?'on':''}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>`)+sec('Analysis',`<div class="seg">${[['w','Week'],['m','Month'],['y','Year']].map(([k,l])=>`<button class="stab ${(X().an||'w')===k?'on':''}" data-x="an" data-v="${k}">${l}</button>`).join('')}</div>${an((X().an||'w')==='w'?agg(wk7()):((X().an)==='m'?a:y))}`);return part==='g'?G:P}
 /* --- Stability --- */
 function tHealth(){const t=today(),x=X().d[t]||{},g=X().goal,pre=[8000,9000,10000,11000,12000].includes(g)&&!X().gc,pd=[1,3,5].includes(new Date().getDay()),b=bdy(t)||{},a=agg(MP()),y=agg(YP());
-const pil=`<div data-jump="pilates">${pd?chk('ptick','Pilates today',b.pilates):`<p class="mut">Rest day · pilates is Mon · Wed · Fri</p>`}</div>`;
+const pwy=x.no&&x.no.pil&&x.pwhy&&!b.pilates;
+const pil=`<div data-jump="pilates">${pd?chk('ptick','Pilates today',b.pilates)+(b.pilates?'':pwy?`<p class="mut">Missed today: ${esc(x.pwhy)} <button class="qlink" data-x="pwhy" data-d="${t}">Change</button> <button class="qlink" data-x="pundo" data-d="${t}">Undo</button></p>`:`<button class="mini wide" data-x="pwhy" data-d="${t}">Missing it today? Say why</button>`):`<p class="mut">Rest day · pilates is Mon · Wed · Fri</p>`}</div>`;
 const opts=[8,9,10,11,12].map(k=>`<option value="${k*1000}" ${pre&&g===k*1000?'selected':''}>${k}k</option>`).join('')+`<option value="c" ${pre?'':'selected'}>Custom</option>`;
 const w=wk(mondayOf(new Date())),mq=w.d[w.meal]||{};
 return sec('Movement',`<div class="cols"><div>${pil}</div><div><label class="fl">Daily step goal <select data-xc="goal">${opts}</select>${pre?'':`<input type="number" data-xc="goalc" value="${g}" min="1000" step="500" aria-label="Custom step goal">`}</label><label class="fl">Steps today <input type="number" data-xc="steps" value="${x.steps||''}" placeholder="0" min="0"></label><div class="bar"><i style="width:${Math.min(100,(x.steps||0)/g*100)}%"></i></div></div></div>`+strip([[a.pil,'pilates this month'],[avgS(a),'avg steps / month'],[y.pil,'pilates this year'],[avgS(y),'avg steps / year']]),'','data-jump="movement"')
++pilatesGoalSec()
 +sec('Food',`<a class="linkcard" href="${NOTION}" target="_blank" rel="noopener">Open the Weekly Meal Planner ↗</a><p class="mut">Meal planning day this week: ${DAYS[w.meal]} (set it in Overview)</p>${chk('mtick','Meals planned for the week',mq.meal)}${lunchPlanUI()}`,'','data-jump="lunchplan"')
 +sec('Checkups',chkList().map(chkRow).join('')+`<div class="addrow"><input data-xe="chkadd" placeholder="Add a checkup (dentist, eyes…)" aria-label="Checkup"><input type="number" min="1" max="60" value="12" aria-label="Every how many months"><span class="mut">months</span></div>`)
 +sec('Nervous system','<p class="mut">Coming soon</p>','off')}
@@ -872,7 +875,8 @@ const dLong=k=>new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',d
 function musts(k){const x=X().d[k]||{},b=bdy(k)||{},no=x.no||{},pd=[1,3,5].includes(new Date(k+'T00:00').getDay()),L=[];
  const add=(f,l,done,part,txt)=>L.push({f,l,st:done?'done':no[f]?'no':part?'part':'open',txt});
  const rt=t=>{const it=X().rt[t],c=x[t]||{};return[it.filter(i=>c[i]).length,it.length]};
- if(pd)add('pil','Pilates',!!b.pilates,false,b.pilates?'done':'');
+ /* a missed pilates day only counts as filled in with a reason */
+ if(pd)L.push({f:'pil',l:'Pilates',st:b.pilates?'done':no.pil&&x.pwhy?'no':'open',txt:b.pilates?'done':''});
  add('stp','Steps',(x.steps||0)>=X().goal,(x.steps||0)>0,`${(x.steps||0).toLocaleString()} / ${X().goal/1000}k`);
  add('wat','Water',(b.water||0)>=4,(b.water||0)>0,`${b.water||0} / 4 bottles`);
  add('fish','Fish oil',!!b.fish,false,b.fish?'taken':'');
@@ -897,6 +901,29 @@ function lunchPlanUI(){const t=today(),P=X().lunch||{},up=Object.keys(P).filter(
   +`<div class="addrow"><input type="date" data-lpd min="${t}" value="${keyOf(addDays(new Date(t+'T00:00'),1))}" aria-label="Day"><select data-lpw aria-label="How lunch is sorted">${LUNCHK.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><input data-xe="lpadd" data-lpn placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="lpaddb">Add</button></div>`}
 function lunchAdd(row){const d=row.querySelector('[data-lpd]'),k=d.value;if(!k||k<today()){d.focus();return false}const x=X();x.lunch=x.lunch||{};x.lunch[k]={w:row.querySelector('[data-lpw]').value,n:row.querySelector('[data-lpn]').value.trim()};return true}
 const mustOpen=k=>musts(k).filter(m=>m.st==='open');
+/* Pilates year goal (x.pgoal[year] = {goal, miss}). 2027: 132 of its 157 Mon · Wed · Fri sessions, so 25 may be missed, each only with a
+   strong reason: a missed day is D(k).no.pil plus D(k).pwhy (the reason). A pilates day that passed with neither done nor a reason is unexplained. */
+const PG_DEF={'2027':{goal:132,miss:25}};
+const pGoal=Y=>((X().pgoal||{})[Y])||PG_DEF[Y]||null;
+let PGY=null;const pgy=()=>PGY||(pGoal(YP())?YP():String(+YP()+1));
+function pDays(Y){const out=[];for(let d=new Date(+Y,0,1);d.getFullYear()===+Y;d=addDays(d,1))if([1,3,5].includes(d.getDay()))out.push(keyOf(d));return out}
+function pYear(Y){const t=today(),K=pDays(Y),done=[],ex=[],open=[];let left=0;
+ K.forEach(k=>{const b=bdy(k)||{},d=X().d[k]||{};if(b.pilates)done.push(k);else if(d.no&&d.no.pil&&d.pwhy)ex.push(k);else if(k<t)open.push(k);else left++});return{K,done,ex,open,left}}
+function pilatesGoalSec(){const Y=pgy(),G=pGoal(Y)||{goal:0,miss:0},t=today(),ok=Y>t.slice(0,4)||!Sync.ready||Sync.isLoaded(Y);
+ const nav=`<div class="bmnav"><button class="mini" data-x="pgy" data-n="-1" aria-label="Previous year">←</button><b>${Y}</b><button class="mini" data-x="pgy" data-n="1" aria-label="Next year">→</button></div>`;
+ const set=`<div class="addrow"><label class="fl">Sessions goal <input type="number" min="0" max="160" data-xc="pgoal" data-y="${Y}" data-f="goal" value="${G.goal||''}" style="width:90px"></label><label class="fl">Misses allowed <input type="number" min="0" max="160" data-xc="pgoal" data-y="${Y}" data-f="miss" value="${G.miss??''}" style="width:90px"></label></div>`;
+ if(!ok)return sec('Pilates goal',nav+'<p class="mut">Loading…</p>','','data-jump="pgoal"');
+ const P=pYear(Y),pos=P.K.length;
+ if(!G.goal)return sec('Pilates goal',nav+`<p class="mut">${Y} has ${pos} pilates days (Mon · Wed · Fri). Set a goal for the year:</p>`+set,'','data-jump="pgoal"');
+ if(Y>t.slice(0,4))return sec('Pilates goal',nav+`<p>Starts 1 January ${Y}: <b>${G.goal}</b> sessions out of ${pos} pilates days, so <b>${pos-G.goal}</b> may be missed${G.miss!==pos-G.goal?` (you allow ${G.miss})`:''}, each only with a strong reason.</p>`+set,'','data-jump="pgoal"');
+ const passed=P.K.filter(k=>k<t).length,need=Math.max(0,G.goal-P.done.length),exp=Math.round(G.goal*passed/pos),gap=exp-P.done.length,over=P.ex.length-G.miss;
+ const st=P.done.length>=G.goal?`Goal reached: ${P.done.length} sessions.`:need>P.left?`${G.goal} is out of reach this year: ${need} more needed, ${P.left} pilates days left.`:`Need ${need} of the ${P.left} pilates days left.${gap>0?` ${gap} behind pace.`:' On pace.'}`;
+ return sec('Pilates goal',nav+strip([[`${P.done.length} / ${G.goal}`,'sessions'],[`${P.ex.length} / ${G.miss}`,'misses with a reason'],[P.open.length,'misses without a reason'],[pos,'pilates days in '+Y]])
+  +`<p class="${need>P.left||over>0?'late':''}">${st}${over>0?` Misses are ${over} over the ${G.miss} allowed.`:''}</p>`
+  +(P.open.length?`<h4>Say why you missed these</h4>${P.open.slice(-12).reverse().map(k=>`<div class="it row-m late"><span>${esc(dLong(k))}</span><button class="mini wide" data-x="pwhy" data-d="${k}">Say why</button><button class="mini wide" data-x="ptickd" data-d="${k}">I went</button></div>`).join('')}${P.open.length>12?`<p class="mut">And ${P.open.length-12} earlier.</p>`:''}`:'')
+  +(P.ex.length?`<details class="qarch"><summary>Misses and reasons (${P.ex.length})</summary>${P.ex.slice().reverse().map(k=>`<div class="it row-m"><span>${fm(k)} · ${esc((X().d[k]||{}).pwhy)}</span><button class="mini" data-x="pwhy" data-d="${k}" aria-label="Change the reason">✎</button><button class="mini" data-x="pundo" data-d="${k}" aria-label="Remove this miss">✕</button></div>`).join('')}</details>`:'')
+  +set,'','data-jump="pgoal"')}
+function pWhy(k){const d=D(k);editOpen('Why did you miss pilates on '+fm(k)+'?',d.pwhy||'',v=>{const q=bdy(k,true);q.pilates=false;d.no=d.no||{};d.no.pil=true;d.pwhy=v})}
 /* Past days with a must not filled in stay listed on Today until each one is done, given a value or marked "didn't". Counting starts the
    day this arrived (x.mustFrom), so older history doesn't flood in. Days in a year not loaded yet wait until it loads. */
 function missedDays(){const x=X(),t=today();if(!x.mustFrom){x.mustFrom=t;setTimeout(save)}const out=[];
@@ -910,7 +937,7 @@ function dayNav(k){const t=today();return `<div class="dnav"><button class="mini
 /* an earlier day: each must with its own controls */
 function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return sec(esc(dLong(k)),dayNav(k)+'<p class="mut">Loading this day…</p>','','data-jump="tday"');
  const L=musts(k),x=X().d[k]||{},b=bdy(k)||{},filled=L.filter(m=>m.st!=='open').length,done=L.filter(m=>m.st==='done').length;
- const A=(f,on)=>`data-f="${f}" data-d="${k}"${on!=null?` aria-pressed="${!!on}"`:''}`,no=m=>`<button class="mini wide ${m.st==='no'?'on':''}" data-x="dno" ${A(m.f,m.st==='no')}>Didn’t</button>`;
+ const A=(f,on)=>`data-f="${f}" data-d="${k}"${on!=null?` aria-pressed="${!!on}"`:''}`,no=m=>m.f==='pil'?`<button class="mini wide ${m.st==='no'?'on':''}" data-x="pwhy" data-d="${k}">${m.st==='no'?'Change reason':'Missed, say why'}</button>`:`<button class="mini wide ${m.st==='no'?'on':''}" data-x="dno" ${A(m.f,m.st==='no')}>Didn’t</button>`;
  const ctl=m=>{const f=m.f;
   if(f==='stp')return `<input type="number" min="0" step="1" inputmode="numeric" data-xc="dsteps" data-d="${k}" value="${x.steps||''}" placeholder="steps" aria-label="Steps on ${k}">`;
   if(f==='wat'){const n=b.water||0;return `<span class="gl">${Array.from({length:Math.max(4,n)},(_,i)=>`<button class="glass ${i<n?'on':''}" data-x="dwat" data-d="${k}" data-n="${i+1}" aria-label="Bottle ${i+1}"></button>`).join('')}</span>`}
@@ -918,7 +945,7 @@ function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return
   if(f==='wrk')return `<input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${k}" value="${x.work?+(x.work/60).toFixed(2):''}" placeholder="hours" aria-label="Hours worked on ${k}">`;
   return `<button class="mini wide ${m.st==='done'?'on':''}" data-x="dset" ${A(f,m.st==='done')}>${f==='mor'||f==='ngt'?'All done':'Done'}</button>`};
  return sec(esc(dLong(k)),dayNav(k)+`<p class="sumline"><b>${filled} of ${L.length}</b> filled in · ${done} done</p>`
-  +L.map(m=>`<div class="dm row-m ${m.st}"><span><b>${m.l}</b><em>${m.st==='no'?'didn’t':m.txt||(m.st==='open'?'not filled in':'')}</em></span><div class="dmb">${ctl(m)}${m.st==='done'||(m.f==='lunch'&&lunchOf(k)!=='y')?'':no(m)}</div></div>`).join('')
+  +L.map(m=>`<div class="dm row-m ${m.st}"><span><b>${m.l}</b><em>${m.st==='no'?(m.f==='pil'?'missed · '+esc(x.pwhy):'didn’t'):m.txt||(m.st==='open'?'not filled in':'')}</em></span><div class="dmb">${ctl(m)}${m.st==='done'||(m.f==='lunch'&&lunchOf(k)!=='y')?'':no(m)}</div></div>`).join('')
   +(lunchOf(k)==='n'?`<p class="mut">Lunch: ${lunchPlan(k)&&(X().d[k]||{}).lunch!=='n'?esc(lunchTxt(lunchPlan(k))):'no need to make it'}. <button class="qlink" data-x="lunchq" data-v="y" data-d="${k}">I made lunch after all</button></p>`:'')
   +(L.every(m=>m.st!=='open')?(()=>{const nx=missedDays().find(z=>z.k!==k);return `<p class="dok">✓ Everything filled in for this day.${nx?` <button class="mini wide" data-x="fillday" data-d="${nx.k}">Next day to fill in</button>`:''}</p>`})():'')
   +`<p class="mut">“Didn’t” fills a must in without doing it. Everything else on the app stays on today.</p>`,'','data-jump="tday"')}
@@ -1067,9 +1094,10 @@ const care=REC.filter(r=>(x.rec[r[0]]||{}).last&&x.rec[r[0]].last.startsWith(pre
 const lazy=(x.log||[]).filter(l=>{const q=new Date(l.t);return q.getFullYear()===Y&&q.getMonth()===M-1}).map(l=>`${fm(keyOf(new Date(l.t)))} · ${l.what}: ${l.type==='lazy'?'I was lazy':l.why}`);
 const g=game(),unl=BD.filter(b=>b[2](g.T)).map(b=>b[0]),bt=billTotals(pre),st=kTotals('sub',pre),xt=kTotals('mex',pre);
 return{title:`${MON[M-1]} ${Y}`,blocks:[
-{h:'The month in numbers',type:'kv',rows:[['Full days',a.full],['XP earned',xp],['Pilates sessions',a.pil],['Fish oil days',a.fish],['Avg steps',avgS(a)],['Water goal days',a.wat],['Mornings complete',a.mor],['Nights complete',a.ngt],['Hours worked',hh(a.wmin)],...bz,['Daily spending',mkd(sum(ex))],['Bills paid',mkd(bt.paid)],['Monthly expenses paid',mkd(xt.paid)],['Subscriptions renewed',mkd(st.paid)],['Spent (total)',mkd(sum(ex)+bt.paid+xt.paid+st.paid)],['Bills still to pay',mkd(bt.still)],['Monthly expenses still to pay',mkd(xt.still)],['Subscriptions still to renew',mkd(st.still)],['No-spend days',nsd],['Gas',mkd(sum(gs))],['Car washes',a.wash],['Vlogs saved',a.vlog]]},
+{h:'The month in numbers',type:'kv',rows:[['Full days',a.full],['XP earned',xp],['Pilates sessions',a.pil],['Pilates missed (with a reason)',Object.keys(x.d).filter(k=>k.startsWith(pre)&&x.d[k].pwhy&&x.d[k].no&&x.d[k].no.pil&&!(bdy(k)||{}).pilates).length],['Fish oil days',a.fish],['Avg steps',avgS(a)],['Water goal days',a.wat],['Mornings complete',a.mor],['Nights complete',a.ngt],['Hours worked',hh(a.wmin)],...bz,['Daily spending',mkd(sum(ex))],['Bills paid',mkd(bt.paid)],['Monthly expenses paid',mkd(xt.paid)],['Subscriptions renewed',mkd(st.paid)],['Spent (total)',mkd(sum(ex)+bt.paid+xt.paid+st.paid)],['Bills still to pay',mkd(bt.still)],['Monthly expenses still to pay',mkd(xt.still)],['Subscriptions still to renew',mkd(st.still)],['No-spend days',nsd],['Gas',mkd(sum(gs))],['Car washes',a.wash],['Vlogs saved',a.vlog]]},
 {h:'Day by day',type:'table',head:['Date','Pilates','Steps','Water','Fish oil','Morning','Night','Work','Spent'],rows},
 {h:'Expenses',type:'list',items:[...ex.map(e=>`${fm(e.d)} · ${e.a?mkd(e.a):'No spend'}`),...(ex.length?['Total · '+mkd(sum(ex))]:[])]},
+{h:'Pilates misses',type:'list',items:Object.keys(x.d).filter(k=>k.startsWith(pre)&&x.d[k].pwhy&&x.d[k].no&&x.d[k].no.pil&&!(bdy(k)||{}).pilates).sort().map(k=>`${fm(k)} · ${x.d[k].pwhy}`)},
 {h:'Bills',type:'list',items:billLines(pre)},
 {h:'Monthly expenses',type:'list',items:kLines('mex',pre)},
 {h:'Subscriptions',type:'list',items:kLines('sub',pre)},
@@ -1229,7 +1257,11 @@ else if(n==='lpdel'){const P=x_.lunch||{};delete P[ds.d]}
 else if(n==='fillday'){TDAY=ds.d<t?ds.d:null;JUMP='tday'}
 else if(n==='tday'){const v=+ds.n;TDAY=v?keyOf(addDays(new Date(tday()+'T00:00'),v)):null;if(TDAY&&TDAY>=t)TDAY=null}
 else if(n==='dno'){const d=D(ds.d),f=ds.f;d.no=d.no||{};if(d.no[f])delete d.no[f];else d.no[f]=true}
-else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f]}
+else if(n==='pwhy'){pWhy(ds.d);return}
+else if(n==='pundo'){const d=D(ds.d);if(d.no)delete d.no.pil;delete d.pwhy}
+else if(n==='ptickd'){const q=bdy(ds.d,true);q.pilates=true}
+else if(n==='pgy'){PGY=String(+pgy()+(+ds.n))}
+else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f];if(q[p]&&f==='pil')delete d.pwhy}
  else if(f==='mor'||f==='ngt'){const r=f==='mor'?'morning':'night',it=x_.rt[r],c=d[r]=d[r]||{},all=it.every(i=>c[i]);it.forEach(i=>{c[i]=!all});if(!all&&d.no)delete d.no[f]}}
 else if(n==='dwat'){const q=bdy(ds.d,true),k=+ds.n;q.water=(q.water===k)?k-1:k;const d=D(ds.d);if(q.water&&d.no)delete d.no.wat}
 else if(n==='wtog'){const k=ds.d,f=ds.f;if(f==='neck'){const d=D(k);d.neck=!d.neck}else{const q=bdy(k,true);q[f]=!q[f]}}
@@ -1287,6 +1319,7 @@ document.addEventListener('change',e=>{const el=e.target,n=el.dataset&&el.datase
 if(n==='goal'){if(v==='c')x_.gc=true;else{x_.gc=false;x_.goal=+v}}
 else if(n==='goalc')x_.goal=Math.max(1000,+v||10000);
 else if(n==='steps')D(today()).steps=Math.max(0,+v||0);
+else if(n==='pgoal'){const Y=el.dataset.y,P=x_.pgoal=x_.pgoal||{},g={...(pGoal(Y)||{goal:0,miss:0})},a=Math.round(+v);if(v.trim()!==''&&a>=0)g[el.dataset.f]=Math.min(a,160);if(el.dataset.f==='goal'&&(pGoal(Y)||{}).miss==null)g.miss=Math.max(0,pDays(Y).length-g.goal);P[Y]=g}
 else if(n==='tdayset'){TDAY=v&&v<today()?v:null}
 else if(n==='dsteps'){const d=D(el.dataset.d);d.steps=Math.max(0,Math.round(+v)||0);if(d.steps&&d.no)delete d.no.stp}
 else if(n==='dwork'){/* sets the day's total; a cut comes off the business entries in turn */const d=D(el.dataset.d),m=Math.max(0,Math.round((parseFloat(String(v).replace(',','.'))||0)*60)),diff=m-(d.work||0);
