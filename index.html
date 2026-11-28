@@ -122,7 +122,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .xs.miss{border-left:3px solid var(--red)}.xs.miss .it em{display:block;font-style:normal;font-size:12px;color:var(--red)}.xs.miss .it.on{background:var(--pink2)}.dok{color:var(--red);margin:14px 0 0}
 .schip{cursor:default}.schip input{flex:1 1 90px;min-width:0;max-width:140px;padding:4px 10px}
 .xs p.late{color:var(--red)}
-a.mini.plink{display:inline-flex;align-items:center;text-decoration:none;line-height:1}.bl .bx{flex-wrap:wrap}
+.bl a.blink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.bl a.blink:hover{color:var(--red)}.bl a.blink i{font-style:normal;font-size:12px;color:var(--mute)}.bl .bx{flex-wrap:wrap}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
@@ -292,7 +292,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.12';
+const APP_VERSION='2026.11.28.13';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -827,9 +827,12 @@ function jimmySec(){if(Sync.ready&&!Sync.allLoaded()&&!JLOAD){JLOAD=true;Sync.ne
 const kSort=r=>Object.keys(r).sort((a,b)=>(+r[a].due)-(+r[b].due)||String(r[a].n).localeCompare(r[b].n));
 function kRow(k,M,r,id,t){const W=BK[k],e=r[id],dk=dueKey(M,e.due),b=kList(k).find(z=>z.id===id),late=!e.paid&&dk<t&&!(b&&b.from&&dk<b.from),bx=k==='bill'?'billpaid':k==='sub'?'subren':'mexpaid',ax=k==='bill'?'billamt':k==='sub'?'subamt':'mexamt';
  /* bills and expenses keep one list: each month row also edits or deletes the item itself, and opens its payment page */
- const tools=k!=='sub'&&b?`${b.url&&/^https:\/\//i.test(b.url)?`<a class="mini wide plink" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="Pay ${esc(e.n)} online (new tab)">Pay ↗</a>`:''}<button class="mini" data-x="billedit" data-k="${k}" data-id="${esc(id)}" aria-label="Edit ${esc(e.n)}">✎</button><button class="mini" data-x="billdel" data-k="${k}" data-id="${esc(id)}" data-m="${M}" aria-label="Delete ${esc(e.n)}">✕</button>`:'';
+ /* ✕ shows on every row, also one whose item was already taken off the list (an old paid month), so it can still be deleted */
+ const tools=(k!=='sub'&&b?`<button class="mini" data-x="billedit" data-k="${k}" data-id="${esc(id)}" aria-label="Edit ${esc(e.n)}">✎</button>`:'')+(k!=='sub'||!b?`<button class="mini" data-x="billdel" data-k="${k}" data-id="${esc(id)}" data-m="${M}" aria-label="Delete ${esc(e.n)}">✕</button>`:'');
+ /* with a payment link, the name itself opens it in a new tab */
+ const nm=k!=='sub'&&b&&b.url&&/^https:\/\//i.test(b.url)?`<a class="blink" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(e.n)}: open the payment page (new tab)">${esc(e.n)}<i aria-hidden="true"> ↗</i></a>`:esc(e.n);
  const s=k==='sub'?0:jShare(k,id),jt=k==='sub'||!bAmt(e)?'':s===.5?` · Jimmy’s half ${mkd(bAmt(e)/2)}`:s===1?` · Jimmy pays all ${mkd(bAmt(e))}`:k==='bill'?' · all mine':'';
- return `<div class="bl ${e.paid?'on':''} ${late?'late':''}" data-jump="${W.jp}:${M}:${esc(id)}"><button class="bpaid ${e.paid?'on':''}" data-x="${bx}" data-m="${M}" data-id="${esc(id)}" aria-pressed="${!!e.paid}" aria-label="${W.paid}: ${esc(e.n)}"><i class="box">✓</i><span>${W.paid}</span></button><span class="bn">${esc(e.n)}<em>${W.due} ${fm(dk)}${b&&b.mon?' · yearly':''}${e.paid?` · ${W.pd} ${fm(e.paid)}`:late?' · overdue':''}${jt}${jt&&s>0&&e.js?' (settled)':''}${k!=='sub'&&b&&b.note?' · '+esc(b.note):''}</em></span><div class="bx"><label class="ba"><input type="number" min="0" step="any" inputmode="decimal" value="${e.a??''}" data-xc="${ax}" data-m="${M}" data-id="${esc(id)}" placeholder="amount" aria-label="Amount for ${esc(e.n)} in ${monthName(M)}">MKD</label>${tools}</div></div>`}
+ return `<div class="bl ${e.paid?'on':''} ${late?'late':''}" data-jump="${W.jp}:${M}:${esc(id)}"><button class="bpaid ${e.paid?'on':''}" data-x="${bx}" data-m="${M}" data-id="${esc(id)}" aria-pressed="${!!e.paid}" aria-label="${W.paid}: ${esc(e.n)}"><i class="box">✓</i><span>${W.paid}</span></button><span class="bn">${nm}<em>${W.due} ${fm(dk)}${b&&b.mon?' · yearly':''}${e.paid?` · ${W.pd} ${fm(e.paid)}`:late?' · overdue':''}${jt}${jt&&s>0&&e.js?' (settled)':''}${k!=='sub'&&b&&b.note?' · '+esc(b.note):''}</em></span><div class="bx"><label class="ba"><input type="number" min="0" step="any" inputmode="decimal" value="${e.a??''}" data-xc="${ax}" data-m="${M}" data-id="${esc(id)}" placeholder="amount" aria-label="Amount for ${esc(e.n)} in ${monthName(M)}">MKD</label>${tools}</div></div>`}
 /* the shared month switcher and breakdown, then the two separate cards */
 function bmSecs(){kSetup();const M=BILLM||MP(),y=M.slice(0,4),ok=Sync.ready&&Sync.isLoaded(y);let made=false;
  /* opening a month stores its records (once its year has loaded, so nothing loaded later is overwritten) */
@@ -1323,7 +1326,7 @@ else if(n==='jundo'){jUndo()}
 else if(n==='bmo'){const v=+ds.n;BILLM=v?mAdd(BILLM||MP(),v):null;if(BILLM===MP())BILLM=null}
 else if(n==='billaddb'){if(!billAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-bn]');if(q)q.focus();return}
 else if(n==='billedit'){billEdit(ds.id,ds.k||'bill');return}
-else if(n==='billdel'||n==='subdel'){const k=n==='subdel'?'sub':(ds.k||'bill'),q=kList(k).find(z=>z.id===ds.id);if(!q)return;const M=ds.m||BILLM||MP(),inM=kIn(q,M)||!!((X()[BK[k].mk]||{})[M]||{})[q.id];
+else if(n==='billdel'||n==='subdel'){const k=n==='subdel'?'sub':(ds.k||'bill'),M=ds.m||BILLM||MP(),rec=((X()[BK[k].mk]||{})[M]||{})[ds.id],q=kList(k).find(z=>z.id===ds.id)||(rec&&{id:ds.id,n:rec.n});if(!q)return;const inM=(kList(k).includes(q)&&kIn(q,M))||!!rec;
  askDel(q.n,[...(inM?[{l:'Only '+monthName(M),fn:()=>kDelMonth(k,q.id,M)}]:[]),{l:'Delete forever',fn:()=>kDelAll(k,q.id)}],
   (inM?`“Only ${monthName(M)}” takes it off that month and keeps it for the others. `:'')+'“Delete forever” removes it and every month it was in, paid ones too.');return}
 else if(n==='kunskip'){const k=ds.k,b=kList(k).find(z=>z.id===ds.id);if(!b)return;b.skip=(b.skip||[]).filter(m=>m!==ds.m);if(!b.skip.length)delete b.skip;if(kIn(b,ds.m)){const r=kRec(k,ds.m);if(!r[b.id])r[b.id]={n:b.n,a:kPrev(k,b,ds.m),due:b.due,paid:''}}}
