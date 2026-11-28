@@ -142,6 +142,16 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 @media(max-width:900px){.g2{grid-template-columns:1fr}}
 @media(max-width:700px){.rr>[data-x="recdone"]{grid-column:2;grid-row:3}.rr>[data-x="recdel"]{grid-column:2;grid-row:3;justify-self:end}}
 .expall{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.calh{display:inline-flex;align-items:center;gap:18px}.xs h3 .calh .mini{margin:0}
+.goal1{padding:2px 0 8px}.goal1 .it{padding-bottom:2px}.gbar{padding:0 0 4px 34px}.gbar .bar{margin:4px 0}.gbar em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.gtip{margin:-6px 0 22px}
+.gp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.gp em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.gp b{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg)}.gp .bar{grid-column:1/-1;margin:2px 0 0}
+.chbox{max-width:520px;max-height:88vh;overflow:auto}.chbox .fl{flex-direction:column;align-items:stretch;gap:4px;margin:10px 0}.chbox .addrow .fl{flex:1 1 150px;margin:0}.chbox input,.chbox select,.chbox textarea{width:100%}.chbox textarea{border-radius:14px}.chbox input:disabled,.chbox select:disabled{opacity:.6}.chbox h4{margin:18px 0 4px}.chimg .awm{margin:10px 0}
+.chaw{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13.5px}.chaw em{display:block;font-size:12.5px;color:var(--mute);font-style:normal}.awmini{flex:none;width:34px;height:34px}.awmini .awimg,.awmini .med{width:34px;height:34px;font-size:14px}
+.awm{position:relative;width:76px;height:76px;margin:0 auto 8px}.award.small .awm{width:58px;height:58px}
+.awimg,.awm .med,.awmini .med{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--burg);background:var(--burg);color:#fff;font-style:normal;font-size:26px;margin:0}
+.awimg{background:var(--card)}.award.small .awm .med{font-size:20px}
+.awm.part .awb{opacity:.25;filter:grayscale(1)}.awm.part .awf{position:absolute;inset:0}.awm .awb,.awm .awf{width:100%;height:100%}
+.award.todo{border-style:dashed}.award.todo b{color:var(--mute)}.award.won{border-color:var(--burg)}.award.lost{opacity:.7}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
@@ -204,7 +214,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .chk{display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;color:var(--ink);padding:8px 0;cursor:pointer;text-align:left}
 .chk.on .box,.it.on .box{background:var(--red);border-color:var(--red);color:#fff}.chk.on span{text-decoration:line-through;color:var(--mute)}
 .mut{color:var(--mute);font-size:14px;margin:6px 0}.fl{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.xs input,.xs select,.xs textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:7px 14px;max-width:100%}
+.xs input,.xs select,.xs textarea,.chbox input,.chbox select,.chbox textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:7px 14px;max-width:100%}
 .xs textarea{width:100%;min-height:90px;border-radius:14px;resize:vertical}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .addrow input:not([type]),.addrow input[type=text]{flex:1;min-width:140px}.it{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
 .it span{flex:1;min-width:0;overflow-wrap:anywhere}.it em{color:var(--mute);font-size:12px;margin-left:8px;font-style:normal}.it.on span{text-decoration:line-through;color:var(--mute)}
@@ -303,6 +313,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <button id="updbar" class="updbar" type="button" aria-live="polite" hidden>A new version is ready. Tap to refresh</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="cdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="cq" hidden><div class="dbox"><h3 id="cq">Delete this?</h3><p class="dq">“<span id="cl"></span>”</p><p class="mut" id="chint" hidden></p><div class="dbtn" id="cbtns"></div><button id="ccancel" class="plain">Cancel</button></div></div>
+<div id="chdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="chq" hidden><div class="dbox chbox" id="chbox"></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Appearance" hidden><div class="dbox sbox" id="sbox"></div></div>
 <div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><select id="edmode" aria-label="Exact date or month only" hidden><option value="d">Exact date</option><option value="m">Month only (day not set)</option></select><input id="edate" type="date" aria-label="Date" hidden><input id="emonth" type="month" placeholder="YYYY-MM" aria-label="Month" hidden><div id="eext"></div><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
@@ -313,7 +324,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.19';
+const APP_VERSION='2026.11.28.20';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -558,7 +569,7 @@ function stats(d){const w=wk(d);const c={work:0,pilates:0,fish:0,water:0};w.d.fo
 const xb=(i,k,l)=>`<button class="mini" data-a="hskip" data-hb="${k}" data-i="${i}" aria-label="Skip ${l}">–</button>`;
 function sk(x,i,k,l){if(k==='pilates'){const d=(X().d||{})[keyOf(addDays(cur,i))];if(d&&d.pwhy&&d.no&&d.no.pil&&!x.pilates)return `<div class="hrow skipped"><i class="box">–</i><span>${l} <em>missed: ${esc(d.pwhy)}</em></span><button class="mini" data-a="hun" data-hb="${k}" data-i="${i}" aria-label="Undo ${l} miss">↺</button></div>`}
  const s=x.skip&&x.skip[k];if(!s)return '';return `<div class="hrow skipped"><i class="box">–</i><span>${l} <em>${s.type==='lazy'?'skipped: I was lazy':'skipped: '+esc(s.why)}</em></span><button class="mini" data-a="hun" data-hb="${k}" data-i="${i}" aria-label="Undo skip ${l}">↺</button></div>`}
-function render(){
+function render(){if(!$('sdlg').hidden){const e=document.getElementById('sbk');if(e&&!e.contains(document.activeElement))e.innerHTML=backupHtml()}
 const w=wk(cur),end=addDays(cur,4);
 document.getElementById('sub').textContent=cur.getDate()+' '+MON[cur.getMonth()]+' – '+end.getDate()+' '+MON[end.getMonth()]+' '+end.getFullYear();
 const c=stats(cur);
@@ -695,7 +706,7 @@ function streaks(){const ks=allKeys();if(!ks.length)return{cur:0,best:0};const t
 function agg(pre){const inP=k=>Array.isArray(pre)?pre.includes(k):k.startsWith(pre);const r={fish:0,pil:0,stp:0,stpD:0,neck:0,wat:0,wmin:0,mor:0,ngt:0,wrk:0,full:0};allKeys().filter(k=>inP(k)&&k<=today()).forEach(k=>{const x=X().d[k]||{},i=info(k);if(i.pil)r.pil++;if(i.fish)r.fish++;if(x.steps){r.stp+=x.steps;r.stpD++}if(i.neck)r.neck++;if(i.wat)r.wat++;r.wmin+=x.work||0;if(i.mor)r.mor++;if(i.ngt)r.ngt++;if(i.wrk)r.wrk++;if(score(k)>=30)r.full++});const sm=L=>L.filter(e=>inP(e.d)).reduce((a,e)=>a+e.a,0);r.exp=sm(X().exp);r.bills=billsPaid(pre);r.subs=subsPaid(pre);r.mex=mexPaid(pre);r.spent=r.exp+r.bills+r.subs+r.mex;r.gas=sm(X().gas);r.wash=X().washes.filter(d=>inP(d)).length;r.vlog=Object.keys(X().d).filter(k=>inP(k)&&X().d[k].vlog).length;return r}
 const avgS=a=>a.stpD?Math.round(a.stp/a.stpD).toLocaleString():'–';
 const LV=[[0,'Ingénue'],[150,'Muse'],[400,'Flâneuse'],[800,'Parisienne'],[1500,'Icône'],[3000,'Légende']];
-const BD=[['Première étoile','A day with 30+ points',t=>t.best>=1],['Semaine d’or','5 weekdays in a row at 30+ points',t=>t.best>=5],['Pilates ×10','10 pilates sessions',t=>t.pil>=10],['Hydratée','7 days with all 4 bottles',t=>t.wat>=7],['Club des 10k','A 10,000-step day',t=>t.maxStp>=10000],['Deep work','5 days of 4h work',t=>t.wrk>=5],['Voiture chérie','3 car washes',t=>t.wash>=3],['Comptes tenus','Expenses logged on 7 days',t=>t.expD>=7],['Conteuse','7 vlogs saved',t=>t.vlog>=7],['Défi relevé','Win a challenge',t=>t.cw>=1]];
+const BD=[['Première étoile','A day with 30+ points',t=>t.best>=1,t=>(t.best||0)/1],['Semaine d’or','5 weekdays in a row at 30+ points',t=>t.best>=5,t=>(t.best||0)/5],['Pilates ×10','10 pilates sessions',t=>t.pil>=10,t=>(t.pil||0)/10],['Hydratée','7 days with all 4 bottles',t=>t.wat>=7,t=>(t.wat||0)/7],['Club des 10k','A 10,000-step day',t=>t.maxStp>=10000,t=>(t.maxStp||0)/10000],['Deep work','5 days of 4h work',t=>t.wrk>=5,t=>(t.wrk||0)/5],['Voiture chérie','3 car washes',t=>t.wash>=3,t=>(t.wash||0)/3],['Comptes tenus','Expenses logged on 7 days',t=>t.expD>=7,t=>(t.expD||0)/7],['Conteuse','7 vlogs saved',t=>t.vlog>=7,t=>(t.vlog||0)/7],['Défi relevé','Win a challenge',t=>t.cw>=1,t=>(t.cw||0)/1]];
 function game(){const ks=allKeys().filter(k=>k<=today()),cw=chals().filter(c=>{const s=cStat(c);return s.ok&&s.st==='won'}),xp=ks.reduce((a,k)=>a+score(k),0)+cw.reduce((a,c)=>a+CXP(c),0);let li=0;LV.forEach((l,i)=>{if(xp>=l[0])li=i});const st=streaks(),T={...agg(''),best:st.best,maxStp:Math.max(0,...Object.values(X().d).map(d=>d.steps||0)),expD:new Set(X().exp.map(e=>e.d)).size,cw:cw.length};return{xp,li,st,T}}
 const sec=(t,b,c='',a='')=>`<section class="xs ${c}" ${a}><h3>${t}</h3>${b}</section>`;
 const strip=a=>`<div class="strip">${a.map(([n,l])=>`<div class="st"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
@@ -726,7 +737,7 @@ const nx=LV[g.li+1],pct=nx?Math.min(100,(g.xp-LV[g.li][0])/(nx[0]-LV[g.li][0])*1
 const unl=LV.slice(1,g.li+1).filter(l=>X().rew[l[1]]).map(l=>`<p class="mut">Unlocked at ${l[1]}: ${esc(X().rew[l[1]])}</p>`).join('');
 const lvl=`<div class="lvl"><em>Niveau</em><b>${LV[g.li][1]}</b><span class="mut">${g.xp} XP${nx?` · ${nx[0]-g.xp} to ${nx[1]}`:' · top level'}</span><div class="bar"><i style="width:${pct}%"></i></div><p class="mut">✦ Streak ${g.st.cur} weekdays · best ${g.st.best} · a day earns XP for pilates, steps, water, routines and 4h work; a won challenge adds 100 XP (a year goal 300)</p>${nx?`<label class="fl">Reward at ${nx[1]} <input data-xc="rew" data-l="${nx[1]}" value="${esc(X().rew[nx[1]]||'')}" placeholder="Something lovely…"></label>`:''}${unl}</div>`;
 const an=(a)=>strip([[a.pil,'pilates sessions'],[avgS(a),'avg steps'],[a.fish,'fish oil days'],[a.wat,'water goal days'],[(a.wmin/60).toFixed(1)+' h','worked'],[mkd(a.spent),'spent, with bills'],[mkd(a.bills),'bills paid'],[mkd(a.mex),'monthly expenses'],[mkd(a.subs),'subscriptions renewed'],[mkd(a.gas),'gas'],[a.wash,'car washes'],[a.full,'full days']]);
-const G=tday()===t?glanceHtml(chips):dayEdit(tday());const G_unused=sec('Today at a glance',`<div class="chips">${chips.map(c=>`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||'go'}" data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>`);const P=sec('Level & rewards',lvl)+chalSec()+wallSec(g)+sec('Analysis',`<div class="seg">${[['w','Week'],['m','Month'],['y','Year']].map(([k,l])=>`<button class="stab ${(X().an||'w')===k?'on':''}" data-x="an" data-v="${k}">${l}</button>`).join('')}</div>${an((X().an||'w')==='w'?agg(wk7()):((X().an)==='m'?a:y))}`);return part==='g'?G:P}
+const G=tday()===t?glanceHtml(chips):dayEdit(tday());const G_unused=sec('Today at a glance',`<div class="chips">${chips.map(c=>`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||'go'}" data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>`);const P=sec('Level & rewards',lvl)+goalsProgSec()+chalSec()+wallSec(g)+sec('Analysis',`<div class="seg">${[['w','Week'],['m','Month'],['y','Year']].map(([k,l])=>`<button class="stab ${(X().an||'w')===k?'on':''}" data-x="an" data-v="${k}">${l}</button>`).join('')}</div>${an((X().an||'w')==='w'?agg(wk7()):((X().an)==='m'?a:y))}`);return part==='g'?G:P}
 /* --- Stability --- */
 function tHealth(){const t=today(),x=X().d[t]||{},g=X().goal,pre=[8000,9000,10000,11000,12000].includes(g)&&!X().gc,pd=[1,3,5].includes(new Date().getDay()),b=bdy(t)||{},a=agg(MP()),y=agg(YP());
 const pwy=x.no&&x.no.pil&&x.pwhy&&!b.pilates;
@@ -955,7 +966,7 @@ function timerCheck(){const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON())return f
 setInterval(()=>{const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON()||document.visibilityState!=='visible')return;if(timerCheck()){render();return}if(tm.dev===TAB_ID){tm.hb=Date.now();save()}},15000);
 const hoursIn=h=>{const x=X(),ws=keyOf(wkStart(new Date()));if(h==='day')return((x.d[today()]||{}).work||0)/60;if(h==='week')return Object.keys(x.d).filter(k=>keyOf(wkStart(new Date(k+'T00:00')))===ws).reduce((a,k)=>a+(x.d[k].work||0),0)/60;return agg(h==='month'?MP():YP()).wmin/60};
 const paceOf=h=>{const n=new Date();if(h==='day')return Math.min(1,Math.max(0,(n.getHours()-8)/10));if(h==='week')return Math.min(5,(n.getDay()+6)%7+1)/5;if(h==='month'){const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();let a=0,b=0;for(let d=1;d<=dim;d++){const g=new Date(n.getFullYear(),n.getMonth(),d).getDay();if(g>=1&&g<=5){b++;if(d<=n.getDate())a++}}return a/b}return Math.min(1,(n-new Date(n.getFullYear(),0,0))/864e5/365)};
-function gOne(g){let st='';if(g.hrs){const h=hoursIn(g.h),p=Math.min(100,h/g.hrs*100),bh=g.hrs*paceOf(g.h)-h;st=`<br><div class="bar"><i style="width:${p}%"></i></div><em>${h.toFixed(1)} / ${g.hrs} h · ${h>=g.hrs?'goal reached':bh<=0?'closer than planned':`further than planned (${bh.toFixed(1)} h behind)`}</em>`}return `<div class="it ${g.done?'on':''}"><button class="tk" data-x="gdone" data-i="${g.i}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(g.t)}${st}</span><button class="mini" data-x="gedit" data-i="${g.i}" aria-label="Edit">✎</button><button class="mini" data-x="gdel" data-i="${g.i}" aria-label="Remove">✕</button></div>`}
+
 /* --- Rhythm split, Today groups, Weekly review --- */
 const bw=k=>{const dt=new Date(k+'T00:00'),g=dt.getDay();return g>=1&&g<=5?wk(mondayOf(dt)).d[g-1]:null};
 const wk7=()=>[0,1,2,3,4,5,6].map(i=>keyOf(addDays(wkStart(new Date()),i)));
@@ -1041,25 +1052,70 @@ function cStat(c){const t=today(),W=CK[c.k]||CK.pil,K=[];for(let d=new Date(c.fr
  const st=goal&&done.length>=goal?'won':need>left?'lost':c.from>t?'soon':'on';
  return{K,done,left,miss,goal,need,st,ok,won:st==='won'?done[goal-1]:'',perfect:!c.year&&goal===K.length}}
 const cWhat=(c,s)=>{const W=CK[c.k]||CK.pil;return `${s.perfect?'All '+s.K.length:s.goal+' of '+s.K.length} ${s.K.length===1?W[1]:W[2]} · ${fm(c.from)} – ${fm(c.to)}`};
-function chalRow(c,s){const W=CK[c.k]||CK.pil,t=today();
+function chalRow(c,s){const W=CK[c.k]||CK.pil,t=today(),a=(X().chaw||{})[c.id]||{};
  if(!s.ok)return `<div class="chal" data-jump="chal:${c.id}"><b>${esc(c.n)}</b><p class="mut">Loading…</p></div>`;
  const txt=s.st==='won'?`✦ Won on ${fm(s.won)} · +${CXP(c)} XP · on your Wall of awards`:s.st==='lost'?(s.perfect&&s.miss.length?`Not this time: missed ${fm(s.miss[0])}`:`Out of reach: ${s.need} more needed, ${s.left} left`):s.st==='soon'?`Starts ${fm(c.from)}`
   :`${s.need} to go, ${s.left} left${s.perfect?' · none missed so far':s.miss.length?` · ${s.miss.length} missed`:''}${W[4](t)&&!W[3](t)?` · ${W[0].toLowerCase()} today`:''}`;
- const btn=c.year?`<button class="mini wide" data-x="jump" data-j="pgoal" data-t="stability" data-s="health">Change in Health</button>`:`<button class="mini" data-x="chdel" data-i="${c.id}" aria-label="Delete the challenge ${esc(c.n)}">✕</button>`;
- return `<div class="chal ${s.st}" data-jump="chal:${c.id}"><div class="row-m"><span><b>${esc(c.n)}</b><em>${cWhat(c,s)}</em></span>${btn}</div><div class="chn"><b>${s.done.length} / ${s.goal}</b><span class="${s.st==='lost'?'late':''}">${txt}</span></div><div class="bar"><i style="width:${s.goal?Math.min(100,s.done.length/s.goal*100):0}%"></i></div></div>`}
-function chalSec(){const t=today(),L=chals().map(c=>[c,cStat(c)]),now=L.filter(([c,s])=>s.st==='on'||s.st==='soon'||!s.ok),end=L.filter(([c,s])=>s.ok&&(s.st==='won'||s.st==='lost'));
- const opts=Object.entries(CK).map(([k,W])=>`<option value="${k}">${W[0]}</option>`).join('');
+ const btn=`<button class="mini" data-x="chedit" data-i="${c.id}" aria-label="Edit the challenge ${esc(c.n)}">✎</button>`+(c.year?`<button class="mini wide" data-x="jump" data-j="pgoal" data-t="stability" data-s="health">Numbers in Health</button>`:`<button class="mini" data-x="chdel" data-i="${c.id}" aria-label="Delete the challenge ${esc(c.n)}">✕</button>`);
+ return `<div class="chal ${s.st}" data-jump="chal:${c.id}"><div class="row-m"><span><b>${esc(c.n)}</b><em>${cWhat(c,s)}</em></span>${btn}</div><div class="chn"><b>${s.done.length} / ${s.goal}</b><span class="${s.st==='lost'?'late':''}">${txt}</span></div><div class="bar"><i style="width:${s.goal?Math.min(100,s.done.length/s.goal*100):0}%"></i></div>`
+  +`<p class="chaw"><span class="awmini" aria-hidden="true">${awMedia(a.path)}</span><span>Award: <b>${esc(a.n||c.n)}</b>${a.d?' · '+esc(a.d):''}${a.why?`<em>${esc(a.why)}</em>`:''}</span></p></div>`}
+function chalSec(){const L=chals().map(c=>[c,cStat(c)]),now=L.filter(([c,s])=>s.st==='on'||s.st==='soon'||!s.ok),end=L.filter(([c,s])=>s.ok&&(s.st==='won'||s.st==='lost'));
  return sec('Challenges',(now.length?now.map(([c,s])=>chalRow(c,s)).join(''):'<p class="mut">No challenge running. Start one below.</p>')
   +(end.length?`<details class="qarch"><summary>Finished (${end.length})</summary>${end.map(([c,s])=>chalRow(c,s)).join('')}</details>`:'')
-  +`<h4>New challenge</h4><div class="addrow"><input data-xe="chadd" data-cn placeholder="Name, e.g. Perfect pilates January" aria-label="Challenge name"><select data-ck aria-label="What counts">${opts}</select><label class="fl">From <input type="date" data-cf value="${t}"></label><label class="fl">To <input type="date" data-ct></label><input type="number" min="1" data-cg placeholder="how many (empty = all)" aria-label="How many days count, empty means all of them" style="flex:0 1 170px"><button class="pill" data-x="chadd">Add challenge</button></div>`
-  +`<p class="mut">Empty “how many” makes it a perfect challenge: every one counts. Pilates days are Mon · Wed · Fri. Your pilates year goal is a challenge too (change it in Health). Each challenge won adds ${CXP({})} XP, a year goal ${CXP({year:1})}.</p>`,'','data-jump="chal"')}
-function chalAdd(row){const q=s=>row.querySelector(s),nm=q('[data-cn]'),n=nm.value.trim(),f=q('[data-cf]').value,to=q('[data-ct]').value,g=Math.round(+q('[data-cg]').value)||0,k=q('[data-ck]').value;
- if(!n){nm.focus();return false}if(!f){q('[data-cf]').focus();return false}if(!to||to<f){q('[data-ct]').focus();return false}
- const c={id:'c'+Date.now().toString(36),n,k,from:f,to,goal:Math.max(0,g)};if(!cStat(c).K.length){q('[data-ct]').focus();return false}
- (X().chal=X().chal||[]).push(c);return true}
-function wallSec(g){const W=chals().map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok&&s.st==='won').sort((a,b)=>b[1].won.localeCompare(a[1].won)),on=BD.filter(b=>b[2](g.T)),off=BD.filter(b=>!b[2](g.T));
- return sec('Wall of awards',(W.length||on.length?`<div class="awall">${W.map(([c,s])=>`<div class="award big"><i class="med" aria-hidden="true">✦</i><b>${esc(c.n)}</b><span>${cWhat(c,s)}</span><em>Won on ${fm(s.won)} · +${CXP(c)} XP</em></div>`).join('')}${on.map(([n,d])=>`<div class="award"><i class="med" aria-hidden="true">✦</i><b>${n}</b><span>${d}</span></div>`).join('')}</div>`:'<p class="mut">Your awards will hang here. Win a challenge or reach an achievement to earn the first one.</p>')
-  +(off.length?`<details class="qarch"><summary>Still to earn (${off.length})</summary><div class="badges">${off.map(([n,d])=>`<div class="bdg"><b>${n}</b><span>${d}</span></div>`).join('')}</div></details>`:''),'','data-jump="awards"')}
+  +`<div class="addrow"><button class="pill solid" data-x="chnew">New challenge</button></div><p class="mut">Pick what counts, the dates and how many days, then name the award and give it an image. Your pilates year goal is a challenge too. Each challenge won adds ${CXP({})} XP, a year goal ${CXP({year:1})}.</p>`,'','data-jump="chal"')}
+/* The wall: every award, won or not. Not won yet: faded, and filled from the bottom up as far as you got. Won first, then the closest. */
+function wallSec(g){const aw=X().chaw||{},T=[];
+ chals().map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok).forEach(([c,s])=>{const a=aw[c.id]||{},won=s.st==='won',lost=s.st==='lost',p=s.goal?Math.min(100,s.done.length/s.goal*100):0;
+  T.push({o:won?[0,-+s.won.replace(/-/g,'')]:lost?[3,0]:[2,-p],h:`<div class="award ${won?'won':'todo'}${lost?' lost':''}"${won?'':' aria-disabled="true"'}>${awFill(a.path,p,won)}<b>${esc(a.n||c.n)}</b><span>${a.n&&a.n!==c.n?esc(c.n)+' · ':''}${cWhat(c,s)}${a.d?' · '+esc(a.d):''}</span><em>${won?`Won on ${fm(s.won)} · +${CXP(c)} XP`:lost?`Not this time · ${Math.round(p)}%`:s.st==='soon'?`Starts ${fm(c.from)}`:`${Math.round(p)}% · ${s.done.length} of ${s.goal}`}</em></div>`})});
+ BD.forEach(([n,d,f,pf])=>{const on=f(g.T),p=on?100:Math.max(0,Math.min(99,Math.floor((pf?pf(g.T):0)*100)));
+  T.push({o:on?[1,0]:[2,-p],h:`<div class="award small ${on?'won':'todo'}"${on?'':' aria-disabled="true"'}>${awFill('',p,on)}<b>${n}</b><span>${d}</span><em>${on?'Unlocked':p+'%'}</em></div>`})});
+ T.sort((a,b)=>a.o[0]-b.o[0]||a.o[1]-b.o[1]);const won=T.filter(q=>q.o[0]<2).length;
+ return sec('Wall of awards',`<p class="mut">${won?`${won} won so far.`:'Nothing won yet.'} Faded awards are still to earn: the coloured part shows how far you are.</p><div class="awall">${T.map(q=>q.h).join('')}</div>`,'','data-jump="awards"')}
+/* The challenge pop-up (#chdlg): every detail of a challenge plus its award (x.chaw[id] = {n award name, d what you win, why, path image}).
+   For a pilates year goal only the award and the why can change here (the numbers live in Health). An image uploads as soon as it is
+   chosen; Cancel or a replaced image deletes the file nothing uses. */
+let CHF=null;
+const awMedia=p=>p?`<img class="awimg" data-ipath="${esc(p)}" src="${IMG.src(p)||BLANK}" alt="">`:'<i class="med">✦</i>';
+/* an award, filled from the bottom up to p %: the done part in full colour, the rest faded */
+const awFill=(p,pc,won)=>won||pc>=100?`<div class="awm" aria-hidden="true">${awMedia(p)}</div>`:`<div class="awm part" aria-hidden="true"><div class="awb">${awMedia(p)}</div><div class="awf" style="clip-path:inset(${(100-pc).toFixed(1)}% 0 0 0)">${awMedia(p)}</div></div>`;
+function chImg(){return (CHF.path?awFill(CHF.path,100,1):'<p class="mut">No image yet: the award shows a ✦ medal.</p>')
+ +`<div class="addrow"><label class="pill" style="cursor:pointer">${CHF.path?'Change image':'Choose image'}<input type="file" accept="image/*" data-chimg hidden></label>${CHF.path?'<button type="button" class="pill" data-chx="rmimg">Remove image</button>':''}</div>${CHF.msg?`<p class="mut" role="status">${esc(CHF.msg)}</p>`:''}`}
+function chPoss(){const b=$('chbox'),v=k=>(b.querySelector(`[data-cf="${k}"]`)||{}).value||'',el=$('chposs');if(!el)return;const k=v('k'),f=v('from'),to=v('to'),g=Math.round(+v('goal'))||0;
+ if(!f||!to||to<f){el.textContent='Choose the dates to see how many days count.';return}const n=cStat({id:'tmp',k,from:f,to,goal:0}).K.length,W=CK[k]||CK.pil;
+ el.textContent=n?`${n} ${n===1?W[1]:W[2]} in that time. ${g&&g<n?`You need ${g} of them (${Math.round(g/n*100)}%).`:'You need every one of them: a perfect challenge.'}`:`There are no ${W[2]} between those dates.`}
+function chOpen(id){const c=id?chals().find(z=>z.id===id):null;if(id&&!c)return;const aw=(X().chaw||{})[id]||{},t=today(),y=!!(c&&c.year),dis=y?' disabled':'';
+ CHF={id:id||null,year:y,path:aw.path||'',orig:aw.path||'',msg:''};
+ const o=Object.entries(CK).map(([k,W])=>`<option value="${k}"${c&&c.k===k?' selected':''}>${W[0]}</option>`).join('');
+ $('chbox').innerHTML=`<h3 id="chq">${c?'Edit challenge':'New challenge'}</h3>`
+  +`<label class="fl">Name<input data-cf="n" value="${esc(c?c.n:'')}" placeholder="Perfect pilates January"${dis}></label>`
+  +`<label class="fl">What counts<select data-cf="k"${dis}>${o}</select></label>`
+  +`<div class="addrow"><label class="fl">From<input type="date" data-cf="from" value="${c?c.from:t}"${dis}></label><label class="fl">To<input type="date" data-cf="to" value="${c?c.to:''}"${dis}></label></div>`
+  +`<label class="fl">How many of those days count<input type="number" min="1" data-cf="goal" value="${c&&c.goal?c.goal:''}" placeholder="empty = every one"${dis}></label><p class="mut" id="chposs"></p>`
+  +(y?'<p class="mut">This is your pilates year goal: change its numbers in Health › Pilates goal.</p>':'')
+  +`<label class="fl">Why it matters (optional)<textarea data-cf="why" rows="2" placeholder="What doing this will give you">${esc(aw.why||'')}</textarea></label>`
+  +`<h4>The award</h4><label class="fl">Award name<input data-cf="an" value="${esc(aw.n||'')}" placeholder="${esc(c?c.n:'e.g. Pilates queen')}"></label>`
+  +`<label class="fl">What you win or give yourself (optional)<input data-cf="ad" value="${esc(aw.d||'')}" placeholder="a massage, new leggings…"></label>`
+  +`<div class="chimg">${chImg()}</div><p class="late" id="cherr" role="alert" hidden></p>`
+  +`<div class="addrow"><button type="button" class="pill solid" data-chx="save">${c?'Save':'Add challenge'}</button><button type="button" class="pill" data-chx="cancel">Cancel</button></div>`;
+ $('chdlg').hidden=false;chPoss();const f=$('chbox').querySelector(y?'[data-cf="why"]':'[data-cf="n"]');if(f)f.focus()}
+function chClose(){const p=CHF&&CHF.path&&CHF.path!==CHF.orig?CHF.path:null;CHF=null;$('chdlg').hidden=true;if(p)IMG.drop([p])}
+function chSave(){const b=$('chbox'),v=k=>((b.querySelector(`[data-cf="${k}"]`)||{}).value||'').trim(),err=(m,k)=>{const e=$('cherr');e.textContent=m;e.hidden=false;const el=b.querySelector(`[data-cf="${k}"]`);if(el)el.focus()};
+ const x=X();let id=CHF.id;
+ if(!CHF.year){const n=v('n'),f=v('from'),to=v('to'),g=Math.max(0,Math.round(+v('goal'))||0),k=v('k');
+  if(!n)return err('Give the challenge a name.','n');if(!f)return err('Choose the first day.','from');if(!to||to<f)return err('Choose a last day on or after the first one.','to');
+  if(!cStat({id:'tmp',k,from:f,to,goal:0}).K.length)return err(`There are no ${CK[k][2]} between those dates.`,'to');
+  x.chal=x.chal||[];const c={n,k,from:f,to,goal:g};if(id){const o=x.chal.find(z=>z.id===id);if(o)Object.assign(o,c)}else{id='c'+Date.now().toString(36);x.chal.push({id,...c})}}
+ const aw={n:v('an'),d:v('ad'),why:v('why'),path:CHF.path},keep=Object.fromEntries(Object.entries(aw).filter(([,s])=>s));x.chaw=x.chaw||{};if(Object.keys(keep).length)x.chaw[id]=keep;else delete x.chaw[id];
+ const old=CHF.orig&&CHF.orig!==CHF.path?CHF.orig:null;CHF=null;$('chdlg').hidden=true;save();render();if(old)IMG.drop([old])}
+$('chdlg').addEventListener('click',e=>{if(e.target===$('chdlg')){chClose();return}const b=e.target.closest('[data-chx]');if(!b||!CHF)return;const n=b.dataset.chx;
+ if(n==='save')chSave();else if(n==='cancel')chClose();else if(n==='rmimg'){const p=CHF.path;CHF.path='';CHF.msg='';if(p&&p!==CHF.orig)IMG.drop([p]);$('chbox').querySelector('.chimg').innerHTML=chImg()}});
+$('chdlg').addEventListener('input',e=>{if(e.target.matches('[data-cf="k"],[data-cf="from"],[data-cf="to"],[data-cf="goal"]'))chPoss()});
+$('chdlg').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-cf="k"]')){chPoss();return}if(!el.matches('[data-chimg]')||!CHF)return;const f=el.files[0];el.value='';if(!f)return;
+ const F=CHF,part=()=>{if(CHF===F){const p=$('chbox').querySelector('.chimg');if(p)p.innerHTML=chImg()}};
+ if(f.size>MAX_UPLOAD){F.msg='That image is over 10 MB. Please choose a smaller one.';part();return}F.msg='Uploading…';part();const prev=F.path;
+ IMG.upload(f,'award',($('chbox').querySelector('[data-cf="an"]')||{}).value||($('chbox').querySelector('[data-cf="n"]')||{}).value||'award',600)
+  .then(p=>{F.path=p;F.msg='';if(prev&&prev!==F.orig)IMG.drop([prev])}).catch(er=>{F.msg=(er&&er.message)||'Upload failed. Please try again.'}).finally(part)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chdlg').hidden)chClose()});
 /* the Pilates goal card also shows running pilates challenges */
 function pilatesGoalSec(){const L=chals().filter(c=>!c.year&&c.k==='pil').map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok&&(s.st==='on'||s.st==='soon'));
  return pilatesGoalSec0().replace('</h3>','</h3>'+L.map(([c,s])=>`<p class="chline">Challenge: <b>${esc(c.n)}</b> · ${s.done.length} / ${s.goal}${s.st==='soon'?' · starts '+fm(c.from):''} <button class="qlink" data-x="jump" data-j="chal:${c.id}" data-t="overview" data-s="progress">Open</button></p>`).join(''))}
@@ -1115,8 +1171,36 @@ return sec(`Week · ${fm(ks[0])} – ${fm(ks[6])}`,`<div class="wscroll"><div cl
 function tWork(){const x=X(),t=today(),d=x.d[t]||{},ws=keyOf(wkStart(new Date())),mo=MP(),biz=x.biz||'Spark & Spice',bo=['Spark & Spice','Vinstreet','Education'].map(o=>`<option ${o===biz?'selected':''}>${o}</option>`).join(''),wmin=d.work||0;
 const rc=(k,l,b)=>`<div><h4>${l}</h4>${x.rc[k]?`<div class="vlog">${esc(x.rc[k])}</div>`:'<p class="mut">Built from your saved daily vlogs and notes.</p>'}<button class="pill" data-x="gen" data-k="${b}">Generate</button></div>`;
 return '<div class="g2"><div>'+sec('Work today',`<div class="timer" data-jump="work"><b id="tmr">${fmtT(secNow())}</b><div class="bar"><i id="tbar" style="width:${Math.min(100,secNow()/144)}%"></i></div><p class="mut">Target 4 hours · ${Math.round(wmin)} min logged${x.timer?' · timer running':''}</p>${x.tpz&&!x.timer&&TP_ON()?'<p class="mut" role="status">Timer paused when you left. Tap Start to continue.</p>':''}<div class="addrow"><select data-xc="biz" aria-label="Working on">${bo}</select><button class="pill solid" data-x="tmr">${x.timer?'Pause':'Start'}</button></div><div class="addrow"><input type="number" min="1" data-xe="log" placeholder="Log minutes manually" aria-label="Minutes"><button class="pill" data-x="log">Add</button></div></div>${JNOTE&&JNOTE!==t?oldNote(JNOTE):''}<div ${!JNOTE||JNOTE===t?'data-jump="note"':''}><h4>Today’s note</h4><textarea data-xi="note" placeholder="How did today’s work feel?">${esc(d.note||'')}</textarea></div><div class="addrow"><button class="pill" data-x="spice">Spice it up</button></div>${d.vlog?`<div class="vlog">${esc(d.vlog)}</div>`:''}`+strip([[(agg(mo).wmin/60).toFixed(1)+' h','this month'],[(agg(YP()).wmin/60).toFixed(1)+' h','this year'],[agg(mo).wrk,'4h days / month']]))+'</div><div>'+sec('Recaps',`<div class="cols">${rc('w:'+ws,'This week','w')}${rc('m:'+mo,'This month','m')}</div>`)+tBiz()+'</div></div>'}
-function tGoals(){const x=X(),gl=x.goals.map((g,i)=>({...g,i})),HZ={day:'Daily',week:'Weekly',month:'Monthly',year:'Yearly'};
-return sec('Work goals',['day','week','month','year'].map(h=>{const L=gl.filter(g=>g.h===h);return L.length?`<h4>${HZ[h]}</h4>`+L.map(gOne).join(''):''}).join('')+`<div class="addrow"><select aria-label="Horizon">${Object.keys(HZ).map(h=>`<option value="${h}">${HZ[h]}</option>`).join('')}</select><input data-xe="goaladd" placeholder="A work goal…" aria-label="Goal"><input type="number" min="0" step="0.5" placeholder="hours (optional)" aria-label="Hours target"></div><p class="mut">Add hours to a goal and it follows your logged work: closer or further than planned.</p>`)+sec('2027 goals',listUI('g27','A goal for 2027…'))}
+/* Goals (x.goals): {h: day | week | month | year | 2027, t, tgt target, unit, cur progress so far, log [{d, a}], hrs, done}.
+   A goal with a target is measurable: a bar, "3 / 10 clients · 30%", and "+ Add" logs progress (a minus number corrects).
+   hrs = a target in hours of logged work, counted for you. The old 2027 list (lists.g27) moves in here once. */
+const GH=[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','This year'],['2027','2027']],GHL=Object.fromEntries(GH);
+const gNum=s=>{const n=parseFloat(String(s??'').replace(',','.'));return isFinite(n)?n:null};
+const gFmt=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const isHw=u=>/^h(ours?)? of work$/i.test(String(u||'').trim());
+function gMove(){const x=X();if(x.g27moved)return;x.g27moved=1;const L=(x.lists||{}).g27||[];L.forEach(it=>x.goals.push({h:'2027',t:it.t,...(it.done?{done:true}:{})}));if(x.lists)delete x.lists.g27;setTimeout(save)}
+function gStat(g){if(g.hrs>0){const Y=g.h==='2027',h=Y?agg('2027').wmin/60:hoursIn(g.h),pc=Y?(YP()<'2027'?0:YP()>'2027'?1:paceOf('year')):paceOf(g.h),bh=g.hrs*pc-h;
+  return{has:1,auto:1,cur:Math.round(h*10)/10,tgt:g.hrs,unit:'h of work',p:Math.min(100,h/g.hrs*100),pace:h>=g.hrs?'':bh<=0?'ahead of plan':`${bh.toFixed(1)} h behind plan`}}
+ if(g.tgt>0){const c=+g.cur||0;return{has:1,cur:c,tgt:g.tgt,unit:g.unit||'',p:Math.max(0,Math.min(100,c/g.tgt*100))}}return{has:0}}
+function gOne(g){const s=gStat(g),hit=s.has&&s.cur>=s.tgt,dn=g.done||hit;
+ return `<div class="goal1 ${dn?'on':''}" data-jump="goal:${g.i}"><div class="it ${dn?'on':''}"><button class="tk" data-x="gdone" data-i="${g.i}" aria-label="Mark done"><i class="box">✓</i></button><span>${esc(g.t)}</span>${s.has&&!s.auto?`<button class="mini wide" data-x="gprog" data-i="${g.i}" aria-label="Add progress to ${esc(g.t)}">+ Add</button>`:''}<button class="mini" data-x="gedit" data-i="${g.i}" aria-label="Edit">✎</button><button class="mini" data-x="gdel" data-i="${g.i}" aria-label="Remove">✕</button></div>`
+  +(s.has?`<div class="gbar"><div class="bar"><i style="width:${s.p}%"></i></div><em>${gFmt(s.cur)} / ${gFmt(s.tgt)}${s.unit?' '+esc(s.unit):''} · ${Math.round(s.p)}%${hit?' · reached ✓':s.pace?' · '+s.pace:''}${s.auto?' · counted from your logged work':''}</em></div>`:'')+'</div>'}
+function goalAdd(row,h){const q=s=>row.querySelector(s),nm=q('[data-xe="goaladd"]'),t=nm.value.trim();if(!t){nm.focus();return false}
+ const tg=gNum(q('[data-gt]').value),u=q('[data-gu]').value.trim(),g={h:h||'month',t};if(tg>0){if(isHw(u))g.hrs=tg;else{g.tgt=tg;g.unit=u;g.cur=0}}X().goals.push(g);return true}
+function gEdit(i){const g=X().goals[i];if(!g)return;const au=g.hrs>0;
+ editOpen('Goal',g.t,(v,d,ex)=>{const tg=gNum(ex.tgt),u=(ex.unit||'').trim(),cu=gNum(ex.cur);g.t=v;g.h=ex.h||g.h;delete g.hrs;
+  if(tg>0&&isHw(u)){g.hrs=tg;delete g.tgt;delete g.unit;delete g.cur}else if(tg>0){g.tgt=tg;g.unit=u;g.cur=cu??(+g.cur||0)}else{delete g.tgt;delete g.unit}},undefined,
+  [{k:'h',l:'When',type:'select',v:g.h,opts:GH},{k:'tgt',l:'Target, a number (optional)',type:'number',min:0,v:au?g.hrs:(g.tgt??'')},{k:'unit',l:'Unit',v:au?'h of work':(g.unit||''),ph:'clients, MKD, books… or h of work'},{k:'cur',l:'Progress so far',type:'number',v:au?'':(g.cur??''),ph:au?'counted from your logged work':''}])}
+function gProg(i){const g=X().goals[i];if(!g)return;editOpen(`Add progress · ${g.t}${g.unit?' ('+g.unit+')':''}`,'',v=>{const a=gNum(v);if(a===null||!a)return false;g.cur=Math.round(((+g.cur||0)+a)*100)/100;(g.log=g.log||[]).push({d:today(),a});g.log=g.log.slice(-100)})}
+function tGoals(){gMove();const gl=X().goals.map((g,i)=>({...g,i})),T={day:'Daily goals',week:'Weekly goals',month:'Monthly goals',year:'Goals for this year','2027':'Goals for 2027'};
+ const card=h=>{const L=gl.filter(g=>g.h===h);return sec(T[h],(L.length?L.map(gOne).join(''):'<p class="mut">No goals yet.</p>')
+  +`<div class="addrow"><input data-xe="goaladd" data-h="${h}" placeholder="A goal…" aria-label="${T[h]}: new goal"><input type="number" min="0" step="any" inputmode="decimal" data-gt placeholder="target" aria-label="Target (optional)" style="flex:0 1 90px;min-width:80px"><input data-gu list="gunits" placeholder="unit" aria-label="Unit" style="flex:0 1 110px;min-width:90px"><button class="pill" data-x="goaladd" data-h="${h}">Add</button></div>`,'','data-jump="goals:'+h+'"')};
+ return `<datalist id="gunits"><option value="h of work"><option value="MKD"><option value="clients"><option value="sessions"><option value="books"><option value="km"></datalist>`
+  +'<div class="g2">'+['day','week','month','year'].map(card).join('')+'</div>'+card('2027')
+  +`<p class="mut gtip">Give a goal a target and a unit (10 clients, 50,000 MKD) to make it measurable, then use + Add to log progress. With the unit “h of work” it follows your logged work by itself.</p>`}
+function goalsProgSec(){gMove();const L=X().goals.map((g,i)=>({...g,i})).filter(g=>gStat(g).has&&!g.done);if(!L.length)return '';
+ return sec('Goals in progress',L.map(g=>{const s=gStat(g);return `<button class="gp" data-x="jump" data-j="goal:${g.i}" data-t="overview" data-s="goals"><span>${esc(g.t)}<em>${GHL[g.h]||''} · ${gFmt(s.cur)} / ${gFmt(s.tgt)}${s.unit?' '+esc(s.unit):''}</em></span><b>${Math.round(s.p)}%</b><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join('')
+  +'<p class="mut">Every goal with a target. Tap one to update it in Goals.</p>','','data-jump="goalsprog"')}
 function tBiz(){const x=X(),mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1)+' h';
 return sec('Businesses & learning',`<div class="cols3">${[['Spark & Spice','biz_ss','Next step…'],['Vinstreet','biz_vs','Next step…'],['Education','edu','Course, book or skill…']].map(([n,k,ph])=>`<div><h4>${n}</h4>${strip([[hrs(mo,n),'this month'],[hrs(YP(),n),'this year']])}${listUI(k,ph)}</div>`).join('')}</div>`)}
 function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
@@ -1127,7 +1211,7 @@ $('tabs').innerHTML=TABS.map(([id,l,dis])=>dis?`<span class="tab off" aria-disab
 $('subtabs').innerHTML=(SUBS[s.tab]||[]).map(([id,l])=>`<button class="stab ${sub===id?'on':''}" data-x="go" data-t="${s.tab}" data-s="${id}">${l}</button>`).join('');
 document.querySelectorAll('.lf').forEach(g=>g.classList.toggle('on',g.dataset.t===s.tab));
 $('ov-week').hidden=true;$('ov-prog').hidden=!(s.tab==='overview'&&sub==='progress');document.body.dataset.view=s.tab==='overview'?sub:'';
-$('ovx').innerHTML=s.tab==='overview'?(sub==='today'?tToday():sub==='cal'?tCal():sub==='week'?tWeek():sub==='goals'?tGoals():sub==='progress'?ovx('p')+backupSec():''):'';
+$('ovx').innerHTML=s.tab==='overview'?(sub==='today'?tToday():sub==='cal'?tCal():sub==='week'?tWeek():sub==='goals'?tGoals():sub==='progress'?ovx('p'):''):'';
 $('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.tab==='belonging'?(sub==='self'?tSelf():tRel()):s.tab==='rhythm'?(sub==='work'?tWork():tEnjoy()):''}
 /* --- Reminders & calendar --- */
 const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Event',fun_a:'Activity',carcheck:'Car',bday:'Birthday'};
@@ -1135,7 +1219,7 @@ const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'to
 function reminders(){const t=today(),n=new Date(t+'T00:00'),R=[],dd=k=>Math.round((new Date(k+'T00:00')-n)/864e5);
 REC.forEach(([id,l,ev])=>{const r=X().rec[id]||{},e=r.every??ev;if(recOn(id)&&r.last&&e){const due=new Date(r.last+'T00:00');due.setDate(due.getDate()+e);const d=dd(keyOf(due));if(d<=2)R.push({d,t:l,go:['belonging','self'],a:['recdone',id,''],j:'rec:'+id})}});
 const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();if(dim-n.getDate()<=2&&!X().plan[MP()])R.push({d:dim-n.getDate(),t:'Monthly recap & new month plan',go:['belonging','self'],j:'plan'});
-if(dim-n.getDate()<=2)R.push({d:dim-n.getDate(),t:'Export your monthly report and backup',go:['overview','progress'],j:'report'});
+if(dim-n.getDate()<=2)R.push({d:dim-n.getDate(),t:'Export your monthly report and backup (in Settings)',go:['overview','today'],x:'opensettings'});
 /* a month-only plan: one gentle line during the first week of its month, until it is done or gets a date */
 const moR=(it,tx,go,a,j)=>{if(it.d===MP()&&+t.slice(8)<=7)R.push({d:7,w:'planned this month',t:tx,go,a,j})};
 LST('carcheck').forEach((it,i)=>{if(it.d&&!it.done){const go=['stability','foundation'],a=['ltk','carcheck',i],j='l:carcheck:'+i;if(isMo(it.d)){moR(it,'Car: '+it.t,go,a,j);return}const d=dd(it.d);if(d<=14)R.push({d,t:'Car: '+it.t,go,a,j})}});
@@ -1146,7 +1230,7 @@ chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(
 chals().forEach(c=>{const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
 billReminders(t).forEach(r=>R.push(r));
 R.sort((a,b)=>a.d-b.d);
-return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
+return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}">Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
 /* reminders and the quote share one row when there is room; when there isn't, the quote wraps below (reminders stay first) */
@@ -1163,7 +1247,7 @@ const moStrip=mos.length?`<div class="mostrip"><h4>This month, date not set</h4>
 let cells='';for(let i=0;i<lead;i++)cells+='<span class="cc out"></span>';
 for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d)),past=k<=t,sc=past?score(k):0,x=X().d[k]||{},dots=`${sc>=30?'<i class="dt full"></i>':sc>0||x.work?'<i class="dt part"></i>':''}${ev[k]?'<i class="dt ev"></i>':''}`;cells+=`<button class="cc ${k===t?'today':''} ${k===c.sel?'sel':''}" data-x="cday" data-d="${k}" aria-label="${k}"><span>${d}</span><span class="dots">${dots}</span></button>`}
 const detail=dayDetail(c.sel,t);
-return sec(`<button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button> ${MON[c.m]} ${c.y} <button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut"><i class="dt full"></i> full day &nbsp; <i class="dt part"></i> some progress &nbsp; <i class="dt ev"></i> planned</p>${detail}`)}
+return sec(`<span class="calh"><button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button><span>${MON[c.m]} ${c.y}</span><button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button></span>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut"><i class="dt full"></i> full day &nbsp; <i class="dt part"></i> some progress &nbsp; <i class="dt ev"></i> planned</p>${detail}`)}
 /* Everything logged or planned on one day. Each row is a button that opens the tab and subtab where the item lives. */
 const LISTLOC=k=>k.startsWith('rel_')?['belonging','rel','Relationships']:/^(adv_|fun_|lei_)/.test(k)?['rhythm','enjoy','Enjoyment']:k==='carcheck'?['stability','foundation','Foundation › Car']:/^(biz_|edu)/.test(k)?['rhythm','work','Expansion']:k==='g27'?['overview','goals','Goals']:['overview','today','Today'];
 const clip=v=>{v=String(v).replace(/\s+/g,' ').trim();return v.length>70?v.slice(0,68)+'…':v};
@@ -1253,7 +1337,7 @@ const flash=(b,t)=>{const l=b.dataset.l||b.textContent;b.dataset.l=l;b.textConte
 async function saveFile(name,data,btn){try{const ext=name.split('.').pop(),type={pdf:'application/pdf',json:'application/json',md:'text/markdown;charset=utf-8',html:'text/html;charset=utf-8'}[ext]||'application/octet-stream';
 const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);flash(btn,'Downloaded')}catch(e){flash(btn,'Could not save')}}
 let bkMsg='';
-function backupSec(){const mon=X().rmon||MP();return sec('Report & backup',`<h4 data-jump="report">Monthly report</h4><div class="addrow"><input type="month" data-xc="rmon" value="${mon}" aria-label="Month"><button class="pill solid" data-x="reppdf">Report (PDF)</button><button class="pill" data-x="repmd">Report (text)</button></div><p class="mut">Everything you did and logged that month. The PDF shows Latin text only. If your notes use Cyrillic or special characters, use the text version, which keeps everything.</p><h4>Backup</h4><div class="addrow"><button class="pill solid" data-x="backup">Download backup</button><label class="pill" style="cursor:pointer">Restore from backup<input type="file" accept=".json,application/json" data-xf="restore" hidden></label></div><p class="mut">${bkMsg||'Your data is saved to your account and cached in this browser. A backup download once a month is still a good idea. Restoring replaces what is in the app now.'}</p>`)}
+function backupHtml(){const mon=X().rmon||MP();return `<h4 data-jump="report">Monthly report</h4><div class="addrow"><input type="month" data-xc="rmon" value="${mon}" aria-label="Month"><button class="pill solid" data-x="reppdf">Report (PDF)</button><button class="pill" data-x="repmd">Report (text)</button></div><p class="mut">Everything you did and logged that month. The PDF shows Latin text only. If your notes use Cyrillic or special characters, use the text version, which keeps everything.</p><h4>Backup</h4><div class="addrow"><button class="pill solid" data-x="backup">Download backup</button><label class="pill" style="cursor:pointer">Restore from backup<input type="file" accept=".json,application/json" data-xf="restore" hidden></label></div><p class="mut">${bkMsg||'Your data is saved to your account and cached in this browser. A backup download once a month is still a good idea. Restoring replaces what is in the app now.'}</p>`}
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.xf!=='restore')return;const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.weeks)throw 0;delete o.exportedAt;const oldP=imgRefs(S).map(r=>r.v).filter(isPath);const up=imgRefs(o).some(r=>isData(r.v));bkMsg=up?'Backup restored. Uploading its images…':'Backup restored.';Sync.restoreAll(o);render();
  /* once the restored images are in Storage, delete the files only the replaced data used */
  (up?migrateImages():Promise.resolve(true)).then(ok=>{if(ok)IMG.drop(oldP);if(up){bkMsg=ok?'Backup restored.':'Backup restored. Its images will upload when you are back online.';render()}})}catch(err){bkMsg='That file is not a backup from this app.';render()}};r.readAsText(f)});
@@ -1288,7 +1372,7 @@ function applyBg(){const mm=X().bg||{};Object.keys(mm).forEach(q=>{if(q.includes
 /* tile images are resized and uploaded by IMG.upload */
 function settingsHtml(){const m=(X().bg=X().bg||{}),b=m[setPg]||{},has=hasImg(b),op=b.op??15,sz=b.size||120,fb=!has&&setPg!=='all'&&hasImg(m.all),ps=has?IMG.src(b):'';
 const opts=[['all','All tabs (default)'],...PAGES].map(([k,l])=>`<option value="${k}" ${k===setPg?'selected':''}>${l}${hasImg(m[k])?' ✓':''}</option>`).join('');
-return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${clvSetHtml()}${ribSetHtml()}${timerSetHtml()}${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
+return `<h3>Settings</h3><h4>Appearance</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${clvSetHtml()}${ribSetHtml()}${timerSetHtml()}<div id="sbk">${backupHtml()}</div>${accountHtml()}<div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
 function timerSetHtml(){return `<h4>Work timer</h4><label class="fl ck"><input type="checkbox" data-xs="tpause" ${TP_ON()?'checked':''}> Pause the timer when I leave the page</label><p class="mut">When on, leaving the page (another tab or app, locking the phone, closing it) stops the timer and keeps the minutes so far.</p>`}
 function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
 function accountHtml(){if(!USER)return '';setTimeout(()=>{IMG.loadStats();Sync.sizes().then(r=>{const el=document.getElementById('rowstat');if(!el||!r)return;const tot=r.rows.reduce((a,x)=>a+x[1],0);
@@ -1408,8 +1492,10 @@ else if(n==='pwhy'){pWhy(ds.d);return}
 else if(n==='pundo'){const d=D(ds.d);if(b.textContent.trim()==='✕'){askDel('Pilates miss · '+fm(ds.d),()=>{if(d.no)delete d.no.pil;delete d.pwhy});return}if(d.no)delete d.no.pil;delete d.pwhy}
 else if(n==='ptickd'){const q=bdy(ds.d,true);q.pilates=true}
 else if(n==='pgy'){PGY=String(+pgy()+(+ds.n))}
-else if(n==='chadd'){if(!chalAdd(b.parentElement))return}
-else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c)});return}
+else if(n==='opensettings'){openSettings();return}
+else if(n==='chnew'){chOpen(null);return}
+else if(n==='chedit'){chOpen(ds.i);return}
+else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}
 else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f];if(q[p]&&f==='pil')delete d.pwhy}
  else if(f==='mor'||f==='ngt'){const r=f==='mor'?'morning':'night',it=rtList(d,r),c=d[r]=d[r]||{},all=it.every(i=>c[i]);it.forEach(i=>{c[i]=!all});if(!all&&d.no)delete d.no[f]}}
 else if(n==='dwat'){const q=bdy(ds.d,true),k=+ds.n;q.water=(q.water===k)?k-1:k;const d=D(ds.d);if(q.water&&d.no)delete d.no.wat}
@@ -1428,7 +1514,9 @@ else if(n==='reppdf'){const pre=x_.rmon||MP(),d=rpdf(reportModel(pre));if(!d){fl
 else if(n==='rephtml'||n==='repmd'){const pre=x_.rmon||MP(),m=reportModel(pre);if(n==='rephtml')saveFile(`luck-system-report-${pre}.html`,rhtml(m),b);else saveFile(`luck-system-report-${pre}.md`,rmd(m),b);return}
 else if(n==='ledit'){const q=LST(ds.k)[+ds.i],dt=DATED.includes(ds.k);editOpen(LBL[ds.k]||'Edit',q.t,(v,d)=>{q.t=v;if(dt)q.d=d||''},dt?(q.d||''):undefined,undefined,{month:dt});return}
 else if(n==='redit'){const it=x_.rt[ds.t][+ds.i];editOpen('Ritual',it,v=>{x_.rt[ds.t][+ds.i]=v;Object.values(x_.d).forEach(d=>{const m=d[ds.t];if(m&&m[it]!==undefined){m[v]=m[it];delete m[it]}})});return}
-else if(n==='gedit'){const q=x_.goals[+ds.i];editOpen('Goal',q.t,v=>{q.t=v});return}
+else if(n==='gedit'){gEdit(+ds.i);return}
+else if(n==='gprog'){gProg(+ds.i);return}
+else if(n==='goaladd'){if(!goalAdd(b.parentElement,ds.h))return}
 else if(n==='medit'){const q=x_[ds.k][+ds.i];editOpen('Amount in MKD',q.a,(v,d,ex)=>{const a=parseFloat(String(v).replace(',','.'));if(!(a>=0))return false;q.a=a;if(d)q.d=d;if(ds.k==='exp'){const w=(ex.n||'').trim();if(w)q.n=w;else delete q.n}},q.d,ds.k==='exp'?[{k:'n',l:'What for',v:q.n||'',ph:'coffee, groceries…'}]:[]);return}
 else if(n==='tedit'){const q=wk(cur).d[+ds.i].tasks[+ds.k];editOpen('Task',q.t,v=>{q.t=v});return}
 else if(n==='aedit'){const d=wk(cur).d[+ds.i];editOpen('Activity',d.acts[+ds.k],v=>{d.acts[+ds.k]=v});return}
@@ -1505,8 +1593,7 @@ else if(n==='billadd'){if(!billAdd(row))return}
 else if(n==='mexadd'){if(!billAdd(row,'mex'))return}
 else if(n==='lpadd'){if(!lunchAdd(row))return}
 else if(n==='subadd'){if(!subAdd(row))return}
-else if(n==='chadd'){if(!chalAdd(row))return}
-else if(n==='goaladd'){x_.goals.push({h:row.querySelector('select').value,t:v,hrs:+(row.querySelector('input[type=number]')||{}).value||0})}
+else if(n==='goaladd'){if(!goalAdd(row,ds.h))return}
 else return;
 save();render();const q=document.querySelector(`[data-xe="${n}"]${ds.k?`[data-k="${ds.k}"]`:''}${ds.t?`[data-t="${ds.t}"]`:''}`);if(q)q.focus()}
 else if((e.key==='Enter'||e.key===' ')&&ds.x&&el.getAttribute('tabindex')!==null){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -1541,7 +1628,7 @@ const UPD={last:0,remote:null,ok:0,t:0,
  async check(force){if(!/^https?:$/.test(location.protocol))return;const n=Date.now();if(!force&&n-this.last<300000)return;this.last=n;
   try{const r=await fetch('version.json?t='+n,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=String((j&&j.version)||'');if(v&&v!==APP_VERSION){this.remote=v;this.start()}}catch(e){}},
  typing(){const a=document.activeElement;return !!a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color)$/.test(a.type)))},
- quiet(){return !this.typing()&&['dlg','cdlg','edlg','sdlg'].every(id=>$(id).hidden)&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
+ quiet(){return !this.typing()&&['dlg','cdlg','edlg','sdlg','chdlg'].every(id=>$(id).hidden)&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
  auto(){return sessionStorage.getItem('upd-tried')!==this.remote},
  show(){const b=$('updbar');b.hidden=false;b.textContent=this.auto()&&this.quiet()?'Updating to the new version…':'A new version is ready. Tap to refresh'},
  start(){this.show();if(this.t)return;this.t=setInterval(()=>{if(document.visibilityState!=='visible')return;if(this.auto()&&this.quiet()){if(++this.ok>=2)this.go()}else this.ok=0;this.show()},2000)},
