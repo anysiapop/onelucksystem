@@ -138,6 +138,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .award{text-align:center;padding:16px 12px;border:1px solid var(--line);border-radius:2px 2px 18px 2px}.award .med{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--burg);color:var(--burg);font-style:normal;font-size:18px;margin-bottom:6px}
 .award.big{border-color:var(--burg)}.award.big .med{width:58px;height:58px;background:var(--burg);color:#fff;font-size:24px}.award b{display:block;font:italic 400 18px 'Bodoni Moda',serif;color:var(--burg)}.award span,.award em{display:block;font-size:12.5px;color:var(--mute)}.award em{font-style:normal;margin-top:4px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;margin:22px 0}.g2>.xs,.g2>div>.xs{margin:0}.g2>div>.xs+.xs{margin-top:22px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;align-items:start;margin:22px 0}.g3>.xs{margin:0}
 .g2 .cols3{grid-template-columns:1fr;gap:16px}
 @media(max-width:900px){.g2{grid-template-columns:1fr}}
 @media(max-width:700px){.rr>[data-x="recdone"]{grid-column:2;grid-row:3}.rr>[data-x="recdel"]{grid-column:2;grid-row:3;justify-self:end}}
@@ -344,7 +345,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.23';
+const APP_VERSION='2026.11.28.24';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -761,7 +762,18 @@ function game(){const ks=allKeys().filter(k=>k<=today()),cw=chals().filter(c=>{c
 const sec=(t,b,c='',a='')=>`<section class="xs ${c}" ${a}><h3>${t}</h3>${b}</section>`;
 const strip=a=>`<div class="strip">${a.map(([n,l])=>`<div class="st"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
 const chk=(x,l,on,extra='')=>`<button class="chk ${on?'on':''}" data-x="${x}" ${extra}><i class="box">✓</i><span>${l}</span></button>`;
-function listUI(key,ph,o={}){const L=LST(key);return `<div>${L.map((it,i)=>`<div class="it ${it.done?'on':''}" data-jump="l:${key}:${i}"><button class="tk" data-x="ltk" data-k="${key}" data-i="${i}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it.t)}${it.d?`<em>${fmD(it.d)}</em>`:''}</span><button class="mini" data-x="ledit" data-k="${key}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="ldel" data-k="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}<div class="addrow"><input data-xe="ladd" data-k="${key}" placeholder="${ph}" aria-label="${ph}">${o.date?dPick():''}</div></div>`}
+/* A plan can repeat: it.rp = 'y' (every year) or 'm' (every month), from its date it.d on. Each time it comes round is ticked on its own
+   (it.dn = the dates done). The one shown is the next; one that has just passed stays 7 days so it can still be ticked. */
+const RPL={y:'every year',m:'every month'},RPK=['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a'];
+const okDay=c=>{const q=new Date(c+'T00:00');return !isNaN(q)&&keyOf(q)===c};
+const lAt=(it,c)=>{const d=it.d;if(!d||!c)return false;if(!it.rp)return d===c;if(c<d||isMo(d)!==isMo(c))return false;return it.rp==='m'?(isMo(d)||c.slice(8)===d.slice(8)):c.slice(5)===d.slice(5)};
+const lCur=it=>{const d=it.d;if(!it.rp||!d)return d||'';const mo=isMo(d),from=mo?MP():keyOf(addDays(new Date(today()+'T00:00'),-7)),lo=from>d?from:d,y=+lo.slice(0,4),m=+lo.slice(5,7);
+ for(let n=0;n<60;n++){const c=it.rp==='y'?(y+n)+d.slice(4):(y+Math.floor((m-1+n)/12))+'-'+pad((m-1+n)%12+1)+(mo?'':d.slice(7));if(c>=lo&&lAt(it,c)&&(mo||okDay(c)))return c}return d};
+const lDone=(it,c)=>it.rp?(it.dn||[]).includes(c===undefined?lCur(it):c):!!it.done;
+const lTog=it=>{if(!it.rp){it.done=!it.done;return}const c=lCur(it),L=it.dn=it.dn||[],i=L.indexOf(c);if(i<0)L.push(c);else L.splice(i,1);if(!L.length)delete it.dn};
+const lSet=it=>{if(!lDone(it))lTog(it)};
+const rpSel=v=>`<select data-rp aria-label="How often"><option value="">Just this once</option><option value="y"${v==='y'?' selected':''}>Every year</option><option value="m"${v==='m'?' selected':''}>Every month</option></select>`;
+function listUI(key,ph,o={}){const L=LST(key);return `<div>${L.map((it,i)=>{const c=lCur(it);return `<div class="it ${lDone(it,c)?'on':''}" data-jump="l:${key}:${i}"><button class="tk" data-x="ltk" data-k="${key}" data-i="${i}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it.t)}${c?`<em>${fmD(c)}${it.rp?' · ↻ '+RPL[it.rp]:''}</em>`:''}</span><button class="mini" data-x="ledit" data-k="${key}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="ldel" data-k="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`}).join('')}<div class="addrow"><input data-xe="ladd" data-k="${key}" placeholder="${ph}" aria-label="${ph}">${o.date?dPick()+(o.rep?rpSel(''):''):''}</div></div>`}
 const dPick=()=>`<select data-dmode aria-label="Exact date or month only"><option value="d">Date</option><option value="m">Month only</option></select><input type="date" aria-label="Date"><input type="month" data-mon placeholder="YYYY-MM" aria-label="Month" hidden>`;
 /* the add row's date: '' (none), YYYY-MM-DD, YYYY-MM, or null when the month typed is not valid */
 function rowDate(row){const m=row.querySelector('[data-dmode]');if(m&&m.value==='m'){const v=(row.querySelector('[data-mon]').value||'').trim();return !v?'':isMo(v)?v:null}return (row.querySelector('input[type=date]')||{}).value||''}
@@ -1000,7 +1012,7 @@ function qodSec(){const L=(X().quotes||[]).map((q,i)=>({...q,i})).filter(q=>!q.a
  return sec('Quote of the day',`<blockquote class="qod"><p>“${esc(q.t)}”</p>${q.a?`<cite>— ${esc(q.a)}</cite>`:''}</blockquote>${lk('All my quotes')}`)}
 function quoteAdd(row){const q=row.querySelector('[data-qt]'),a=row.querySelector('[data-qa]'),t=q.value.trim();if(!t){q.focus();return false}(X().quotes=X().quotes||[]).push({t,a:a.value.trim()});return true}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qarch'))QOPEN=e.target.open},true);
-function tRel(){const R=[['rel_p','Partner'],['rel_f','Friends'],['rel_fam','Family'],['rel_c','Community']];return '<div class="g2">'+R.map(([k,l])=>sec(l,listUI(k,`Plan quality time with ${l.toLowerCase()}…`,{date:true})+strip([[LST(k).filter(i=>i.done).length,'done'],[LST(k).filter(i=>!i.done).length,'planned']]))).join('')+'</div>'+bdaySec()}
+function tRel(){const R=[['rel_p','Partner'],['rel_f','Friends'],['rel_fam','Family'],['rel_c','Community']];return '<div class="g2">'+R.map(([k,l])=>sec(l,listUI(k,`Plan quality time with ${l.toLowerCase()}…`,{date:true,rep:true})+strip([[LST(k).filter(i=>lDone(i)).length,'done'],[LST(k).filter(i=>!lDone(i)).length,'planned']]))).join('')+'</div>'+bdaySec()}
 /* --- Rhythm --- */
 const fmtT=s=>{s=Math.floor(s);return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
 const secNow=()=>((X().d[today()]||{}).work||0)*60+(X().timer?(Date.now()-X().timer.s)/1000:0);
@@ -1264,7 +1276,7 @@ function goalsProgSec(){gMig();const L=X().goals.map((g,i)=>({...g,i})).filter(g
   +'<p class="mut">This month’s and this year’s goals with a target. Tap one to update it in Goals.</p>','','data-jump="goalsprog"')}
 function tBiz(){const x=X(),mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1)+' h';
 return sec('Businesses & learning',`<div class="cols3">${[['Spark & Spice','biz_ss','Next step…'],['Vinstreet','biz_vs','Next step…'],['Education','edu','Course, book or skill…']].map(([n,k,ph])=>`<div><h4>${n}</h4>${strip([[hrs(mo,n),'this month'],[hrs(YP(),n),'this year']])}${listUI(k,ph)}</div>`).join('')}</div>`)}
-function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
+function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true,rep:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true,rep:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true,rep:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true,rep:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
 /* --- Shell --- */
 const curSub=s=>{const L=SUBS[s.tab]||[];return L.some(q=>q[0]===s.sub)?s.sub:(L[0]||[''])[0]};
 function renderX(){const s=X().sel,sub=curSub(s);document.body.dataset.tab=s.tab;$('pane-overview').hidden=s.tab!=='overview';$('xpane').hidden=s.tab==='overview';
@@ -1285,9 +1297,9 @@ if(dim-n.getDate()<=2)R.push({d:dim-n.getDate(),t:'Export your monthly report an
 const moR=(it,tx,go,a,j)=>{if(it.d===MP()&&+t.slice(8)<=7)R.push({d:7,w:'planned this month',t:tx,go,a,j})};
 LST('carcheck').forEach((it,i)=>{if(it.d&&!it.done){const go=['stability','foundation'],a=['ltk','carcheck',i],j='l:carcheck:'+i;if(isMo(it.d)){moR(it,'Car: '+it.t,go,a,j);return}const d=dd(it.d);if(d<=14)R.push({d,t:'Car: '+it.t,go,a,j})}});
 if(X().reg){const d=dd(X().reg);if(d<=30)R.push({d,t:'Car registration',go:['stability','foundation'],j:'reg'})}
-['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a'].forEach(k=>LST(k).forEach((it,i)=>{if(it.d&&!it.done){const go=k.startsWith('rel')?['belonging','rel']:['rhythm','enjoy'],a=['ltk',k,i],j='l:'+k+':'+i;if(isMo(it.d)){moR(it,LBL[k]+': '+it.t,go,a,j);return}const d=dd(it.d);if(d<=7)R.push({d,t:LBL[k]+': '+it.t,go,a,j})}}));
+['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a'].forEach(k=>LST(k).forEach((it,i)=>{const c=lCur(it);if(c&&!lDone(it,c)){const go=k.startsWith('rel')?['belonging','rel']:['rhythm','enjoy'],a=['ltk',k,i],j='l:'+k+':'+i;if(isMo(c)){moR({d:c},LBL[k]+': '+it.t,go,a,j);return}const d=dd(c);if(d<=7)R.push({d,t:LBL[k]+': '+it.t,go,a,j})}}));
 chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(d<=30)R.push({d,t:c.t,go:['stability','health'],a:['chkdone',String(i),''],j:'chk:'+i})}});
-(X().bdays||[]).forEach((b,i)=>{const d=nextB(b.d);if(d<=7)R.push({d,t:b.n+'’s birthday',go:['belonging','rel'],j:'bd:'+i})});
+ANN.forEach(A=>(X()[A[0]]||[]).forEach((b,i)=>{const d=nextA(b);if(d>=0&&d<=7)R.push({d,t:annT(A,b.n),go:['belonging','rel'],j:A[2]+':'+i})}));
 chals().forEach(c=>{const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
 billReminders(t).forEach(r=>R.push(r));
 R.sort((a,b)=>a.d-b.d);
@@ -1298,11 +1310,11 @@ function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill r
 const tToday=()=>tpill()+missedSec()+lvMini()+`<div class="rqrow">${reminders()}${qodSec()}</div>`+ovx('g')+quickExp();
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
-Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&!isMo(it.d))(ev[it.d]=ev[it.d]||[]).push({t:it.t,k,done:it.done})}));
+Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))return;const q=it.rp?c.y+'-'+pad(c.m+1)+it.d.slice(7):it.d;if(lAt(it,q))(ev[q]=ev[q]||[]).push({t:it.t,k,done:lDone(it,q)})}));
 /* plans with only a month: a small strip above that month's grid */
-const CM=c.y+'-'+pad(c.m+1),mos=[];Object.entries(X().lists).forEach(([k,L])=>L.forEach((it,i)=>{if(it.d===CM)mos.push({k,i,it})}));
-const moStrip=mos.length?`<div class="mostrip"><h4>This month, date not set</h4>${mos.map(({k,i,it})=>{const[a,b,w]=LISTLOC(k),l=LBL[k]||'Plan';return `<button class="cdr jl" data-x="jump" data-j="l:${k}:${i}" data-t="${a}" data-s="${b}" aria-label="${esc(l+': '+it.t+'. Open in '+w)}"><span>${esc(l)}</span><b>${esc(clip(it.t))}${it.done?' ✓':''}</b><i aria-hidden="true">›</i></button>`}).join('')}</div>`:'';
-(X().bdays||[]).forEach(b=>{const k=c.y+'-'+b.d.slice(5);(ev[k]=ev[k]||[]).push({t:b.n,k:'bday',done:false})});
+const CM=c.y+'-'+pad(c.m+1),mos=[];Object.entries(X().lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,CM))mos.push({k,i,it,dn:lDone(it,CM)})}));
+const moStrip=mos.length?`<div class="mostrip"><h4>This month, date not set</h4>${mos.map(({k,i,it,dn})=>{const[a,b,w]=LISTLOC(k),l=LBL[k]||'Plan';return `<button class="cdr jl" data-x="jump" data-j="l:${k}:${i}" data-t="${a}" data-s="${b}" aria-label="${esc(l+': '+it.t+'. Open in '+w)}"><span>${esc(l)}</span><b>${esc(clip(it.t))}${dn?' ✓':''}</b><i aria-hidden="true">›</i></button>`}).join('')}</div>`:'';
+ANN.forEach(A=>(X()[A[0]]||[]).forEach(b=>{if(b.o&&b.d.slice(0,4)!==String(c.y))return;const k=c.y+'-'+b.d.slice(5);(ev[k]=ev[k]||[]).push({t:annT(A,b.n),k:'bday',done:false})}));
 {const M=c.y+'-'+pad(c.m+1),r=billMonth(M);Object.values(r).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:'bill',done:!!e.paid})})}
 {const M=c.y+'-'+pad(c.m+1);['sub','mex'].forEach(q=>Object.values(kMonth(q,M)).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:q,done:!!e.paid})}))}
 let cells='';for(let i=0;i<lead;i++)cells+='<span class="cc out"></span>';
@@ -1326,8 +1338,8 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  {const M=s.slice(0,7);Object.entries(kMonth('mex',M)).forEach(([id,e])=>{if(dueKey(M,e.due)===s)J('Monthly expense due',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(e.paid?' · paid':' · not paid'),'mex:'+M+':'+id,'stability','foundation',F+' › Monthly expenses',{mm:M,mk:'bill',late:!e.paid&&s<t})})}
  Object.entries(x.xm||{}).forEach(([M,r])=>Object.entries(r||{}).forEach(([id,e])=>{if(e&&e.paid===s)J('Monthly expense paid',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(M!==s.slice(0,7)?' · for '+MON[+M.slice(5)-1]:''),'mex:'+M+':'+id,'stability','foundation',F+' › Monthly expenses',{mm:M,mk:'bill'})}));
  Object.entries(x.sm||{}).forEach(([M,r])=>Object.entries(r||{}).forEach(([id,e])=>{if(e&&e.paid===s)J('Subscription renewed',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(M!==s.slice(0,7)?' · for '+MON[+M.slice(5)-1]:''),'sub:'+M+':'+id,'stability','foundation',F+' › Subscriptions',{mm:M,mk:'bill'})}));
- Object.entries(x.lists).forEach(([k,L])=>L.forEach((it,i)=>{if(it.d===s){const[a,b,w]=LISTLOC(k);J(LBL[k]||'Plan',it.t+(it.done?' ✓':''),'l:'+k+':'+i,a,b,w)}}));
- (x.bdays||[]).forEach((b,i)=>{if(b.d&&b.d.slice(5)===s.slice(5))J('Birthday',b.n,'bd:'+i,'belonging','rel','Relationships › Birthdays')});
+ Object.entries(x.lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,s)){const[a,b,w]=LISTLOC(k);J(LBL[k]||'Plan',it.t+(lDone(it,s)?' ✓':''),'l:'+k+':'+i,a,b,w)}}));
+ ANN.forEach(A=>(x[A[0]]||[]).forEach((b,i)=>{if(b.d&&(b.o?b.d===s:b.d.slice(5)===s.slice(5)))J(A[3],b.n,A[2]+':'+i,'belonging','rel','Relationships › '+A[1])}));
  chkList().forEach((c,i)=>{const due=chkDue(c);if(c.last===s)J('Checkup done',c.t,'chk:'+i,'stability','health',H+' › Checkups');else if(due&&keyOf(due)===s)J('Checkup due',c.t,'chk:'+i,'stability','health',H+' › Checkups',{late:s<t})});
  REC.forEach(([id,l])=>{if((x.rec[id]||{}).last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF)});
  if(sx.note)J('Note',clip(sx.note),'note','rhythm','work',RX,{note:s});if(sx.vlog)J('Vlog',clip(sx.vlog),'note','rhythm','work',RX,{note:s});
@@ -1375,7 +1387,7 @@ const nsd=Object.values(dm).filter(v=>v===0).length,xp=days.reduce((s,k)=>s+scor
 const bz=['Spark & Spice','Vinstreet','Education'].map(b=>[b+' work',hh(days.reduce((s,k)=>s+((((x.d[k]||{}).wb)||{})[b]||0),0))]);
 const rows=days.filter(k=>{const d=x.d[k]||{};return score(k)>0||d.work||d.steps||dm[k]!==undefined}).map(k=>{const d=x.d[k]||{},i=info(k),b=bdy(k)||{};return[fm(k),yn(i.pil),d.steps||'',b.water||'',yn(i.fish),yn(i.mor),yn(i.ngt),d.work?hh(d.work):'',dm[k]!==undefined?mkd(dm[k]):'']});
 const notes=days.filter(k=>(x.d[k]||{}).vlog||(x.d[k]||{}).note).map(k=>fm(k)+': '+(x.d[k].vlog||x.d[k].note));
-const dl=[];Object.entries(x.lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&it.d.startsWith(pre))dl.push([dSort(it.d),`${fmD(it.d)} · ${LBL[k]||k}: ${it.t}${it.done?' (done)':''}`])}));const dated=dl.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(q=>q[1]);
+const dl=[];Object.entries(x.lists).forEach(([k,L])=>L.forEach(it=>{if(it.rp){if(it.d&&it.d.slice(0,pre.length)<=pre)dl.push([dSort(it.d),`${LBL[k]||k}: ${it.t} (${RPL[it.rp]} from ${fmD(it.d)}${(it.dn||[]).some(z=>z.startsWith(pre))?', done':''})`]);return}if(it.d&&it.d.startsWith(pre))dl.push([dSort(it.d),`${fmD(it.d)} · ${LBL[k]||k}: ${it.t}${it.done?' (done)':''}`])}));const dated=dl.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(q=>q[1]);
 const care=REC.filter(r=>(x.rec[r[0]]||{}).last&&x.rec[r[0]].last.startsWith(pre)).map(r=>`${r[1]} · last done ${fm(x.rec[r[0]].last)}`);
 const lazy=(x.log||[]).filter(l=>{const q=new Date(l.t);return q.getFullYear()===Y&&q.getMonth()===M-1}).map(l=>`${fm(keyOf(new Date(l.t)))} · ${l.what}: ${l.type==='lazy'?'I was lazy':l.why}`);
 const g=game(),unl=chals().filter(c=>{const q=cStat(c);return q.ok&&q.st==='won'}).map(c=>c.n),bt=billTotals(pre),st=kTotals('sub',pre),xt=kTotals('mex',pre);
@@ -1415,15 +1427,24 @@ else if(b.type==='list'){if(!b.items.length){body(10,[138,106,99]);doc.text('Not
 else{const t=b.text||'Nothing.';if(!b.text)body(10,[138,106,99]);doc.splitTextToSize(cl(t),W-2*mx).forEach(l=>{need(14);doc.text(l,mx,y);y+=14})}
 y+=16});
 return doc}
-/* --- Checkups & birthdays --- */
+/* --- Checkups, birthdays, name days & celebrations --- */
 const DATED=['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a','carcheck'];
 const chkList=()=>{const x=X();if(!x.chk)x.chk=[{id:'blood',t:'Blood checkup',m:6,last:''},{id:'gyn',t:'Gynecologist',m:12,last:''}];return x.chk};
 const chkDue=c=>{if(!c.last)return null;const d=new Date(c.last+'T00:00');d.setMonth(d.getMonth()+(+c.m||12));return d};
 function chkRow(c,i){const due=chkDue(c);let st='not logged yet',cls='';if(due){const n=Math.round((due-new Date(today()+'T00:00'))/864e5);st=n<0?`${-n} days overdue`:n===0?'due today':`due in ${n} days · ${fm(keyOf(due))}`;cls=n<=0?'late':''}
 return `<div class="rr chk ${cls}" data-jump="chk:${i}"><span>${esc(c.t)}</span><em>${st}</em><label class="ev lst">last <input type="date" data-xc="chklast" data-i="${i}" value="${c.last||''}" max="${today()}" aria-label="${esc(c.t)}: last date"></label><span class="mut">every ${c.m} mo</span><button class="mini wide" data-x="chkdone" data-i="${i}" aria-label="${esc(c.t)}: done today">Today</button><button class="mini" data-x="chkdel" data-i="${i}" aria-label="Remove">✕</button></div>`}
 const nextB=d=>{const[,m,dd]=d.split('-').map(Number),n=new Date(today()+'T00:00');let t=new Date(n.getFullYear(),m-1,dd);if(t<n)t=new Date(n.getFullYear()+1,m-1,dd);return Math.round((t-n)/864e5)};
-function bdaySec(){const L=(X().bdays=X().bdays||[]),rows=L.map((b,i)=>({...b,i,n_:nextB(b.d)})).sort((a,b)=>a.n_-b.n_);
-return sec('Birthdays',rows.map(b=>`<div class="it" data-jump="bd:${b.i}"><span>${esc(b.n)}<em>${b.d.slice(8)}/${b.d.slice(5,7)} · ${b.n_===0?'today':b.n_===1?'tomorrow':`in ${b.n_} days`}</em></span><button class="mini" data-x="bedit" data-i="${b.i}" aria-label="Edit">✎</button><button class="mini" data-x="bdel" data-i="${b.i}" aria-label="Remove">✕</button></div>`).join('')+`<div class="addrow"><input data-xe="bday" placeholder="Name…" aria-label="Name"><input type="date" aria-label="Birthday"><button class="pill" data-x="bdayadd">Add</button></div><p class="mut">Pick their birthday. Only the day and month are used, so the year doesn’t matter.</p>`)}
+/* Birthdays, name days and celebrations: one list each, the same way. Birthdays and name days come back every year;
+   a celebration can be every year or just once (b.o = 1, then the year counts too). */
+const ANN=[['bdays','Birthdays','bd','Birthday','birthday','Name…','Pick their birthday. Only the day and month are used, so the year doesn’t matter.'],
+ ['ndays','Name days','nd','Name day','name day','Name…','Pick the day of their name day. Only the day and month are used.'],
+ ['cels','Celebrations','ce','Celebration','','What you celebrate…','Anniversaries and other days worth celebrating: every year, or just once.',1]];
+const annT=(A,n)=>A[4]?n+'’s '+A[4]:n,daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),nextA=b=>b.o?daysTo(b.d):nextB(b.d);
+const aoSel=v=>`<select data-ao aria-label="How often"><option value="">Every year</option><option value="o"${v?' selected':''}>Just once</option></select>`;
+function annSec(A){const[key,title,j,,,ph,hint,once]=A,L=X()[key]||[],rows=L.map((b,i)=>({...b,i,n_:nextA(b)})).sort((a,b)=>(a.n_<0?1e6-a.n_:a.n_)-(b.n_<0?1e6-b.n_:b.n_));
+ return sec(title,rows.map(b=>`<div class="it${b.n_<0?' on':''}" data-jump="${j}:${b.i}"><span>${esc(b.n)}<em>${b.d.slice(8)}/${b.d.slice(5,7)}${b.o?'/'+b.d.slice(0,4)+' · once':''} · ${b.n_<0?'passed':b.n_===0?'today':b.n_===1?'tomorrow':`in ${b.n_} days`}</em></span><button class="mini" data-x="bedit" data-l="${key}" data-i="${b.i}" aria-label="Edit">✎</button><button class="mini" data-x="bdel" data-l="${key}" data-i="${b.i}" aria-label="Remove">✕</button></div>`).join('')
+  +`<div class="addrow"><input data-xe="bday" data-l="${key}" placeholder="${ph}" aria-label="${ph}"><input type="date" aria-label="Date">${once?aoSel(''):''}<button class="pill" data-x="bdayadd" data-l="${key}">Add</button></div><p class="mut">${hint}</p>`)}
+function bdaySec(){return '<div class="g3">'+ANN.map(annSec).join('')+'</div>'}
 /* --- Appearance: tile backgrounds --- */
 const PAGES=TABS.filter(q=>!q[2]).map(q=>[q[0],q[1]]);
 const pageKey=()=>X().sel.tab;
@@ -1532,7 +1553,7 @@ else if(n==='mtick'){const w=wk(mondayOf(new Date())),q=w.d[w.meal];q.meal=!q.me
 else if(n==='rtk'){const d=D(t),it=x_.rt[ds.t][+ds.i];d[ds.t]=d[ds.t]||{};d[ds.t][it]=!d[ds.t][it]}
 else if(n==='rdel'){const it=x_.rt[ds.t][+ds.i];askDel(it,[{l:'Only today',fn:()=>{const d=D(t);d.rth=d.rth||{};const h=d.rth[ds.t]=d.rth[ds.t]||[];if(!h.includes(it))h.push(it)}},{l:'Delete forever',fn:()=>{x_.rt[ds.t].splice(+ds.i,1)}}]);return}
 else if(n==='rtback'){const d=D(t);if(d.rth){delete d.rth[ds.t];if(!Object.keys(d.rth).length)delete d.rth}}
-else if(n==='ltk'){const q=LST(ds.k)[+ds.i];q.done=!q.done}
+else if(n==='ltk'){lTog(LST(ds.k)[+ds.i])}
 else if(n==='ldel'){const L=LST(ds.k),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
 else if(n==='mdel'){const L=x_[ds.k],q=L[+ds.i];askDel(mkd(q.a)+' · '+fm(q.d),()=>{L.splice(+ds.i,1)});return}
 else if(n==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}
@@ -1569,15 +1590,15 @@ else if(n==='wwat'){const q=bdy(ds.d,true),c=q.water||0;q.water=c>=4?0:c+1}
 else if(n==='an'){x_.an=ds.v}
 else if(n==='chkdone'){chkList()[+ds.i].last=t}
 else if(n==='chkdel'){const L=chkList(),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
-else if(n==='bdayadd'){const r=b.parentElement,nm=r.querySelector('input').value.trim(),d=r.querySelector('input[type=date]').value;if(nm&&d)(x_.bdays=x_.bdays||[]).push({n:nm,d});else return}
-else if(n==='bedit'){const q=x_.bdays[+ds.i];editOpen('Birthday · name',q.n,(v,d)=>{q.n=v;if(d)q.d=d},q.d);return}
-else if(n==='bdel'){const q=x_.bdays[+ds.i];askDel(q.n,()=>{x_.bdays.splice(+ds.i,1)});return}
+else if(n==='bdayadd'){const r=b.parentElement,nm=r.querySelector('input').value.trim(),d=r.querySelector('input[type=date]').value,o=(r.querySelector('[data-ao]')||{}).value==='o',K=ds.l||'bdays';if(nm&&d)(x_[K]=x_[K]||[]).push({n:nm,d,...(o?{o:1}:{})});else return}
+else if(n==='bedit'){const K=ds.l||'bdays',A=ANN.find(a=>a[0]===K),q=x_[K][+ds.i];editOpen(A[3]+' · name',q.n,(v,d,ex)=>{q.n=v;if(d)q.d=d;if(A[7]){if(ex.ao==='o')q.o=1;else delete q.o}},q.d,A[7]?[{k:'ao',l:'How often',type:'select',v:q.o?'o':'',opts:[['','Every year'],['o','Just once']]}]:undefined);return}
+else if(n==='bdel'){const K=ds.l||'bdays',q=x_[K][+ds.i];askDel(q.n,()=>{x_[K].splice(+ds.i,1)});return}
 else if(n==='nospend'){x_.exp.push({d:t,a:0})}
 else if(n==='backup'){b.dataset.l=b.dataset.l||b.textContent;b.textContent='Preparing…';backupJson().then(j=>saveFile(`luck-system-backup-${t}.json`,j,b)).catch(()=>flash(b,'Could not fetch images, try again'));return}
 else if((n==='reppdf'||n==='repmd'||n==='rephtml')&&!Sync.allLoaded()){/* a report lists achievements so far, which count every year */b.dataset.l=b.dataset.l||b.textContent;b.textContent='Loading…';Sync.needAll().then(()=>{b.textContent=b.dataset.l;if(Sync.allLoaded())b.click();else flash(b,'Offline, try again')});return}
 else if(n==='reppdf'){const pre=x_.rmon||MP(),d=rpdf(reportModel(pre));if(!d){flash(b,'PDF not available');return}saveFile(`luck-system-report-${pre}.pdf`,d.output('arraybuffer'),b);return}
 else if(n==='rephtml'||n==='repmd'){const pre=x_.rmon||MP(),m=reportModel(pre);if(n==='rephtml')saveFile(`luck-system-report-${pre}.html`,rhtml(m),b);else saveFile(`luck-system-report-${pre}.md`,rmd(m),b);return}
-else if(n==='ledit'){const q=LST(ds.k)[+ds.i],dt=DATED.includes(ds.k);editOpen(LBL[ds.k]||'Edit',q.t,(v,d)=>{q.t=v;if(dt)q.d=d||''},dt?(q.d||''):undefined,undefined,{month:dt});return}
+else if(n==='ledit'){const q=LST(ds.k)[+ds.i],dt=DATED.includes(ds.k),rk=RPK.includes(ds.k);editOpen(LBL[ds.k]||'Edit',q.t,(v,d,ex)=>{const rp=rk?ex.rp||'':'';if(rp&&!d){($('edate').hidden?$('emonth'):$('edate')).focus();return false}q.t=v;if(dt)q.d=d||'';if(rk&&rp!==(q.rp||'')){if(rp){if(!q.rp&&q.done){q.dn=[lCur({...q,rp})].filter(Boolean)}q.rp=rp;delete q.done}else{q.done=lDone(q);delete q.rp;delete q.dn;if(!q.done)delete q.done}}},dt?(q.d||''):undefined,rk?[{k:'rp',l:'How often',type:'select',v:q.rp||'',opts:[['','Just this once'],['y','Every year'],['m','Every month']]}]:undefined,{month:dt});return}
 else if(n==='redit'){const it=x_.rt[ds.t][+ds.i];editOpen('Ritual',it,v=>{x_.rt[ds.t][+ds.i]=v;Object.values(x_.d).forEach(d=>{const m=d[ds.t];if(m&&m[it]!==undefined){m[v]=m[it];delete m[it]}})});return}
 else if(n==='gedit'){gEdit(+ds.i);return}
 else if(n==='rewset'){const l=ds.l;editOpen('Reward at '+l,X().rew[l]||'',v=>{X().rew[l]=v});return}
@@ -1606,7 +1627,7 @@ else if(n==='subren'){const e=kRec('sub',ds.m)[ds.id];if(!e)return;e.paid=e.paid
 else if(n==='subaddb'){if(!subAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-sn]');if(q)q.focus();return}
 else if(n==='subedit'){subEdit(ds.id);return}
 else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];askDel(q.t,()=>{L.splice(L.indexOf(q),1)});return}
-else if(n==='rem'){if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{LST(ds.k)[+ds.i].done=true}}
+else if(n==='rem'){if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
 else if(n==='cday'){calS().sel=ds.d}
 else if(n==='cmo'){const c=calS();c.m+=+ds.n;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}
 else if(n==='tmr'){timerToggle()}
@@ -1649,12 +1670,12 @@ else if(n==='billamt'){const e=billRec(el.dataset.m)[el.dataset.id];if(!e)return
 else return;save();render()});
 document.addEventListener('keydown',e=>{const el=e.target,ds=el.dataset||{};
 if(e.key==='Enter'&&ds.xe){const n=ds.xe,x_=X(),v=el.value.trim(),t=today();if(!v)return;const row=el.parentElement,dt=(row.querySelector('input[type=date]')||{}).value;
-if(n==='ladd'){const dv=rowDate(row);if(dv===null){row.querySelector('[data-mon]').focus();return}LST(ds.k).push({t:v,d:dv})}
+if(n==='ladd'){const dv=rowDate(row),rp=(row.querySelector('[data-rp]')||{}).value||'',mo=(row.querySelector('[data-dmode]')||{}).value==='m';if(dv===null||(rp&&!dv)){row.querySelector(mo?'[data-mon]':'input[type=date]').focus();return}LST(ds.k).push({t:v,d:dv,...(rp?{rp}:{})})}
 else if(n==='exp'||n==='gas'){if(!expAdd(row,n))return}
 else if(n==='radd'){const L=x_.rt[ds.t];if(!L.includes(v))L.push(v)}
 else if(n==='log'){const m=Math.round(+v);if(m>0)addWork(t,m);else return}
 else if(n==='chkadd'){chkList().push({id:'c'+Date.now(),t:v,m:Math.max(1,+(row.querySelector('input[type=number]')||{}).value||12),last:''})}
-else if(n==='bday'){const q=row.querySelector('input[type=date]');if(!dt)return;(x_.bdays=x_.bdays||[]).push({n:v,d:dt})}
+else if(n==='bday'){if(!dt)return;const K=ds.l||'bdays',o=(row.querySelector('[data-ao]')||{}).value==='o';(x_[K]=x_[K]||[]).push({n:v,d:dt,...(o?{o:1}:{})})}
 else if(n==='qadd'){if(!quoteAdd(row))return}
 else if(n==='billadd'){if(!billAdd(row))return}
 else if(n==='mexadd'){if(!billAdd(row,'mex'))return}
