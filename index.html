@@ -292,7 +292,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.13';
+const APP_VERSION='2026.11.28.14';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -814,16 +814,18 @@ let JLOAD=false;
 const JSH={half:.5,none:0,full:1};
 const jOf=(k,b)=>k==='sub'?'none':(b&&b.j)||(k==='bill'?'half':'none');
 const jShare=(k,id)=>JSH[jOf(k,kList(k).find(z=>z.id===id))]??0;
-function jOpen(){const x=X(),L=[];['bill','mex'].forEach(k=>{const bm=x[BK[k].mk]||{};Object.keys(bm).sort().forEach(M=>Object.entries(bm[M]||{}).forEach(([id,e])=>{const s=jShare(k,id);if(e&&e.paid&&!e.js&&bAmt(e)>0&&s>0)L.push({k,M,id,a:bAmt(e)*s})}))});return L}
-const jOwes=()=>jOpen().reduce((s,q)=>s+q.a,0);
+function jOpen(k){const x=X(),L=[];(k?[k]:['bill','mex']).forEach(k=>{const bm=x[BK[k].mk]||{};Object.keys(bm).sort().forEach(M=>Object.entries(bm[M]||{}).forEach(([id,e])=>{const s=jShare(k,id);if(e&&e.paid&&!e.js&&bAmt(e)>0&&s>0)L.push({k,M,id,a:bAmt(e)*s})}))});return L}
+const jOwes=k=>jOpen(k).reduce((s,q)=>s+q.a,0);
 /* his part of month M (paid or not) for one list, or both */
 const jPart=(k,M)=>k?Object.entries(kMonth(k,M)).reduce((s,[id,e])=>s+bAmt(e)*jShare(k,id),0):jPart('bill',M)+jPart('mex',M);
-function jPaid(t){const L=jOpen(),x=X();if(!L.length)return;const a=L.reduce((s,q)=>s+q.a,0);L.forEach(q=>{x[BK[q.k].mk][q.M][q.id].js=t});(x.jlog=x.jlog||[]).push({d:t,a,ids:L.map(q=>[q.M,q.id,BK[q.k].mk])});x.jlog=x.jlog.slice(-24)}
-function jUndo(){const x=X(),g=(x.jlog||[]).pop();if(!g)return;g.ids.forEach(([M,id,f])=>{f=f||'bm';const e=(x[f]||{})[M]&&x[f][M][id];if(e&&e.js===g.d)delete e.js})}
-function jimmySec(){if(Sync.ready&&!Sync.allLoaded()&&!JLOAD){JLOAD=true;Sync.needAll().then(()=>{if(Sync.allLoaded())render();else JLOAD=false})}
- const L=jOpen(),o=jOwes(),lg=(X().jlog||[]).slice(-3).reverse(),part=Sync.ready&&!Sync.allLoaded();
- return `<div class="jbox" data-jump="jimmy"><div class="row-m jtop"><span><span class="jl">Jimmy owes you so far</span><b>${mkd(o)}</b><em>${L.length?`his part of ${L.length} paid bill${L.length===1?'':'s'} and expenses since ${lg.length?'he last paid you, '+fm(lg[0].d):'the start'}`:'nothing open: everything paid is settled'}${part?' · loading older months…':''}</em></span>${L.length?`<button class="pill" data-x="jpaid">Jimmy paid me ${mkd(o)}</button>`:''}</div>`
-  +(lg.length?`<p class="mut jlog">${lg.map((g,i)=>`Paid ${mkd(g.a)} on ${fm(g.d)}${i===0?' <button class="qlink" data-x="jundo">Undo</button>':''}`).join(' · ')}</p>`:'')+'</div>'}
+/* bills and monthly expenses are settled separately: a settlement belongs to one list (g.k). Older ones without k belong to the list all their items were in. */
+const jIn=(g,k)=>g.k?g.k===k:g.ids.every(i=>(i[2]||'bm')===BK[k].mk);
+function jPaid(t,k){const L=jOpen(k),x=X();if(!L.length)return;const a=L.reduce((s,q)=>s+q.a,0);L.forEach(q=>{x[BK[q.k].mk][q.M][q.id].js=t});(x.jlog=x.jlog||[]).push({d:t,k,a,ids:L.map(q=>[q.M,q.id,BK[q.k].mk])});x.jlog=x.jlog.slice(-48)}
+function jUndo(k){const x=X(),G=x.jlog||[];let i=G.length-1;while(i>=0&&!jIn(G[i],k))i--;if(i<0)return;const g=G.splice(i,1)[0];g.ids.forEach(([M,id,f])=>{f=f||'bm';const e=(x[f]||{})[M]&&x[f][M][id];if(e&&e.js===g.d)delete e.js})}
+function jLoad(){if(Sync.ready&&!Sync.allLoaded()&&!JLOAD){JLOAD=true;Sync.needAll().then(()=>{if(Sync.allLoaded())render();else JLOAD=false})}}
+function jimmySec(k){jLoad();const L=jOpen(k),o=jOwes(k),lg=(X().jlog||[]).filter(g=>jIn(g,k)).slice(-3).reverse(),part=Sync.ready&&!Sync.allLoaded(),one=k==='bill'?'bill':'expense',many=k==='bill'?'bills':'monthly expenses';
+ return `<div class="jbox" data-jump="jimmy:${k}"><div class="row-m jtop"><span><span class="jl">Jimmy owes you so far for ${many}</span><b>${mkd(o)}</b><em>${L.length?`his part of ${L.length} paid ${L.length===1?one:one+'s'} since ${lg.length?'he last paid you, '+fm(lg[0].d):'the start'}`:'nothing open: everything paid is settled'}${part?' · loading older months…':''}</em></span>${L.length?`<button class="pill" data-x="jpaid" data-k="${k}">Jimmy paid me ${mkd(o)}</button>`:''}</div>`
+  +(lg.length?`<p class="mut jlog">${lg.map((g,i)=>`Paid ${mkd(g.a)} on ${fm(g.d)}${i===0?` <button class="qlink" data-x="jundo" data-k="${k}">Undo</button>`:''}`).join(' · ')}</p>`:'')+'</div>'}
 const kSort=r=>Object.keys(r).sort((a,b)=>(+r[a].due)-(+r[b].due)||String(r[a].n).localeCompare(r[b].n));
 function kRow(k,M,r,id,t){const W=BK[k],e=r[id],dk=dueKey(M,e.due),b=kList(k).find(z=>z.id===id),late=!e.paid&&dk<t&&!(b&&b.from&&dk<b.from),bx=k==='bill'?'billpaid':k==='sub'?'subren':'mexpaid',ax=k==='bill'?'billamt':k==='sub'?'subamt':'mexamt';
  /* bills and expenses keep one list: each month row also edits or deletes the item itself, and opens its payment page */
@@ -838,11 +840,11 @@ function bmSecs(){kSetup();const M=BILLM||MP(),y=M.slice(0,4),ok=Sync.ready&&Syn
  /* opening a month stores its records (once its year has loaded, so nothing loaded later is overwritten) */
  const get=k=>{if(!ok)return kMonth(k,M);const o=kMonth(k,M,true);if(o.made)made=true;return o.r},rb=get('bill'),rs=get('sub'),rx=get('mex');if(made)setTimeout(save);
  return bmBar(M)+billsSec(M,rb)+mexSec(M,rx)+subsSec(M,rs)}
-function bmBar(M){const jm=jPart(null,M),y=M.slice(0,4),bt=kTotals('bill',M),st=kTotals('sub',M),xt=kTotals('mex',M),dsum=p=>X().exp.filter(e=>e.d.startsWith(p)).reduce((s,e)=>s+e.a,0),daily=dsum(M),yd=dsum(y),yb=billsPaid(y),ys=subsPaid(y),yx=mexPaid(y);
+function bmBar(M){jLoad();const jm=jPart(null,M),y=M.slice(0,4),bt=kTotals('bill',M),st=kTotals('sub',M),xt=kTotals('mex',M),dsum=p=>X().exp.filter(e=>e.d.startsWith(p)).reduce((s,e)=>s+e.a,0),daily=dsum(M),yd=dsum(y),yb=billsPaid(y),ys=subsPaid(y),yx=mexPaid(y);
  return sec('Bills, expenses and subscriptions',`<div class="bmnav"><button class="mini" data-x="bmo" data-n="-1" aria-label="Previous month">←</button><b>${monthName(M)}</b><button class="mini" data-x="bmo" data-n="1" aria-label="Next month">→</button>${M!==MP()?'<button class="mini wide" data-x="bmo" data-n="0">This month</button>':''}</div>`
-  +`<div class="bsum" aria-label="Spending in ${monthName(M)}"><div><span>Daily spending</span><b>${mkd(daily)}</b></div><div><span>Paid bills</span><b>${mkd(bt.paid)}</b></div><div><span>Paid monthly expenses</span><b>${mkd(xt.paid)}</b></div><div><span>Renewed subscriptions</span><b>${mkd(st.paid)}</b></div><div class="tot"><span>Total spent</span><b>${mkd(daily+bt.paid+xt.paid+st.paid)}</b></div><div><span>Bills still to pay</span><b>${mkd(bt.still)}</b></div><div><span>Expenses still to pay</span><b>${mkd(xt.still)}</b></div><div><span>Subscriptions still to renew</span><b>${mkd(st.still)}</b></div><div><span>Jimmy’s part (bills and expenses)</span><b>${mkd(jm)}</b></div><div><span>My part (bills and expenses)</span><b>${mkd(bt.tot+xt.tot-jm)}</b></div></div>`
+  +`<div class="bsum" aria-label="Spending in ${monthName(M)}"><div><span>Daily spending</span><b>${mkd(daily)}</b></div><div><span>Paid bills</span><b>${mkd(bt.paid)}</b></div><div><span>Paid monthly expenses</span><b>${mkd(xt.paid)}</b></div><div><span>Renewed subscriptions</span><b>${mkd(st.paid)}</b></div><div class="tot"><span>Total spent</span><b>${mkd(daily+bt.paid+xt.paid+st.paid)}</b></div><div><span>Bills still to pay</span><b>${mkd(bt.still)}</b></div><div><span>Expenses still to pay</span><b>${mkd(xt.still)}</b></div><div><span>Subscriptions still to renew</span><b>${mkd(st.still)}</b></div><div><span>Jimmy’s part (bills and expenses)</span><b>${mkd(jm)}</b></div><div class="tot"><span>Jimmy owes you so far (bills ${mkd(jOwes('bill'))} + expenses ${mkd(jOwes('mex'))})</span><b>${mkd(jOwes())}</b></div><div><span>My part (bills and expenses)</span><b>${mkd(bt.tot+xt.tot-jm)}</b></div></div>`
   +`<p class="mut">${y}: daily spending ${mkd(yd)} · paid bills ${mkd(yb)} · monthly expenses ${mkd(yx)} · renewed subscriptions ${mkd(ys)} · total ${mkd(yd+yb+yx+ys)}. Each counts once you tick Paid or Renewed.</p>`
-  +jimmySec(),'','data-jump="bmonth"')}
+,'','data-jump="bmonth"')}
 /* items on the list that are not in month M: added later, or deleted for that month only */
 function kRest(k,M,r){return kList(k).filter(b=>!r[b.id]&&(k!=='sub')).map(b=>{const sk=(b.skip||[]).includes(M);return `<div class="it row-m"><span>${esc(b.n)}<em>${sk?'deleted for '+monthName(M)+' only':'starts '+monthName(b.since||MP())} · due day ${b.due}</em></span>${sk?`<button class="mini wide" data-x="kunskip" data-k="${k}" data-id="${esc(b.id)}" data-m="${M}">Bring back</button>`:''}<button class="mini" data-x="billedit" data-k="${k}" data-id="${esc(b.id)}" aria-label="Edit ${esc(b.n)}">✎</button><button class="mini" data-x="billdel" data-k="${k}" data-id="${esc(b.id)}" data-m="${M}" aria-label="Delete ${esc(b.n)}">✕</button></div>`}).join('')}
 function billsSec(M,r){const t=today(),ids=kSort(r),bt=kTotals('bill',M);
@@ -850,6 +852,7 @@ function billsSec(M,r){const t=today(),ids=kSort(r),bt=kTotals('bill',M);
  return sec('Monthly bills',(ids.length?ids.map(id=>kRow('bill',M,r,id,t)).join(''):'<p class="mut">No bills for this month.</p>')
   +(rest?`<h4>Not in ${monthName(M)}</h4>${rest}`:'')
   +strip([[mkd(bt.tot),'bills this month'],[mkd(bt.paid),'paid'],[mkd(bt.still),'still to pay'],[mkd(bt.tot-jb),'my part'],[mkd(jb),'Jimmy’s part']])
+  +jimmySec('bill')
   +`<div class="addrow"><input data-xe="billadd" data-bn placeholder="New bill…" aria-label="Bill name"><input type="number" data-xe="billadd" data-bamt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Default amount in MKD" style="width:110px"><input type="number" data-xe="billadd" data-bday min="1" max="31" placeholder="due day" aria-label="Due day of the month, 1 to 31" style="width:110px"><input data-xe="billadd" data-bnote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="billaddb">Add</button></div><p class="mut">✎ changes a bill’s name, due day, amount, Jimmy’s part and payment link. ✕ deletes it, for this month only or forever. Each month starts with last month’s amount; change it for one month right in the list.</p>`,'','data-jump="bills"')}
 /* monthly expenses: like bills (one list, edit and delete on each row); each says what Jimmy pays (all mine unless set) */
 function mexSec(M,r){const t=today(),ids=kSort(r),xt=kTotals('mex',M),jx=jPart('mex',M);
@@ -857,6 +860,7 @@ function mexSec(M,r){const t=today(),ids=kSort(r),xt=kTotals('mex',M),jx=jPart('
  return sec('Monthly expenses',(ids.length?ids.map(id=>kRow('mex',M,r,id,t)).join(''):`<p class="mut">Regular costs that aren’t bills, like the mortgage or nails. Add one below.</p>`)
   +(rest?`<h4>Not in ${monthName(M)}</h4>${rest}`:'')
   +strip([[mkd(xt.tot),'expenses this month'],[mkd(xt.paid),'paid'],[mkd(xt.still),'still to pay'],[mkd(xt.tot-jx),'my part'],[mkd(jx),'Jimmy’s part']])
+  +jimmySec('mex')
   +`<div class="addrow"><input data-xe="mexadd" data-bn placeholder="New monthly expense…" aria-label="Expense name"><input type="number" data-xe="mexadd" data-bamt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Usual amount in MKD" style="width:110px"><input type="number" data-xe="mexadd" data-bday min="1" max="31" placeholder="due day" aria-label="Due day of the month, 1 to 31" style="width:110px"><input data-xe="mexadd" data-bnote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="mexaddb">Add</button></div><p class="mut">✎ sets what Jimmy pays (half, nothing or all) and a payment link. ✕ deletes, for this month only or forever. Each month starts with last month’s amount; change it for one month right in the list.</p>`,'','data-jump="mexs"')}
 function subsSec(M,r){const t=today(),ids=kSort(r),st=kTotals('sub',M),mo=+MP().slice(5),when=b=>b.mon?`yearly, ${b.due} ${MON[b.mon-1].slice(0,3)}`:`monthly, day ${b.due}`;
  const tpl=subList().map(b=>`<div class="it"><span>${esc(b.n)}<em>${b.a!=null&&b.a!==''?mkd(+b.a):'no amount'} · ${when(b)}${b.note?' · '+esc(b.note):''}</em></span><button class="mini" data-x="subedit" data-id="${esc(b.id)}" aria-label="Edit ${esc(b.n)}">✎</button><button class="mini" data-x="subdel" data-id="${esc(b.id)}" aria-label="Remove ${esc(b.n)}">✕</button></div>`).join('');
@@ -1321,8 +1325,8 @@ else if(n==='aedit'){const d=wk(cur).d[+ds.i];editOpen('Activity',d.acts[+ds.k],
 else if(n==='hedit'){const w=wk(cur),q=w.hold[+ds.h];editOpen('Held task',q.t,v=>{q.t=v});return}
 else if(n==='rem'&&ds.a==='billpaid'){const e=billRec(ds.k)[ds.i];if(!e)return;e.paid=t}
 else if(n==='billpaid'){const e=billRec(ds.m)[ds.id];if(!e)return;e.paid=e.paid?'':t}
-else if(n==='jpaid'){if(!jOwes())return;jPaid(t)}
-else if(n==='jundo'){jUndo()}
+else if(n==='jpaid'){if(!jOwes(ds.k))return;jPaid(t,ds.k)}
+else if(n==='jundo'){jUndo(ds.k)}
 else if(n==='bmo'){const v=+ds.n;BILLM=v?mAdd(BILLM||MP(),v):null;if(BILLM===MP())BILLM=null}
 else if(n==='billaddb'){if(!billAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-bn]');if(q)q.focus();return}
 else if(n==='billedit'){billEdit(ds.id,ds.k||'bill');return}
