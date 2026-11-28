@@ -117,6 +117,8 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .sbox .fl{display:flex}.sbox input[type=range]{flex:1;min-width:120px;padding:0;border:0;background:none}.sbox select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 14px;font:inherit;max-width:100%}
 .foot{display:flex;justify-content:center;margin-top:4px}.gear{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px 14px;border-radius:20px}.gear:hover{color:var(--burg);background:var(--pink2)}
 .rvwrap{display:flex;gap:24px;align-items:center}.rvl{flex:1;min-width:0}
+.rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
+.rqrow .rvwrap{flex-wrap:wrap;justify-content:center}.rqrow .rvl{flex:1 1 240px}
 .vibe{margin:6px 8px 10px 0;flex:none;width:clamp(120px,24vw,190px);aspect-ratio:4/5;border-radius:999px 999px 18px 18px;overflow:hidden;border:1.5px solid var(--burg);box-shadow:7px 7px 0 var(--pink);transform:rotate(2.5deg)}.vibe img{width:100%;height:100%;object-fit:cover;display:block}
 .cdr{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.cdr b{font-weight:400;color:var(--mute);text-align:right}.it.late em{color:var(--red)}
 .xs h3 .mini{vertical-align:middle;margin:0 8px}
@@ -281,7 +283,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.5';
+const APP_VERSION='2026.11.28.6';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -910,7 +912,8 @@ R.sort((a,b)=>a.d-b.d);
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
-const tToday=()=>tpill()+reminders()+qodSec()+ovx('g');
+/* reminders and the quote share one row when there is room; when there isn't, the quote wraps below (reminders stay first) */
+const tToday=()=>tpill()+`<div class="rqrow">${reminders()}${qodSec()}</div>`+ovx('g');
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(it.d&&!isMo(it.d))(ev[it.d]=ev[it.d]||[]).push({t:it.t,k,done:it.done})}));
