@@ -119,6 +119,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .rvwrap{display:flex;gap:24px;align-items:center}.rvl{flex:1;min-width:0}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dnav input{width:auto;padding:4px 10px}.mini:disabled{opacity:.35;cursor:default}
 .dm{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.dm>span{flex:1;min-width:0}.dm b{font-weight:500}.dm em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.dm.open em{color:var(--red)}.dm.done b{color:var(--red)}
+.lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
 .rqrow .rvwrap{flex-wrap:wrap;justify-content:center}.rqrow .rvl{flex:1 1 240px}
@@ -286,7 +287,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.7';
+const APP_VERSION='2026.11.28.8';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -308,7 +309,7 @@ const yOfKey=k=>{const m=/(\d{4})-\d\d/.exec(String(k));return m&&YEAR_RE.test(m
 const yOfLog=l=>!l||typeof l!=='object'?null:l.d?yOfKey(l.d):(typeof l.t==='number'&&isFinite(l.t)?String(new Date(l.t).getFullYear()):null);
 /* date-keyed data: [parent ('' = top level), key, 'obj' keyed by date | 'arr' of dated items, year of a key or an item]. Week boards go by the year of their Monday. Anything without a date stays in core. */
 const ROW_DATED=[['x','d','obj',yOfKey],['x','rc','obj',yOfKey],['x','plan','obj',yOfKey],['','weeks','obj',yOfKey],
- ['x','bm','obj',yOfKey],['x','sm','obj',yOfKey],['x','xm','obj',yOfKey],['x','exp','arr',e=>e&&yOfKey(e.d)],['x','gas','arr',e=>e&&yOfKey(e.d)],['x','washes','arr',yOfKey],['x','log','arr',yOfLog],['','log','arr',yOfLog]];
+ ['x','bm','obj',yOfKey],['x','lunch','obj',yOfKey],['x','sm','obj',yOfKey],['x','xm','obj',yOfKey],['x','exp','arr',e=>e&&yOfKey(e.d)],['x','gas','arr',e=>e&&yOfKey(e.d)],['x','washes','arr',yOfKey],['x','log','arr',yOfLog],['','log','arr',yOfLog]];
 const host=(o,p,mk)=>!p?o:(o[p]&&typeof o[p]==='object'?o[p]:(mk?(o[p]={}):null));
 const clone=o=>JSON.parse(JSON.stringify(o===undefined?{}:o));
 /* an untouched week board is exactly what wk() creates on demand, so it is not saved (browsing an old month must not create a row) */
@@ -678,7 +679,7 @@ const pil=pd?chk('ptick','Pilates today',b.pilates):`<p class="mut">Rest day · 
 const opts=[8,9,10,11,12].map(k=>`<option value="${k*1000}" ${pre&&g===k*1000?'selected':''}>${k}k</option>`).join('')+`<option value="c" ${pre?'':'selected'}>Custom</option>`;
 const w=wk(mondayOf(new Date())),mq=w.d[w.meal]||{};
 return sec('Movement',`<div class="cols"><div>${pil}</div><div><label class="fl">Daily step goal <select data-xc="goal">${opts}</select>${pre?'':`<input type="number" data-xc="goalc" value="${g}" min="1000" step="500" aria-label="Custom step goal">`}</label><label class="fl">Steps today <input type="number" data-xc="steps" value="${x.steps||''}" placeholder="0" min="0"></label><div class="bar"><i style="width:${Math.min(100,(x.steps||0)/g*100)}%"></i></div></div></div>`+strip([[a.pil,'pilates this month'],[avgS(a),'avg steps / month'],[y.pil,'pilates this year'],[avgS(y),'avg steps / year']]),'','data-jump="movement"')
-+sec('Food',`<a class="linkcard" href="${NOTION}" target="_blank" rel="noopener">Open the Weekly Meal Planner ↗</a><p class="mut">Meal planning day this week: ${DAYS[w.meal]} (set it in Overview)</p>${chk('mtick','Meals planned for the week',mq.meal)}`)
++sec('Food',`<a class="linkcard" href="${NOTION}" target="_blank" rel="noopener">Open the Weekly Meal Planner ↗</a><p class="mut">Meal planning day this week: ${DAYS[w.meal]} (set it in Overview)</p>${chk('mtick','Meals planned for the week',mq.meal)}${lunchPlanUI()}`,'','data-jump="lunchplan"')
 +sec('Checkups',chkList().map(chkRow).join('')+`<div class="addrow"><input data-xe="chkadd" placeholder="Add a checkup (dentist, eyes…)" aria-label="Checkup"><input type="number" min="1" max="60" value="12" aria-label="Every how many months"><span class="mut">months</span></div>`)
 +sec('Nervous system','<p class="mut">Coming soon</p>','off')}
 function tFound(){const x=X(),rl=x.reg?Math.ceil((new Date(x.reg+'T00:00')-new Date(today()+'T00:00'))/864e5):null,wm=x.washes.some(d=>d.startsWith(MP())),wl=[...x.washes].sort().reverse().slice(0,4).map(fm).join(' · ');
@@ -876,7 +877,23 @@ function musts(k){const x=X().d[k]||{},b=bdy(k)||{},no=x.no||{},pd=[1,3,5].inclu
  {const[n,m]=rt('morning');if(m)add('mor','Morning',n===m,n>0,`${n} of ${m} rituals`)}
  {const[n,m]=rt('night');if(m)add('ngt','Night',n===m,n>0,`${n} of ${m} rituals`)}
  add('wrk','Work',(x.work||0)>=240,(x.work||0)>0,`${((x.work||0)/60).toFixed(1)} / 4 h`);
+ {const lu=lunchOf(k);if(lu==='y')add('lunch','Make lunch',!!x.lunchd,false,x.lunchd?'made':'');else if(!lu)add('lunch','Lunch',false,false,'need to make lunch?')}
  return L}
+/* Lunch: every day asks whether I need to make lunch. Yes makes "Make lunch" a must for the day; No (or a day already sorted in the lunch plan)
+   takes it off. D(k).lunch = 'y' | 'n', D(k).lunchd = made. The plan lives in x.lunch['YYYY-MM-DD'] = {w: kind, n: note} (year rows). */
+const LUNCHK=[['left','Leftovers'],['out','Eating out'],['par','At my parents’'],['oth','Other']];
+const lunchPlan=k=>(X().lunch||{})[k]||null;
+const lunchTxt=p=>((LUNCHK.find(z=>z[0]===p.w)||[0,'Sorted'])[1])+(p.n?' · '+p.n:'');
+function lunchOf(k){const d=X().d[k]||{};if(d.lunch==='y'||d.lunch==='n')return d.lunch;return lunchPlan(k)?'n':''}
+function lunchChip(t){const lu=lunchOf(t),d=X().d[t]||{};if(lu==='n')return null;
+ if(lu==='y')return{done:!!d.lunchd,html:`<div class="chip lchip ${d.lunchd?'on':''}"><i class="box">✓</i><b>Make lunch</b><span>${d.lunchd?'made':'on today’s list'}</span><div class="lq"><button class="mini wide ${d.lunchd?'on':''}" data-x="lunchd" data-d="${t}" aria-pressed="${!!d.lunchd}">Made</button><button class="mini wide" data-x="lunchq" data-v="n" data-d="${t}">Not needed</button></div></div>`};
+ return{done:false,html:`<div class="chip lchip"><i class="box">✓</i><b>Lunch</b><span>Do I need to make lunch today?</span><div class="lq"><button class="mini wide" data-x="lunchq" data-v="y" data-d="${t}">Yes</button><button class="mini wide" data-x="lunchq" data-v="n" data-d="${t}">No</button></div></div>`}}
+/* Health › Food: days I already know lunch is sorted */
+function lunchPlanUI(){const t=today(),P=X().lunch||{},up=Object.keys(P).filter(k=>k>=t).sort();
+ return `<h4>Lunch plan</h4><p class="mut">Days lunch is already sorted. Those days won’t ask whether to make lunch.</p>`
+  +up.map(k=>`<div class="it row-m" data-jump="lunch:${k}"><span>${fm(k)} · ${esc(lunchTxt(P[k]))}</span><button class="mini" data-x="lpdel" data-d="${k}" aria-label="Remove ${fm(k)}">✕</button></div>`).join('')
+  +`<div class="addrow"><input type="date" data-lpd min="${t}" value="${keyOf(addDays(new Date(t+'T00:00'),1))}" aria-label="Day"><select data-lpw aria-label="How lunch is sorted">${LUNCHK.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><input data-xe="lpadd" data-lpn placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="lpaddb">Add</button></div>`}
+function lunchAdd(row){const d=row.querySelector('[data-lpd]'),k=d.value;if(!k||k<today()){d.focus();return false}const x=X();x.lunch=x.lunch||{};x.lunch[k]={w:row.querySelector('[data-lpw]').value,n:row.querySelector('[data-lpn]').value.trim()};return true}
 const mustOpen=k=>musts(k).filter(m=>m.st==='open');
 function dayNav(k){const t=today();return `<div class="dnav"><button class="mini" data-x="tday" data-n="-1" aria-label="Previous day">←</button><input type="date" data-xc="tdayset" value="${k}" max="${t}" aria-label="Day to show"><button class="mini" data-x="tday" data-n="1" aria-label="Next day"${k>=t?' disabled':''}>→</button>${k<t?'<button class="mini wide" data-x="tday" data-n="0">Back to today</button>':''}</div>`}
 /* an earlier day: each must with its own controls */
@@ -886,14 +903,17 @@ function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return
  const ctl=m=>{const f=m.f;
   if(f==='stp')return `<input type="number" min="0" step="1" inputmode="numeric" data-xc="dsteps" data-d="${k}" value="${x.steps||''}" placeholder="steps" aria-label="Steps on ${k}">`;
   if(f==='wat'){const n=b.water||0;return `<span class="gl">${Array.from({length:Math.max(4,n)},(_,i)=>`<button class="glass ${i<n?'on':''}" data-x="dwat" data-d="${k}" data-n="${i+1}" aria-label="Bottle ${i+1}"></button>`).join('')}</span>`}
+  if(f==='lunch')return lunchOf(k)==='y'?`<button class="mini wide ${m.st==='done'?'on':''}" data-x="lunchd" ${A(f,m.st==='done')}>Made</button><button class="mini wide" data-x="lunchq" data-v="n" data-d="${k}">Not needed</button>`:`<button class="mini wide" data-x="lunchq" data-v="y" data-d="${k}">Had to make it</button><button class="mini wide" data-x="lunchq" data-v="n" data-d="${k}">Not needed</button>`;
   if(f==='wrk')return `<input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${k}" value="${x.work?+(x.work/60).toFixed(2):''}" placeholder="hours" aria-label="Hours worked on ${k}">`;
   return `<button class="mini wide ${m.st==='done'?'on':''}" data-x="dset" ${A(f,m.st==='done')}>${f==='mor'||f==='ngt'?'All done':'Done'}</button>`};
  return sec(esc(dLong(k)),dayNav(k)+`<p class="sumline"><b>${filled} of ${L.length}</b> filled in · ${done} done</p>`
-  +L.map(m=>`<div class="dm row-m ${m.st}"><span><b>${m.l}</b><em>${m.st==='no'?'didn’t':m.txt||(m.st==='open'?'not filled in':'')}</em></span><div class="dmb">${ctl(m)}${m.st==='done'?'':no(m)}</div></div>`).join('')
+  +L.map(m=>`<div class="dm row-m ${m.st}"><span><b>${m.l}</b><em>${m.st==='no'?'didn’t':m.txt||(m.st==='open'?'not filled in':'')}</em></span><div class="dmb">${ctl(m)}${m.st==='done'||(m.f==='lunch'&&lunchOf(k)!=='y')?'':no(m)}</div></div>`).join('')
+  +(lunchOf(k)==='n'?`<p class="mut">Lunch: ${lunchPlan(k)&&(X().d[k]||{}).lunch!=='n'?esc(lunchTxt(lunchPlan(k))):'no need to make it'}. <button class="qlink" data-x="lunchq" data-v="y" data-d="${k}">I made lunch after all</button></p>`:'')
   +`<p class="mut">“Didn’t” fills a must in without doing it. Everything else on the app stays on today.</p>`,'','data-jump="tday"')}
 function glanceHtml(all){const t=today(),pd=[1,3,5].includes(new Date().getDay()),R3=['Morning','Night','Work'],ch=all.filter(c=>!(c[0]==='Pilates'&&!pd)),done=ch.filter(c=>c[2]).length,n=(bdy(t)||{}).water||0;
+const lu=lunchChip(t),tot=ch.length+(lu?1:0),dn=done+(lu&&lu.done?1:0);
 const h=c=>c[0]==='Water'?`<div class="chip wchip ${c[2]?'on':''}"><i class="box">✓</i><b>Water</b><div class="gl">${Array.from({length:Math.max(4,n)},(_,k)=>`<button class="glass ${k<n?'on':''}" data-x="wset" data-n="${k+1}" aria-label="Bottle ${k+1}"></button>`).join('')}<button class="mini" data-x="wplus" aria-label="Add a bottle">+</button></div><span>${n} / 4 bottles</span></div>`:`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||'go'}" data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`;
-return sec('Today',`${dayNav(t)}<p class="sumline"><b>${done} of ${ch.length}</b> done</p><h4>Body</h4><div class="chips">${ch.filter(c=>!R3.includes(c[0])).map(h).join('')}</div><h4>Routines</h4><div class="chips">${ch.filter(c=>R3.includes(c[0])).map(h).join('')}</div>`)}
+return sec('Today',`${dayNav(t)}<p class="sumline"><b>${dn} of ${tot}</b> done</p><h4>Body</h4><div class="chips">${ch.filter(c=>!R3.includes(c[0])).map(h).join('')}${lu?lu.html:''}</div><h4>Routines</h4><div class="chips">${ch.filter(c=>R3.includes(c[0])).map(h).join('')}</div>`)}
 function tWeek(){const x=X(),t=today(),ks=[0,1,2,3,4,5,6].map(i=>keyOf(addDays(cur,i))),DN=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],w=wk(cur),md=w.meal,dd=k=>x.d[k]||{},bb=k=>bdy(k)||{};
 const tg=(f,k,on,dis)=>dis?`<span class="wc na" data-jump="w:${f}:${k}">·</span>`:`<button class="wc ${on?'on':''}" data-x="wtog" data-f="${f}" data-d="${k}" data-jump="w:${f}:${k}" aria-label="${f} ${k}">${on?'✓':''}</button>`;
 const vv=v=>`<span class="wc v">${v}</span>`,sp=k=>x.exp.filter(e=>e.d===k),hrs=m=>m?(m/60).toFixed(1):'';
@@ -1186,6 +1206,10 @@ else if(n==='pnow'){x_.per.start=t}
 else if(n==='fish'){const q=bdy(t,true);q.fish=!q.fish}
 else if(n==='wset'){const q=bdy(t,true),k=+ds.n;q.water=(q.water===k)?k-1:k}
 else if(n==='wplus'){const q=bdy(t,true);q.water=(q.water||0)+1}
+else if(n==='lunchq'){const d=D(ds.d);d.lunch=ds.v;if(ds.v!=='y')delete d.lunchd;if(d.no)delete d.no.lunch}
+else if(n==='lunchd'){const d=D(ds.d);d.lunch='y';d.lunchd=!d.lunchd;if(d.lunchd&&d.no)delete d.no.lunch}
+else if(n==='lpaddb'){if(!lunchAdd(b.parentElement))return}
+else if(n==='lpdel'){const P=x_.lunch||{};delete P[ds.d]}
 else if(n==='tday'){const v=+ds.n;TDAY=v?keyOf(addDays(new Date(tday()+'T00:00'),v)):null;if(TDAY&&TDAY>=t)TDAY=null}
 else if(n==='dno'){const d=D(ds.d),f=ds.f;d.no=d.no||{};if(d.no[f])delete d.no[f];else d.no[f]=true}
 else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f]}
@@ -1277,6 +1301,7 @@ else if(n==='bday'){const q=row.querySelector('input[type=date]');if(!dt)return;
 else if(n==='qadd'){if(!quoteAdd(row))return}
 else if(n==='billadd'){if(!billAdd(row))return}
 else if(n==='mexadd'){if(!billAdd(row,'mex'))return}
+else if(n==='lpadd'){if(!lunchAdd(row))return}
 else if(n==='subadd'){if(!subAdd(row))return}
 else if(n==='goaladd'){x_.goals.push({h:row.querySelector('select').value,t:v,hrs:+(row.querySelector('input[type=number]')||{}).value||0})}
 else return;
