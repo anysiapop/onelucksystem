@@ -147,7 +147,22 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .goal1{padding:2px 0 8px}.goal1 .it{padding-bottom:2px}.gbar{padding:0 0 4px 34px}.gbar .bar{margin:4px 0}.gbar em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.gtip{margin:-6px 0 22px}
 .gp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.gp em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.gp b{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg)}.gp .bar{grid-column:1/-1;margin:2px 0 0}
 .chbox{max-width:520px;max-height:88vh;overflow:auto}.chbox .fl{flex-direction:column;align-items:stretch;gap:4px;margin:10px 0}.chbox .addrow .fl{flex:1 1 150px;margin:0}.chbox input,.chbox select,.chbox textarea{width:100%}.chbox textarea{border-radius:14px}.chbox input:disabled,.chbox select:disabled{opacity:.6}.chbox h4{margin:18px 0 4px}.chimg .awm{margin:10px 0}
-.chaw{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13.5px}.chaw em{display:block;font-size:12.5px;color:var(--mute);font-style:normal}.awmini{flex:none;width:34px;height:34px}.awmini .awimg,.awmini .med{width:34px;height:34px;font-size:14px}
+.chaw{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13.5px}.chaw em{display:block;font-size:12.5px;color:var(--mute);font-style:normal}.awgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;margin-top:10px}
+.awc{position:relative;padding:16px 12px 16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:2px 2px 22px 2px;outline:1px solid var(--line);outline-offset:-7px}
+.awc.won{border-color:var(--burg);outline-color:rgba(107,29,47,.35);background:linear-gradient(165deg,var(--card) 50%,var(--pink2))}.awc.lost{opacity:.72}
+.awfr{position:relative;width:100%;max-width:160px;aspect-ratio:120/150;margin:8px auto 34px}
+.awpic{position:absolute;left:6.67%;right:6.67%;top:4%;bottom:0;border-radius:50% 50% 0 0/36.1% 36.1% 0 0;overflow:hidden;background:var(--pink2)}
+.awpic img,.awpic svg{display:block;width:100%;height:100%;object-fit:cover}
+.awfr .awb,.awfr .awt{position:absolute;inset:0}.awfr.part .awb{filter:grayscale(1);opacity:.3}
+.awfx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.awfx .o{fill:none;stroke:var(--burg);stroke-width:1.1}.awfx .i{fill:none;stroke:#fff;stroke-width:1;opacity:.85}.awfx .s{fill:var(--burg)}
+.awros{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;background:var(--burg);color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--burg)}
+.awros::before,.awros::after{content:'';position:absolute;top:30px;width:11px;height:20px;background:var(--burg);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);z-index:-1}.awros::before{left:8px;transform:rotate(20deg)}.awros::after{right:8px;transform:rotate(-20deg)}
+.awc.won .awros{font-size:17px}.awfr.part .awros{background:var(--card);color:var(--burg);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line),inset 0 0 0 1px var(--burg)}.awfr.part .awros::before,.awfr.part .awros::after{background:var(--pink2)}
+.awc b{display:block;font:italic 400 22px 'Bodoni Moda',serif;color:var(--burg);margin:3px 0 2px}.awc.todo b{color:var(--mute)}
+.awc em{display:block;font-style:normal;font-size:12.5px;margin-top:6px;color:var(--burg)}.awc.todo em{color:var(--mute)}.awc .lvr b{display:inline;font:inherit;font-weight:600;color:var(--burg)}
+.awc .qlink{margin-top:6px}.awph{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:4px}.awph label{cursor:pointer}
+@media(max-width:700px){.awgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.awc{padding:12px 8px 14px}.awc b{font-size:18px}}
+.awmini{flex:none;width:34px;height:34px}.awmini .awimg,.awmini .med{width:34px;height:34px;font-size:14px}
 .awm{position:relative;width:76px;height:76px;margin:0 auto 8px}.award.small .awm{width:58px;height:58px}
 .awimg,.awm .med,.awmini .med{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--burg);background:var(--burg);color:#fff;font-style:normal;font-size:26px;margin:0}
 .awimg{background:var(--card)}.award.small .awm .med{font-size:20px}
@@ -345,7 +360,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.28.24';
+const APP_VERSION='2026.11.28.25';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1126,11 +1141,27 @@ function chalSec(){const L=chals().map(c=>[c,cStat(c)]),now=L.filter(([c,s])=>s.
   +(end.length?`<details class="qarch"><summary>Finished (${end.length})</summary>${end.map(([c,s])=>chalRow(c,s)).join('')}</details>`:'')
   +`<div class="addrow"><button class="pill solid" data-x="chnew">New challenge</button></div><p class="mut">Pick what counts, the dates and how many days, then name the award and give it an image. Your pilates year goal is a challenge too. Each challenge won adds ${CXP({})} XP, a year goal ${CXP({year:1})}.</p>`,'','data-jump="chal"')}
 /* The wall: every award, won or not. Not won yet: faded, and filled from the bottom up as far as you got. Won first, then the closest. */
+/* Wall of awards: each challenge's award as a framed portrait, like a prize in a magazine. Your photo (or a trophy drawing) sits in an arch
+   with a double frame and a rosette; not won yet, it is faded and coloured from the bottom up as far as you got. Photo and reward can be set on the card. */
+let AWUP={};
+const AWTROPHY=`<svg class="lvart" viewBox="8 6 104 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="bg" d="M0 0h120v150H0z"/><path class="ln" d="M42 52h36v10c0 16-8 26-18 26s-18-10-18-26z"/><path class="ln" d="M42 57c-9 0-11 13 3 15M78 57c9 0 11 13-3 15M60 88v12M54 100h12"/><path class="ln fb" d="M50 104h20l3 10H47z"/><path class="ln thin" d="M40 120h40M30 40v8M26 44h8M92 70v6M89 73h6"/><path class="ln fb" d="M60 32l2 4.5 5 .5-3.8 3.3 1.2 4.9L60 42.6l-4.4 2.6 1.2-4.9L53 37l5-.5z"/></svg>`;
+const awPic=p=>`<div class="awpic">${p?`<img data-ipath="${esc(p)}" src="${IMG.src(p)||BLANK}" alt="">`:AWTROPHY}</div>`;
+const AWFX='<svg class="awfx" viewBox="0 0 120 150" aria-hidden="true"><path class="o" d="M3 150V58a57 57 0 0 1 114 0v92"/><path class="i" d="M13 150V58a47 47 0 0 1 94 0v92"/><circle class="s" cx="3" cy="58" r="2"/><circle class="s" cx="117" cy="58" r="2"/><path class="s" d="M60-6l3.2 5.5L60 5l-3.2-5.5z"/></svg>';
 function wallSec(g){const aw=X().chaw||{},T=[];
- chals().map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok).forEach(([c,s])=>{const a=aw[c.id]||{},won=s.st==='won',lost=s.st==='lost',p=s.goal?Math.min(100,s.done.length/s.goal*100):0;
-  T.push({o:won?[0,-+s.won.replace(/-/g,'')]:lost?[3,0]:[2,-p],h:`<div class="award ${won?'won':'todo'}${lost?' lost':''}"${won?'':' aria-disabled="true"'}>${awFill(a.path,p,won)}<b>${esc(a.n||c.n)}</b><span>${a.n&&a.n!==c.n?esc(c.n)+' · ':''}${cWhat(c,s)}${a.d?' · '+esc(a.d):''}</span><em>${won?`Won on ${fm(s.won)} · +${CXP(c)} XP`:lost?`Not this time · ${Math.round(p)}%`:s.st==='soon'?`Starts ${fm(c.from)}`:`${Math.round(p)}% · ${s.done.length} of ${s.goal}`}</em></div>`})});
+ chals().map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok).forEach(([c,s])=>{const a=aw[c.id]||{},won=s.st==='won',lost=s.st==='lost',p=won?100:s.goal?Math.min(100,s.done.length/s.goal*100):0,nm=a.n||c.n;
+  const fr=won||p>=100?`<div class="awfr">${awPic(a.path)}${AWFX}<i class="awros">✦</i></div>`:`<div class="awfr part"><div class="awb">${awPic(a.path)}</div><div class="awt" style="clip-path:inset(${(100-p).toFixed(1)}% 0 0 0)">${awPic(a.path)}</div>${AWFX}<i class="awros">${Math.round(p)}%</i></div>`;
+  const rew=won?(a.d?`<span class="lvr">Your reward: <b>${esc(a.d)}</b></span>`:'')+`<button class="qlink" data-x="awrewset" data-id="${c.id}">${a.d?'Change the reward':'Add a reward'}</button>`
+   :lost?(a.d?`<span class="lvr">Reward: ${esc(a.d)}</span>`:''):`<label class="lvrw">Reward <input data-xc="awrew" data-id="${c.id}" value="${esc(a.d||'')}" placeholder="Something lovely…"></label>`;
+  const ph=`<span class="awph"><label class="qlink">${a.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-awimg="${c.id}" hidden></label>${a.path?`<button class="qlink" data-x="awrm" data-id="${c.id}">Remove photo</button>`:''}</span>${AWUP[c.id]?`<p class="mut" role="status">${esc(AWUP[c.id])}</p>`:''}`;
+  T.push({o:won?[0,-+s.won.replace(/-/g,'')]:lost?[3,0]:[2,-p],h:n=>`<div class="awc ${won?'won':'todo'}${lost?' lost':''}" data-jump="aw:${c.id}">${fr}<span class="lvn">PRIX N° ${String(n).padStart(2,'0')}${won?' · GAGNÉ':''}</span><b>${esc(nm)}</b><span class="lvd">${a.n&&a.n!==c.n?esc(c.n)+' · ':''}${cWhat(c,s)}</span>`
+   +`<em>${won?`✦ Won on ${fm(s.won)} · +${CXP(c)} XP`:lost?`Not this time · ${Math.round(p)}%`:s.st==='soon'?`Starts ${fm(c.from)}`:`${Math.round(p)}% · ${s.done.length} of ${s.goal}`}</em>${rew}${ph}</div>`})});
  T.sort((a,b)=>a.o[0]-b.o[0]||a.o[1]-b.o[1]);const won=T.filter(q=>q.o[0]===0).length;
- return sec('Wall of awards',`<p class="mut">${won?`${won} won so far.`:'Nothing won yet.'} Every challenge has its award here. Faded ones are still to earn: the coloured part shows how far you are.</p>${T.length?'':'<p class="mut">Start a challenge to hang its award here.</p>'}<div class="awall">${T.map(q=>q.h).join('')}</div>`,'','data-jump="awards"')}
+ return sec('Wall of awards',`<p class="mut">${won?`${won} won so far.`:'Nothing won yet.'} Every challenge has its award here. Faded ones are still to earn: the coloured part shows how far you are. Add your own photo and reward to each one.</p>${T.length?'':'<p class="mut">Start a challenge to hang its award here.</p>'}<div class="awgrid">${T.map((q,i)=>q.h(i+1)).join('')}</div>`,'','data-jump="awards"')}
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-awimg]'))return;const id=el.dataset.awimg,f=el.files&&el.files[0];el.value='';if(!f)return;
+ if(f.size>MAX_UPLOAD){AWUP[id]='That image is over 10 MB. Please choose a smaller one.';render();return}
+ const c=chals().find(z=>z.id===id),nm=((X().chaw||{})[id]||{}).n||(c&&c.n)||'award';AWUP[id]='Uploading…';render();
+ IMG.upload(f,'award',nm,600).then(p=>{const A=X().chaw=X().chaw||{},a=A[id]=A[id]||{},old=a.path;a.path=p;delete AWUP[id];save();render();if(old)IMG.drop([old])})
+  .catch(er=>{AWUP[id]=(er&&er.message)||'Upload failed. Please try again.';render()})});
 /* The challenge pop-up (#chdlg): every detail of a challenge plus its award (x.chaw[id] = {n award name, d what you win, why, path image}).
    For a pilates year goal only the award and the why can change here (the numbers live in Health). An image uploads as soon as it is
    chosen; Cancel or a replaced image deletes the file nothing uses. */
@@ -1438,7 +1469,7 @@ const nextB=d=>{const[,m,dd]=d.split('-').map(Number),n=new Date(today()+'T00:00
    a celebration can be every year or just once (b.o = 1, then the year counts too). */
 const ANN=[['bdays','Birthdays','bd','Birthday','birthday','Name…','Pick their birthday. Only the day and month are used, so the year doesn’t matter.'],
  ['ndays','Name days','nd','Name day','name day','Name…','Pick the day of their name day. Only the day and month are used.'],
- ['cels','Celebrations','ce','Celebration','','What you celebrate…','Anniversaries and other days worth celebrating: every year, or just once.',1]];
+ ['cels','Holidays and celebrations','ce','Holiday or celebration','','A holiday or celebration…','Holidays, anniversaries and other days worth celebrating: every year, or just once.',1]];
 const annT=(A,n)=>A[4]?n+'’s '+A[4]:n,daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),nextA=b=>b.o?daysTo(b.d):nextB(b.d);
 const aoSel=v=>`<select data-ao aria-label="How often"><option value="">Every year</option><option value="o"${v?' selected':''}>Just once</option></select>`;
 function annSec(A){const[key,title,j,,,ph,hint,once]=A,L=X()[key]||[],rows=L.map((b,i)=>({...b,i,n_:nextA(b)})).sort((a,b)=>(a.n_<0?1e6-a.n_:a.n_)-(b.n_<0?1e6-b.n_:b.n_));
@@ -1581,6 +1612,8 @@ else if(n==='pgy'){PGY=String(+pgy()+(+ds.n))}
 else if(n==='opensettings'||n==='openreport'){if(n==='openreport')SETT='report';openSettings();return}
 else if(n==='chnew'){chOpen(null);return}
 else if(n==='chedit'){chOpen(ds.i);return}
+else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
+else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}
 else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f];if(q[p]&&f==='pil')delete d.pwhy}
  else if(f==='mor'||f==='ngt'){const r=f==='mor'?'morning':'night',it=rtList(d,r),c=d[r]=d[r]||{},all=it.every(i=>c[i]);it.forEach(i=>{c[i]=!all});if(!all&&d.no)delete d.no[f]}}
@@ -1659,6 +1692,7 @@ else if(n==='pstart'){if(v)x_.per.start=v}
 else if(n==='plen')x_.per.len=Math.max(20,Math.min(45,+v||28));
 else if(n==='biz')x_.biz=v;
 else if(n==='rew')x_.rew[el.dataset.l]=v;
+else if(n==='awrew'){const A=(x_.chaw=x_.chaw||{}),a=A[el.dataset.id]=A[el.dataset.id]||{};if(v)a.d=v;else delete a.d;if(!Object.keys(a).length)delete A[el.dataset.id]}
 else if(n==='mealday'){wk(cur).meal=+v}
 /* last done: any past date, never a future one; due dates and reminders follow from it */
 else if(n==='chklast'){if(v>today()){render();return}chkList()[+el.dataset.i].last=v}
