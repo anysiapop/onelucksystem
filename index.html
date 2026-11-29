@@ -270,9 +270,9 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .lfb{animation:br 5s ease-in-out infinite;transform-origin:0 0}.lfb .leaf{animation:none}
 .leafline{fill:none;stroke:var(--burg);stroke-width:1.4;pointer-events:none}.lf:focus-visible .leafline{stroke-width:3.5}
 .hero{position:relative}.lfpop{position:absolute;z-index:6;pointer-events:none;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}.lfpop.on{opacity:var(--op,.7);transform:none}
-.lfpf{width:100%;height:100%;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 12px 30px rgba(61,18,32,.22);background:var(--pink2);animation:fl 9s ease-in-out infinite}.lfpf img{display:block;width:100%;height:100%;object-fit:cover}
+.lfpf{width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(61,18,32,.22);background:var(--pink2);animation:fl 9s ease-in-out infinite}.lfpf img{display:block;width:100%;height:100%;object-fit:cover}
 @keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(3px,-4px) scale(1.05)}66%{transform:translate(-3px,2px) scale(1.03)}}
-.lf.img text{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}.lf.img:hover text,.lf.img.on text{stroke:var(--red)}.lf.off.img:hover text{stroke:var(--card)}
+.lf.off.img:hover text{stroke:var(--card)}
 @media(prefers-reduced-motion:reduce){.lfb,.lfpf{animation:none}.lfpop{transition:none}}
 body.idle .sway,body.idle .leaf,body.idle .lfb,body.idle .lfpf,body.idle .tdot{animation-play-state:paused}
 .clvset{display:grid;gap:8px;margin:6px 0 4px}.clvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.clvrow span{min-width:76px}
@@ -361,7 +361,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.29.3';
+const APP_VERSION='2026.11.29.4';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
