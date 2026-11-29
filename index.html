@@ -197,8 +197,11 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .vibe.v-circle{width:clamp(96px,14vw,132px);aspect-ratio:1;border-radius:50%;transform:none;box-shadow:5px 5px 0 var(--pink)}
 .vibe.v-stamp{width:clamp(96px,13vw,124px);aspect-ratio:1;border-radius:22px 22px 22px 4px;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--pink)}
 .vibe.v-oval{width:clamp(150px,22vw,230px);aspect-ratio:16/10;border-radius:50%;transform:rotate(1.5deg);box-shadow:6px 6px 0 var(--pink)}
+.vclus{position:relative;flex:none;margin:14px 8px 10px 30px}.vclus>.vibe{margin:0}
+.vibe.v-dot{position:absolute;left:-30px;top:-16px;z-index:1;width:clamp(64px,7vw,88px);aspect-ratio:1;border-radius:50%;transform:rotate(-4deg);box-shadow:4px 4px 0 var(--pink)}
+.vph.v-dot{font-size:20px;opacity:.85}
 .vph{display:grid;place-items:center;padding:0;background:var(--pink2);border-style:dashed!important;box-shadow:none!important;cursor:pointer;color:var(--burg);font:inherit;font-size:13px;opacity:.7}.vph:hover,.vph:focus-visible{opacity:1}
-@media(max-width:700px){.vph{display:none}.stack-m>.vibe.v-circle,.stack-m>.vibe.v-stamp{width:min(150px,50%)}.stack-m>.vibe.v-oval{width:min(240px,80%)}}
+@media(max-width:700px){.vph{display:none}.stack-m>.vclus{width:min(240px,80%);margin:22px auto 6px}.vclus>.vibe.v-oval{width:100%}.vclus>.vibe.v-dot{left:-14px;top:-14px;width:min(80px,30%)}.vclus.solo>.vibe.v-dot{position:static;margin:0 auto;width:min(150px,50%)}.stack-m>.vibe.v-circle,.stack-m>.vibe.v-stamp{width:min(150px,50%)}.stack-m>.vibe.v-oval{width:min(240px,80%)}}
 .vibe{margin:6px 8px 10px 0;flex:none;width:clamp(120px,24vw,190px);aspect-ratio:4/5;border-radius:999px 999px 18px 18px;overflow:hidden;border:1.5px solid var(--burg);box-shadow:7px 7px 0 var(--pink);transform:rotate(2.5deg)}.vibe img{width:100%;height:100%;object-fit:cover;display:block}
 .cdr{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.cdr b{font-weight:400;color:var(--mute);text-align:right}.it.late em{color:var(--red)}
 .xs h3 .mini{vertical-align:middle;margin:0 8px}
@@ -368,7 +371,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.29.5';
+const APP_VERSION='2026.11.29.6';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1305,7 +1308,7 @@ const lu=lunchChip(t),tot=ch.length+(lu?1:0),dn=done+(lu&&lu.done?1:0);
 const JT={Pilates:'pilates',Morning:'rt:morning',Night:'rt:night',Work:'work'},st=(X().d[t]||{}).steps||0;
 const h=c=>c[0]==='Steps'?`<div class="chip schip ${c[2]?'on':''}"><i class="box">✓</i><b>Steps</b><input type="number" min="0" step="1" inputmode="numeric" data-xc="steps" value="${st||''}" placeholder="steps today" aria-label="Steps today"><span>${c[1]}</span></div>`
  :c[0]==='Water'?`<div class="chip wchip ${c[2]?'on':''}"><i class="box">✓</i><b>Water</b><div class="gl">${Array.from({length:Math.max(4,n)},(_,k)=>`<button class="glass ${k<n?'on':''}" data-x="wset" data-n="${k+1}" aria-label="Bottle ${k+1}"></button>`).join('')}<button class="mini" data-x="wplus" aria-label="Add a bottle">+</button></div><span>${n} / 4 bottles</span></div>`:`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||(JT[c[0]]?'jump':'go')}"${JT[c[0]]&&!c[5]?` data-j="${JT[c[0]]}"`:''} data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`;
-return sec('Today',`${vwrap(`${dayNav(t)}<p class="sumline"><b>${dn} of ${tot}</b> done</p>`,'today')}<h4>Body</h4><div class="chips">${ch.filter(c=>!R3.includes(c[0])).map(h).join('')}${lu?lu.html:''}</div><h4>Routines</h4><div class="chips">${ch.filter(c=>R3.includes(c[0])).map(h).join('')}</div>`)}
+return sec('Today',`${vwrapToday(`${dayNav(t)}<p class="sumline"><b>${dn} of ${tot}</b> done</p>`)}<h4>Body</h4><div class="chips">${ch.filter(c=>!R3.includes(c[0])).map(h).join('')}${lu?lu.html:''}</div><h4>Routines</h4><div class="chips">${ch.filter(c=>R3.includes(c[0])).map(h).join('')}</div>`)}
 function tWeek(){const x=X(),t=today(),ks=[0,1,2,3,4,5,6].map(i=>keyOf(addDays(cur,i))),DN=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],w=wk(cur),md=w.meal,dd=k=>x.d[k]||{},bb=k=>bdy(k)||{};
 const tg=(f,k,on,dis)=>dis?`<span class="wc na" data-jump="w:${f}:${k}">·</span>`:`<button class="wc ${on?'on':''}" data-x="wtog" data-f="${f}" data-d="${k}" data-jump="w:${f}:${k}" aria-label="${f} ${k}">${on?'✓':''}</button>`;
 const vv=v=>`<span class="wc v">${v}</span>`,sp=k=>x.exp.filter(e=>e.d===k),hrs=m=>m?(m/60).toFixed(1):'';
@@ -1614,12 +1617,15 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 let VIBE_URL='';function vibeDefault(){if(!VIBE_URL)try{const bin=atob(VIBE_REM.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);VIBE_URL=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}catch(e){VIBE_URL=VIBE_REM}return VIBE_URL}
 /* A picture beside a section (x.vib.<slot> = {path}), each spot with its own shape. Reminders has a built-in picture; the others show an empty
    frame on a computer that opens Settings › Pictures (on a phone nothing shows until a picture is chosen). */
-const VIBS=[['today','Today','oval'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp']];
+const VIBS=[['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp']];
 const vibRef=slot=>{const r=(X().vib||{})[slot];return r&&typeof r==='object'?(r.path||r.img):r};
 function vibeHtml(slot){const sh=(VIBS.find(v=>v[0]===slot)||[])[2]||'arch',p=vibRef(slot),has=isData(p)||isPath(p);
- if(!has&&slot!=='reminders')return `<button type="button" class="vibe v-${sh} vph stack-img" data-x="vibset" aria-label="Add a picture here (opens Settings)"><span>＋ Add a picture</span></button>`;
+ if(!has&&slot!=='reminders')return `<button type="button" class="vibe v-${sh} vph stack-img" data-x="vibset" aria-label="Add a picture here (opens Settings)"><span>${sh==='dot'?'＋':'＋ Add a picture'}</span></button>`;
  const src=has?IMG.src(p):vibeDefault();return `<figure class="vibe v-${sh} stack-img"><img src="${src||BLANK}" ${isPath(p)?`data-ipath="${esc(p)}"`:''} alt="A little motivation"></figure>`}
 const vwrap=(body,slot,cls='')=>`<div class="vwrap stack-m ${cls}"><div class="vbody">${body}</div>${vibeHtml(slot)}</div>`;
+/* Today: the oval with a small round picture tucked over its top-left edge */
+const vhas=slot=>{const p=vibRef(slot);return isData(p)||isPath(p)};
+const vwrapToday=body=>`<div class="vwrap stack-m"><div class="vbody">${body}</div><div class="vclus stack-img${vhas('today')?'':' solo'}">${vibeHtml('today')}${vibeHtml('today2')}</div></div>`;
 let vibMsg='';
 function picsHtml(){const v=X().vib||{};return `<h4>Pictures</h4><p class="mut">A picture sits beside each of these sections. On a phone it goes under the text. A picture you replace or remove is deleted from your storage.</p><div class="clvset">${VIBS.map(([id,l,sh])=>{const p=vibRef(id),h=isData(p)||isPath(p),src=h?IMG.src(p):id==='reminders'?vibeDefault():'';
   return `<div class="clvrow"><img class="clvth" src="${src||BLANK}" ${isPath(p)?`data-ipath="${esc(p)}"`:''} alt=""><span>${l}</span><label class="pill${h?'':' solid'}" style="cursor:pointer">${h?'Change':'Choose picture'}<input type="file" accept="image/*" data-xs="vibfile" data-slot="${id}" hidden></label>${h?`<button class="pill" data-xs="vibrm" data-slot="${id}">${id==='reminders'?'Use the original':'Remove'}</button>`:''}</div>`}).join('')}</div>${vibMsg?`<p class="mut" role="status">${esc(vibMsg)}</p>`:''}`}
