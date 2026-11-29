@@ -269,11 +269,12 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 /* leaf images */
 .lfb{animation:br 5s ease-in-out infinite;transform-origin:0 0}.lfb .leaf{animation:none}
 .leafline{fill:none;stroke:var(--burg);stroke-width:1.4;pointer-events:none}.lf:focus-visible .leafline{stroke-width:3.5}
-.lfimg{pointer-events:none;animation:fl 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hero{position:relative}.lfpop{position:absolute;z-index:6;pointer-events:none;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}.lfpop.on{opacity:var(--op,.7);transform:none}
+.lfpf{width:100%;height:100%;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 12px 30px rgba(61,18,32,.22);background:var(--pink2);animation:fl 9s ease-in-out infinite}.lfpf img{display:block;width:100%;height:100%;object-fit:cover}
 @keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(3px,-4px) scale(1.05)}66%{transform:translate(-3px,2px) scale(1.03)}}
 .lf.img text{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}.lf.img:hover text,.lf.img.on text{stroke:var(--red)}.lf.off.img:hover text{stroke:var(--card)}
-@media(prefers-reduced-motion:reduce){.lfb,.lfimg{animation:none}}
-body.idle .sway,body.idle .leaf,body.idle .lfb,body.idle .lfimg,body.idle .tdot{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.lfb,.lfpf{animation:none}.lfpop{transition:none}}
+body.idle .sway,body.idle .leaf,body.idle .lfb,body.idle .lfpf,body.idle .tdot{animation-play-state:paused}
 .clvset{display:grid;gap:8px;margin:6px 0 4px}.clvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.clvrow span{min-width:76px}
 .clvth{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--pink2);border:1px solid var(--line);flex:none}
 .sbox input[type=range]:disabled{opacity:.45}
@@ -360,7 +361,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.29.2';
+const APP_VERSION='2026.11.29.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1514,9 +1515,17 @@ const ANN=[['bdays','Birthdays','bd','Birthday','birthday','Name…','Pick their
  ['cels','Holidays and celebrations','ce','Holiday or celebration','','A holiday or celebration…','Holidays, anniversaries and other days worth celebrating: every year, or just once.',1]];
 const annT=(A,n)=>A[4]?n+'’s '+A[4]:n,daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),nextA=b=>b.o?daysTo(b.d):nextB(b.d);
 const aoSel=v=>`<select data-ao aria-label="How often"><option value="">Every year</option><option value="o"${v?' selected':''}>Just once</option></select>`;
+/* several at once: one per line, a name and the day and month ("Mama 2.12", "Mama 02/12", "2.12 Mama"; a year is ignored unless just once) */
+let ANNB={};
+function annParse(t){const L=String(t||'').split(/\n+/).map(q=>q.trim()).filter(Boolean),ok=[],bad=[];
+ for(const q of L){let m=/^(.+?)[\s,;:–-]+(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\.?$/.exec(q),n,dd,mm;
+  if(m){n=m[1];dd=+m[2];mm=+m[3]}else if((m=/^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\.?[\s,;:–-]+(.+)$/.exec(q))){n=m[4];dd=+m[1];mm=+m[2]}
+  const d='2000-'+pad(mm)+'-'+pad(dd);n=(n||'').replace(/[\s,;:–-]+$/,'').trim();if(m&&n&&okDay(d))ok.push({n,d});else bad.push(q)}
+ return{ok,bad}}
 function annSec(A){const[key,title,j,,,ph,hint,once]=A,L=X()[key]||[],rows=L.map((b,i)=>({...b,i,n_:nextA(b)})).sort((a,b)=>(a.n_<0?1e6-a.n_:a.n_)-(b.n_<0?1e6-b.n_:b.n_));
  return sec(title,rows.map(b=>`<div class="it${b.n_<0?' on':''}" data-jump="${j}:${b.i}"><span>${esc(b.n)}<em>${b.d.slice(8)}/${b.d.slice(5,7)}${b.o?'/'+b.d.slice(0,4)+' · once':''} · ${b.n_<0?'passed':b.n_===0?'today':b.n_===1?'tomorrow':`in ${b.n_} days`}</em></span><button class="mini" data-x="bedit" data-l="${key}" data-i="${b.i}" aria-label="Edit">✎</button><button class="mini" data-x="bdel" data-l="${key}" data-i="${b.i}" aria-label="Remove">✕</button></div>`).join('')
-  +`<div class="addrow"><input data-xe="bday" data-l="${key}" placeholder="${ph}" aria-label="${ph}"><input type="date" aria-label="Date">${once?aoSel(''):''}<button class="pill" data-x="bdayadd" data-l="${key}">Add</button></div><p class="mut">${hint}</p>`)}
+  +`<div class="addrow"><input data-xe="bday" data-l="${key}" placeholder="${ph}" aria-label="${ph}"><input type="date" aria-label="Date">${once?aoSel(''):''}<button class="pill" data-x="bdayadd" data-l="${key}">Add</button></div><p class="mut">${hint}</p>${annBulk(key)}`)}
+function annBulk(key){const b=ANNB[key]||{};return `<details class="qarch"${b.open?' open':''} data-annb="${key}"><summary>Add several at once</summary><textarea rows="4" data-annt="${key}" aria-label="Several at once, one per line" placeholder="Mama 2.12&#10;Ana 15.08&#10;Marko 1/1">${esc(b.t||'')}</textarea><div class="addrow"><button class="pill" data-x="annbulk" data-l="${key}">Add all</button></div><p class="mut" ${b.msg?'role="status"':''}>${b.msg?esc(b.msg):'One per line: the name and the day and month, like “Mama 2.12” or “Mama 02/12”.'}</p></details>`}
 function bdaySec(){return '<div class="g3">'+ANN.map(annSec).join('')+'</div>'}
 /* --- Appearance: tile backgrounds --- */
 const PAGES=TABS.filter(q=>!q[2]).map(q=>[q[0],q[1]]);
@@ -1580,20 +1589,32 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 let VIBE_URL='';function vibeDefault(){if(!VIBE_URL)try{const bin=atob(VIBE_REM.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);VIBE_URL=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}catch(e){VIBE_URL=VIBE_REM}return VIBE_URL}
 function vibeHtml(slot){const ref=(X().vib||{})[slot],p=ref&&typeof ref==='object'?(ref.path||ref.img):ref,src=(isData(p)||isPath(p))?IMG.src(p):vibeDefault();return `<figure class="vibe stack-img"><img src="${src||BLANK}" ${isPath(p)?`data-ipath="${esc(p)}"`:''} alt="A little motivation"></figure>`}
 const LEAF='M0 -8C-30 -28 -42 -64 -18 -80C-7 -86 0 -77 0 -68C0 -77 7 -86 18 -80C42 -64 30 -28 0 -8Z';
-/* Clover. A leaf with an image (x.clv.<leaf> = {path}) shows it clipped to the leaf, upright and gently floating, with the outline redrawn on top.
-   Fade (x.clv.op, %) and Size (x.clv.size, %) are shared. A leaf without an image is drawn exactly as before. Re-drawn only when something changes. */
+/* Clover. A leaf with an image (x.clv.<leaf> = {path}) stays a plain leaf; hovering it (focus, or a tap on a phone) brings the image out as a
+   floating card just beyond the leaf's tip. Fade (x.clv.op, %) and Size (x.clv.size, %) are shared. Re-drawn only when something changes. */
 const LEAVES=[['meaning','Meaning',0,1],['belonging','Belonging',90],['rhythm','Rhythm',180],['stability','Stability',270]],LBX=[0,50,0,-50],LBY=[-45,4,52,4];
 let heroSig=null;
 const clvOf=()=>(S.x&&S.x.clv)||{},clvBox=sz=>{const s=100*(sz||120)/100;return{x:-s/2,y:-47-s/2,w:s}};
 function renderHero(){const c=clvOf(),op=c.op??70,sz=c.size||120,has=LEAVES.map(([id])=>hasImg(c[id])),src=LEAVES.map(([id],i)=>has[i]?IMG.src(c[id]):''),tab=((S.x&&S.x.sel)||{}).tab;
- const sig=JSON.stringify([has,src,op,sz]);if(sig===heroSig)return;heroSig=sig;const bx=clvBox(sz);
- $('hero').innerHTML=`<svg id="clover" viewBox="-100 -100 200 200" role="group" aria-label="The four pillars">${has.some(Boolean)?`<defs><clipPath id="lclip"><path d="${LEAF}"/></clipPath></defs>`:''}<g class="sway">${LEAVES.map(([id,l,a,dis],i)=>{const dl=`animation-delay:${i*-1.3}s`;
-  const inner=has[i]?`<g class="lfb" style="${dl}"><path class="leaf" d="${LEAF}"/><g clip-path="url(#lclip)"><g transform="rotate(${-a} 0 -47)"><image class="lfimg" href="${src[i]||BLANK}" x="${bx.x}" y="${bx.y}" width="${bx.w}" height="${bx.w}" preserveAspectRatio="xMidYMid slice" opacity="${op/100}" style="animation-delay:${i*-2.7}s"/></g></g><path class="leafline" d="${LEAF}"/></g>`:`<path class="leaf" d="${LEAF}" style="${dl}"/>`;
-  return `<g class="lf ${dis?'off':''}${has[i]?' img':''}${tab===id?' on':''}" data-x="go" data-t="${id}" ${dis?'aria-disabled="true"':'tabindex="0" role="button"'} aria-label="${l}"><g transform="rotate(${a})">${inner}</g><text x="${LBX[i]}" y="${LBY[i]}" text-anchor="middle">${l}</text></g>`}).join('')}<circle r="7" class="core"/></g></svg>`}
+ const sig=JSON.stringify([has,src,op,sz]);if(sig===heroSig)return;heroSig=sig;
+ $('hero').innerHTML=`<svg id="clover" viewBox="-100 -100 200 200" role="group" aria-label="The four pillars"><g class="sway">${LEAVES.map(([id,l,a,dis],i)=>{const dl=`animation-delay:${i*-1.3}s`;
+  return `<g class="lf ${dis?'off':''}${has[i]?' img':''}${tab===id?' on':''}" data-x="go" data-t="${id}" data-li="${i}" ${dis?'aria-disabled="true"':'tabindex="0" role="button"'} aria-label="${l}"><g transform="rotate(${a})"><path class="leaf" d="${LEAF}" style="${dl}"/></g><text x="${LBX[i]}" y="${LBY[i]}" text-anchor="middle">${l}</text></g>`}).join('')}<circle r="7" class="core"/></g></svg><div class="lfpop" id="lfpop" aria-hidden="true"><div class="lfpf"><img alt=""></div></div>`;LFPOP=-1}
+/* the floating card: placed beyond the hovered leaf's tip, kept inside the hero's width */
+let LFPOP=-1,LFT=0;
+function lfShow(i){const c=clvOf(),L=LEAVES[i],p=$('lfpop'),sv=$('clover');if(!L||!p||!sv||!hasImg(c[L[0]]))return lfHide();clearTimeout(LFT);
+ const im=p.querySelector('img'),path=c[L[0]].path;if(im.dataset.ipath!==path){im.dataset.ipath=path;im.src=IMG.src(c[L[0]])||BLANK}
+ const h=$('hero').getBoundingClientRect(),r=sv.getBoundingClientRect(),k=r.width/200,sz=Math.round(80*(c.size||120)/100),a=L[2]*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),d=88*k+sz*.58;
+ const cx=r.left-h.left+r.width/2+dx*d,cy=r.top-h.top+r.height/2+dy*d;
+ p.style.width=p.style.height=sz+'px';p.style.left=Math.max(4,Math.min(h.width-sz-4,cx-sz/2))+'px';p.style.top=(cy-sz/2)+'px';p.style.setProperty('--op',(c.op??70)/100);p.classList.add('on');LFPOP=i}
+function lfHide(){const p=$('lfpop');if(p)p.classList.remove('on');LFPOP=-1}
+$('hero').addEventListener('pointerover',e=>{const g=e.target.closest&&e.target.closest('.lf');if(g&&e.pointerType!=='touch')lfShow(+g.dataset.li)});
+$('hero').addEventListener('pointerout',e=>{const g=e.target.closest&&e.target.closest('.lf');if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget))&&e.pointerType!=='touch')lfHide()});
+$('hero').addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.lf');if(g&&e.pointerType==='touch'){lfShow(+g.dataset.li);clearTimeout(LFT);LFT=setTimeout(lfHide,1800)}});
+$('hero').addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.lf');if(g)lfShow(+g.dataset.li)});
+$('hero').addEventListener('focusout',()=>lfHide());
 /* while a slider moves: change the images in place so the float keeps going */
-function heroLive(){const c=clvOf(),bx=clvBox(c.size);document.querySelectorAll('#clover .lfimg').forEach(i=>{i.setAttribute('opacity',(c.op??70)/100);i.setAttribute('x',bx.x);i.setAttribute('y',bx.y);i.setAttribute('width',bx.w);i.setAttribute('height',bx.w)})}
+function heroLive(){if(LFPOP>=0)lfShow(LFPOP)}
 function clvSetHtml(){const c=clvOf(),op=c.op??70,sz=c.size||120,any=LEAVES.some(([id])=>hasImg(c[id]));
- return `<h4>Clover</h4><p class="mut">An image floats gently inside each leaf you choose one for. Without an image a leaf stays as it is.</p><div class="clvset">${[LEAVES[0],LEAVES[3],LEAVES[1],LEAVES[2]].map(([id,l])=>{const h=hasImg(c[id]),p=h&&c[id].path;
+ return `<h4>Clover</h4><p class="mut">Hover over a leaf (or tap it on a phone) and its image floats out beside it. Leaves without an image just change colour.</p><div class="clvset">${[LEAVES[0],LEAVES[3],LEAVES[1],LEAVES[2]].map(([id,l])=>{const h=hasImg(c[id]),p=h&&c[id].path;
   return `<div class="clvrow"><img class="clvth" src="${h?(IMG.src(c[id])||BLANK):BLANK}" ${p?`data-ipath="${esc(p)}"`:''} alt=""><span>${l}</span><label class="pill${h?'':' solid'}" style="cursor:pointer">${h?'Change':'Choose image'}<input type="file" accept="image/*" data-xs="clvfile" data-leaf="${id}" hidden></label>${h?`<button class="pill" data-xs="clvrm" data-leaf="${id}">Remove</button>`:''}</div>`}).join('')}</div>${clvMsg?`<p class="mut" role="status">${esc(clvMsg)}</p>`:''}
   <label class="fl">Fade <input type="range" min="10" max="100" value="${op}" data-xs="clvop" aria-label="Leaf image fade"${any?'':' disabled'}> <b id="clvopv">${op}%</b></label><label class="fl">Size <input type="range" min="100" max="250" step="5" value="${sz}" data-xs="clvsize" aria-label="Leaf image size"${any?'':' disabled'}> <b id="clvszv">${sz}%</b></label>`}
 let clvMsg='';
@@ -1665,6 +1686,9 @@ else if(n==='wwat'){const q=bdy(ds.d,true),c=q.water||0;q.water=c>=4?0:c+1}
 else if(n==='an'){x_.an=ds.v}
 else if(n==='chkdone'){chkList()[+ds.i].last=t}
 else if(n==='chkdel'){const L=chkList(),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
+else if(n==='annbulk'){const K=ds.l,ta=document.querySelector(`[data-annt="${K}"]`),{ok,bad}=annParse(ta&&ta.value),L=(x_[K]=x_[K]||[]);let cnt=0;
+ ok.forEach(q=>{if(!L.some(z=>z.n.toLowerCase()===q.n.toLowerCase()&&z.d.slice(5)===q.d.slice(5))){L.push(q);cnt++}});
+ ANNB[K]={open:true,t:bad.join('\n'),msg:(cnt?`${cnt} added.`:ok.length?'Those are already on the list.':'Nothing added yet.')+(bad.length?` ${bad.length===1?'This line':'These lines'} weren’t understood, so ${bad.length===1?'it stays':'they stay'} here to fix.`:'')}}
 else if(n==='bdayadd'){const r=b.parentElement,nm=r.querySelector('input').value.trim(),d=r.querySelector('input[type=date]').value,o=(r.querySelector('[data-ao]')||{}).value==='o',K=ds.l||'bdays';if(nm&&d)(x_[K]=x_[K]||[]).push({n:nm,d,...(o?{o:1}:{})});else return}
 else if(n==='bedit'){const K=ds.l||'bdays',A=ANN.find(a=>a[0]===K),q=x_[K][+ds.i];editOpen(A[3]+' · name',q.n,(v,d,ex)=>{q.n=v;if(d)q.d=d;if(A[7]){if(ex.ao==='o')q.o=1;else delete q.o}},q.d,A[7]?[{k:'ao',l:'How often',type:'select',v:q.o?'o':'',opts:[['','Every year'],['o','Just once']]}]:undefined);return}
 else if(n==='bdel'){const K=ds.l||'bdays',q=x_[K][+ds.i];askDel(q.n,()=>{x_[K].splice(+ds.i,1)});return}
