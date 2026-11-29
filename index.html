@@ -371,7 +371,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.29.6';
+const APP_VERSION='2026.11.29.7';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1538,17 +1538,9 @@ const ANN=[['bdays','Birthdays','bd','Birthday','birthday','Name…','Pick their
  ['cels','Holidays and celebrations','ce','Holiday or celebration','','A holiday or celebration…','Holidays, anniversaries and other days worth celebrating: every year, or just once.',1]];
 const annT=(A,n)=>A[4]?n+'’s '+A[4]:n,daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),nextA=b=>b.o?daysTo(b.d):nextB(b.d);
 const aoSel=v=>`<select data-ao aria-label="How often"><option value="">Every year</option><option value="o"${v?' selected':''}>Just once</option></select>`;
-/* several at once: one per line, a name and the day and month ("Mama 2.12", "Mama 02/12", "2.12 Mama"; a year is ignored unless just once) */
-let ANNB={};
-function annParse(t){const L=String(t||'').split(/\n+/).map(q=>q.trim()).filter(Boolean),ok=[],bad=[];
- for(const q of L){let m=/^(.+?)[\s,;:–-]+(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\.?$/.exec(q),n,dd,mm;
-  if(m){n=m[1];dd=+m[2];mm=+m[3]}else if((m=/^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\.?[\s,;:–-]+(.+)$/.exec(q))){n=m[4];dd=+m[1];mm=+m[2]}
-  const d='2000-'+pad(mm)+'-'+pad(dd);n=(n||'').replace(/[\s,;:–-]+$/,'').trim();if(m&&n&&okDay(d))ok.push({n,d});else bad.push(q)}
- return{ok,bad}}
 function annSec(A){const[key,title,j,,,ph,hint,once]=A,L=X()[key]||[],rows=L.map((b,i)=>({...b,i,n_:nextA(b)})).sort((a,b)=>(a.n_<0?1e6-a.n_:a.n_)-(b.n_<0?1e6-b.n_:b.n_));
  return sec(title,rows.map(b=>`<div class="it${b.n_<0?' on':''}" data-jump="${j}:${b.i}"><span>${esc(b.n)}<em>${b.d.slice(8)}/${b.d.slice(5,7)}${b.o?'/'+b.d.slice(0,4)+' · once':''} · ${b.n_<0?'passed':b.n_===0?'today':b.n_===1?'tomorrow':`in ${b.n_} days`}</em></span><button class="mini" data-x="bedit" data-l="${key}" data-i="${b.i}" aria-label="Edit">✎</button><button class="mini" data-x="bdel" data-l="${key}" data-i="${b.i}" aria-label="Remove">✕</button></div>`).join('')
-  +`<div class="addrow"><input data-xe="bday" data-l="${key}" placeholder="${ph}" aria-label="${ph}"><input type="date" aria-label="Date">${once?aoSel(''):''}<button class="pill" data-x="bdayadd" data-l="${key}">Add</button></div><p class="mut">${hint}</p>${annBulk(key)}`)}
-function annBulk(key){const b=ANNB[key]||{};return `<details class="qarch"${b.open?' open':''} data-annb="${key}"><summary>Add several at once</summary><textarea rows="4" data-annt="${key}" aria-label="Several at once, one per line" placeholder="Mama 2.12&#10;Ana 15.08&#10;Marko 1/1">${esc(b.t||'')}</textarea><div class="addrow"><button class="pill" data-x="annbulk" data-l="${key}">Add all</button></div><p class="mut" ${b.msg?'role="status"':''}>${b.msg?esc(b.msg):'One per line: the name and the day and month, like “Mama 2.12” or “Mama 02/12”.'}</p></details>`}
+  +`<div class="addrow"><input data-xe="bday" data-l="${key}" placeholder="${ph}" aria-label="${ph}"><input type="date" aria-label="Date">${once?aoSel(''):''}<button class="pill" data-x="bdayadd" data-l="${key}">Add</button></div><p class="mut">${hint}</p>`)}
 function bdaySec(){return '<div class="g3">'+ANN.map(annSec).join('')+'</div>'}
 /* --- Appearance: tile backgrounds --- */
 const PAGES=TABS.filter(q=>!q[2]).map(q=>[q[0],q[1]]);
@@ -1728,9 +1720,6 @@ else if(n==='wwat'){const q=bdy(ds.d,true),c=q.water||0;q.water=c>=4?0:c+1}
 else if(n==='an'){x_.an=ds.v}
 else if(n==='chkdone'){chkList()[+ds.i].last=t}
 else if(n==='chkdel'){const L=chkList(),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
-else if(n==='annbulk'){const K=ds.l,ta=document.querySelector(`[data-annt="${K}"]`),{ok,bad}=annParse(ta&&ta.value),L=(x_[K]=x_[K]||[]);let cnt=0;
- ok.forEach(q=>{if(!L.some(z=>z.n.toLowerCase()===q.n.toLowerCase()&&z.d.slice(5)===q.d.slice(5))){L.push(q);cnt++}});
- ANNB[K]={open:true,t:bad.join('\n'),msg:(cnt?`${cnt} added.`:ok.length?'Those are already on the list.':'Nothing added yet.')+(bad.length?` ${bad.length===1?'This line':'These lines'} weren’t understood, so ${bad.length===1?'it stays':'they stay'} here to fix.`:'')}}
 else if(n==='bdayadd'){const r=b.parentElement,nm=r.querySelector('input').value.trim(),d=r.querySelector('input[type=date]').value,o=(r.querySelector('[data-ao]')||{}).value==='o',K=ds.l||'bdays';if(nm&&d)(x_[K]=x_[K]||[]).push({n:nm,d,...(o?{o:1}:{})});else return}
 else if(n==='bedit'){const K=ds.l||'bdays',A=ANN.find(a=>a[0]===K),q=x_[K][+ds.i];editOpen(A[3]+' · name',q.n,(v,d,ex)=>{q.n=v;if(d)q.d=d;if(A[7]){if(ex.ao==='o')q.o=1;else delete q.o}},q.d,A[7]?[{k:'ao',l:'How often',type:'select',v:q.o?'o':'',opts:[['','Every year'],['o','Just once']]}]:undefined);return}
 else if(n==='bdel'){const K=ds.l||'bdays',q=x_[K][+ds.i];askDel(q.n,()=>{x_[K].splice(+ds.i,1)});return}
