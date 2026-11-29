@@ -360,7 +360,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.29.1';
+const APP_VERSION='2026.11.29.2';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -427,6 +427,35 @@ function logErr(m){try{const L=JSON.parse(localStorage.getItem(ELOG)||'[]');L.pu
 const errLog=()=>{try{return JSON.parse(localStorage.getItem(ELOG)||'[]')}catch(e){return[]}};
 addEventListener('error',e=>logErr((e.message||'error')+' @'+(e.lineno||'?')+':'+(e.colno||'?')));
 addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise: '+((r&&(r.message||r.name))||String(r)))});
+/* Merging rows when two devices (or two tabs) both saved. b = the row as this device last synced it, l = this device's row now, r = the saved row.
+   A side that did not change gives way to the other; objects merge key by key; lists keep what either side added and drop what either side removed;
+   when both changed the same value, this device's newer edit wins. Without b (a device's first sync with this version) nothing is dropped:
+   the saved row wins on single values and anything only this device has is added back. */
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),same=(a,b)=>canon(a)===canon(b);
+const idOf=v=>isObj(v)?(v.id!=null?'i:'+v.id:v.n!=null?'n:'+v.n:v.t!=null?'t:'+v.t:'c:'+canon(v)):'c:'+canon(v);
+function merge3(b,l,r){
+ if(same(l,r))return clone(r);
+ if(b!==undefined){if(same(l,b))return clone(r);if(same(r,b))return clone(l)}
+ if(isObj(l)&&isObj(r)){const o={},bb=isObj(b)?b:undefined;
+  for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const inL=k in l,inR=k in r,bk=bb&&k in bb?bb[k]:undefined;
+   if(inL&&inR)o[k]=merge3(bk,l[k],r[k]);
+   else if(inL){if(bb&&k in bb&&same(l[k],bk))continue;o[k]=clone(l[k])}
+   else{if(bb&&k in bb&&same(r[k],bk))continue;o[k]=clone(r[k])}}
+  return o}
+ if(Array.isArray(l)&&Array.isArray(r)){
+  if(!Array.isArray(b)){const ids=new Set(r.map(idOf));return clone(r).concat(clone(l.filter(v=>!ids.has(idOf(v)))))}
+  const C=a=>{const m=new Map();a.forEach(v=>{const k=canon(v);m.set(k,(m.get(k)||0)+1)});return m},cb=C(b),cl=C(l),cr=C(r),out=[],gone=new Map(),add=new Map();
+  cb.forEach((n,k)=>{const d=n-(cl.get(k)||0);if(d>0)gone.set(k,d)});
+  r.forEach(v=>{const k=canon(v),d=gone.get(k)||0;if(d>0){gone.set(k,d-1);return}out.push(clone(v))});
+  cl.forEach((n,k)=>{const d=n-(cb.get(k)||0)-Math.max(0,(cr.get(k)||0)-(cb.get(k)||0));if(d>0)add.set(k,d)});
+  l.forEach(v=>{const k=canon(v),d=add.get(k)||0;if(d>0){add.set(k,d-1);out.push(clone(v))}});
+  return out}
+ return b===undefined?clone(r):clone(l)}
+/* the rows exactly as this device last saved or loaded them (the base for merging), kept beside the cache */
+const BASEK=KEY+'-base',Base={
+ get(){try{const o=JSON.parse(localStorage.getItem(BASEK)||'null');return o&&USER&&o.uid===USER.id&&o.rows?o.rows:{}}catch(e){return{}}},
+ set(rows){try{localStorage.setItem(BASEK,JSON.stringify({uid:USER&&USER.id,rows}))}catch(e){try{localStorage.removeItem(BASEK)}catch(_){}}}};
+const anyDlg=()=>['dlg','cdlg','edlg','sdlg','chdlg'].some(id=>{const e=$(id);return e&&!e.hidden});
 const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,keep:false,loading:null,blocked:false,
  years:new Map(),failed:new Map(),periods:null,allP:null,archSize:null,
  status(t){const e=document.getElementById('sync');if(e)e.textContent=t},
@@ -435,7 +464,17 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
   this.timer=setTimeout(()=>this.push(),Math.max(0,Math.min(1500,this.first+10000-n)))},
  fail(){this.status('Offline, will retry');clearTimeout(this.retryT);this.retryT=setTimeout(()=>this.push(),Math.min(60000,4000*2**this.tries++))},
  /* meta: t = last local edit, h = hash of each row as last synced, loaded = rows whose content is in S */
- meta(){const m=getMeta();return m.uid===(USER&&USER.id)?{...m,h:{...(m.h||{})},loaded:[...(Array.isArray(m.loaded)?m.loaded:[])]}:{uid:USER&&USER.id,h:{},loaded:[]}},
+ meta(){const m=getMeta();return m.uid===(USER&&USER.id)?{...m,h:{...(m.h||{})},rt:{...(m.rt||{})},loaded:[...(Array.isArray(m.loaded)?m.loaded:[])]}:{uid:USER&&USER.id,h:{},rt:{},loaded:[]}},
+ /* rows another device or tab saved since this one last synced them: fetch and merge them in. While a dialog is open or something is being typed
+    the merge waits (and so does sending), so nothing on screen is swapped out from under you. false = try again shortly. */
+ async pull(uid){const L=await this.list(uid);if(!USER||USER.id!==uid)return false;const m=this.meta(),st=new Map(L.map(r=>[r.period,Date.parse(r.updated_at)||0]));
+  const moved=m.loaded.filter(p=>st.has(p)&&st.get(p)!==(m.rt[p]||0));if(!moved.length)return true;
+  const got=await this.fetch(uid,moved);if(!USER||USER.id!==uid)return false;const B=Base.get(),rows=this.rowsOf(splitData(S),m),mg={};let ch=false;
+  for(const p of moved){const r=got[p]?got[p].data:{};mg[p]=merge3(B[p],rows[p],r);if(!same(mg[p],rows[p]))ch=true}
+  if(ch&&(UPD.typing()||anyDlg())){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),3000);return false}
+  for(const p of moved){const r=got[p]?got[p].data:{};rows[p]=mg[p];B[p]=clone(r);m.h[p]=rowHash(r);m.rt[p]=st.get(p)}
+  Base.set(B);if(ch){const ys={};Object.keys(rows).forEach(p=>{if(p!=='core')ys[p]=rows[p]});S=mergeData({core:rows.core,years:ys});cacheS()}
+  m.dirty=this.changed(m);setMeta(m);if(ch)render();return true},
  isLoaded(p){return this.meta().loaded.includes(String(p))},
  hasYears(ys){return ys.every(y=>this.isLoaded(y))},
  rowsOf(sp,m){const o={};for(const p of m.loaded)o[p]=p==='core'?sp.core:(sp.years[p]||{});return o},
@@ -453,10 +492,12 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
     /* a year with new entries that was never loaded is fetched first, so its other entries are kept */
     const todo=Object.keys(splitData(S).years).filter(y=>!this.isLoaded(y));
     if(todo.length){await this.need(todo);if(!this.hasYears(todo))throw new Error('year not loaded')}
+    /* another device may have saved since: merge its changes in first, so its edits are never overwritten */
+    if(!(await this.pull(uid)))return;
     const m=this.meta(),rows=this.rowsOf(splitData(S),m),at=new Date(m.t||Date.now()).toISOString(),send=[],hs={};
     for(const p of Object.keys(rows)){const h=rowHash(rows[p]);if(h!==m.h[p]){send.push({user_id:uid,period:p,data:rows[p],updated_at:at});hs[p]=h}}
-    if(send.length){const{error}=await SB.from('user_data').upsert(send,{onConflict:'user_id,period'});if(error)throw error;if(this.periods)send.forEach(r=>this.periods.add(r.period))}
-    if(!USER||USER.id!==uid)return;const m2=this.meta();Object.assign(m2.h,hs);m2.dirty=this.changed(m2);setMeta(m2);
+    const stp={};if(send.length){const{data,error}=await SB.from('user_data').upsert(send,{onConflict:'user_id,period'}).select('period,updated_at');if(error)throw error;(data||[]).forEach(r=>stp[r.period]=Date.parse(r.updated_at)||0);if(this.periods)send.forEach(r=>this.periods.add(r.period))}
+    if(!USER||USER.id!==uid)return;const m2=this.meta();Object.assign(m2.h,hs);if(send.length){const B=Base.get();send.forEach(r=>{m2.rt[r.period]=stp[r.period]||Date.parse(at);B[r.period]=r.data});Base.set(B)}m2.dirty=this.changed(m2);setMeta(m2);
     this.tries=0;this.status(m2.dirty?'Saving…':'Saved')}
    catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.busy=null}})();
   await this.busy;if(this.again){this.again=false;return this.push()}},
@@ -474,10 +515,10 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
    const dirtyP=p=>loc.loaded.includes(p)&&rowHash(lrow(p))!==loc.h[p],extra=fresh?Object.keys(spL.years).filter(y=>!loc.loaded.includes(y)):[];
    loc.loaded.forEach(p=>{if(dirtyP(p))want.add(p)});extra.forEach(y=>want.add(y));
    const rows=await this.fetch(uid,[...want]);if(!USER||USER.id!==uid)return;
-   const keepLocal=p=>dirtyP(p)&&(loc.t||0)>(rt.get(p)||0),rdata=p=>rows[p]?rows[p].data:{};
-   const out=clone(keepLocal('core')?spL.core:rdata('core')),h={};h.core=keepLocal('core')?loc.h.core:rowHash(rdata('core'));
-   for(const p of want)if(p!=='core'){let d=keepLocal(p)?lrow(p):rdata(p);if(extra.includes(p)){d=clone(d);mergeYear(d,spL.years[p],false)}mergeYear(out,d,false);h[p]=keepLocal(p)?loc.h[p]:rowHash(rdata(p))}
-   S=fixS(out);const nm={uid,t:fresh?loc.t:Date.now(),h,loaded:[...want]};nm.dirty=(USER&&USER.id===uid)?this.changed(nm):false;setMeta(nm);cacheS();
+   const B=Base.get(),rdata=p=>rows[p]?rows[p].data:{},pick=p=>!fresh||!loc.loaded.includes(p)?rdata(p):B[p]===undefined?merge3(undefined,lrow(p),rdata(p)):dirtyP(p)?merge3(B[p],lrow(p),rdata(p)):rdata(p);
+   const out=clone(pick('core')),h={core:rowHash(rdata('core'))},nb={core:clone(rdata('core'))};
+   for(const p of want)if(p!=='core'){let d=pick(p);if(extra.includes(p)){d=clone(d);mergeYear(d,spL.years[p],false)}mergeYear(out,d,false);h[p]=rowHash(rdata(p));nb[p]=clone(rdata(p))}
+   S=fixS(out);Base.set({...B,...nb});const nm={uid,t:fresh?loc.t:Date.now(),h,loaded:[...want],rt:Object.fromEntries([...want].map(p=>[p,rt.get(p)||0]))};nm.dirty=(USER&&USER.id===uid)?this.changed(nm):false;setMeta(nm);cacheS();
    this.ready=true;this.tries=0;render();if(nm.dirty)await this.push();else this.status('Saved')}
   catch(e){if(USER&&USER.id===uid)this.fail()}finally{this.loading=null;if(this.ready&&USER&&USER.id===uid)setTimeout(migrateImages)}})();
   return this.loading},
@@ -501,7 +542,7 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
  need(ys){if(!USER||!SB||!this.ready)return Promise.resolve();const uid=USER.id,ps=[...new Set(ys.map(String))].filter(p=>YEAR_RE.test(p)&&!this.isLoaded(p));
   const wait=ps.filter(p=>this.years.has(p)).map(p=>this.years.get(p)),go=ps.filter(p=>!this.years.has(p)&&(this.failed.get(p)||0)<Date.now());
   if(go.length){const pr=(async()=>{try{const rows=await this.fetch(uid,go);if(!USER||USER.id!==uid)return;const m=this.meta();
-     for(const p of go){if(m.loaded.includes(p))continue;const d=rows[p]?rows[p].data:{};mergeYear(S,d,true);m.h[p]=rowHash(d);m.loaded.push(p)}
+     const B=Base.get();for(const p of go){if(m.loaded.includes(p))continue;const d=rows[p]?rows[p].data:{};mergeYear(S,d,true);m.h[p]=rowHash(d);m.rt[p]=rows[p]?Date.parse(rows[p].updated_at)||0:0;B[p]=clone(d);m.loaded.push(p)}Base.set(B);
      m.dirty=this.changed(m);setMeta(m);cacheS();render();if(m.dirty&&!this.busy)this.queue()}
     catch(e){go.forEach(p=>this.failed.set(p,Date.now()+15000));if(USER&&USER.id===uid)this.status('Offline, will retry')}finally{go.forEach(p=>this.years.delete(p))}})();
    go.forEach(p=>this.years.set(p,pr));wait.push(pr)}
@@ -527,7 +568,8 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
   return{rows:out,complete:this.allLoaded()}},
  reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.blocked=false;this.years.clear();this.failed.clear();this.periods=null;this.allListed=false;this.allP=null;this.archSize=null;this.status('')}};
 
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerLeave();Sync.push()}else{Sync.keep=false;UPD.check()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerLeave();Sync.push()}else{Sync.keep=false;UPD.check();if(USER&&Sync.ready)Sync.push()}});
+setInterval(()=>{if(document.visibilityState==='visible'&&USER&&Sync.ready&&!Sync.busy&&!Sync.loading)Sync.push()},60000);
 addEventListener('pagehide',()=>{Sync.keep=true;timerLeave();Sync.push()});
 addEventListener('pageshow',()=>{Sync.keep=false});
 addEventListener('online',()=>{if(USER){Sync.tries=0;Sync.push()}});

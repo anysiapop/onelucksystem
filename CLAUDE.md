@@ -2,6 +2,8 @@
 
 Single-file app: everything lives in `index.html` (HTML, CSS and one inline script). Data is saved to Supabase in `user_data`: one `core` row (lists, settings, templates) plus one row per calendar year (date-based records, see `ROW_DATED`). Images live in the Storage bucket `app-images`, one folder per user.
 
+Several devices or tabs can be open at once, so a save never just overwrites a row: `Sync.pull` first fetches rows another device saved since (compared by `updated_at`, kept in the meta as `rt`) and merges them with `merge3` (the base is the last synced copy, stored in localStorage under `<KEY>-base`). Keep it that way when touching saving or loading.
+
 ## Rules for every task
 
 1. **Phones (up to 700px wide): images stack under text.** Any section with an image next to text uses the shared class `stack-m` on the container and `stack-img` on the image. On phones the text comes first at full width and the image sits below it, centered (max about 260px wide). New sections get this by using the same two classes. Always check at 375px.
