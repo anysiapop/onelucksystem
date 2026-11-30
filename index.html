@@ -409,7 +409,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.24';
+const APP_VERSION='2026.11.30.25';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -823,7 +823,7 @@ const TABS=[['overview','Overview'],['stability','Stability'],['belonging','Belo
 const SUBS={stability:[['health','Health'],['foundation','Foundation']],belonging:[['self','Self'],['rel','Relationships']],rhythm:[['work','Expansion'],['enjoy','Enjoyment']]};
 SUBS.overview=[['today','Today'],['cal','Calendar'],['week','Week'],['goals','Goals'],['progress','Progress']];
 const NOTION='https://app.notion.com/p/tikiisland/Weekly-Meal-Planner-3f3818fc340a8181bc73ed4332681aa1';
-const X=()=>{const x=S.x=S.x||{};x.d=x.d||{};x.exp=x.exp||[];x.gas=x.gas||[];x.washes=x.washes||[];x.goal=x.goal||10000;x.rt=x.rt||{morning:[],night:[]};x.rec=x.rec||{};x.per=x.per||{start:'2026-11-21',len:28};x.lists=x.lists||{};x.goals=x.goals||[];x.rew=x.rew||{};x.sel=x.sel||{tab:'overview',sub:''};x.reg=x.reg||'';return x};
+const X=()=>{const x=S.x=S.x||{};x.d=x.d||{};x.exp=x.exp||[];x.gas=x.gas||[];x.washes=x.washes||[];x.tires=x.tires||[];x.goal=x.goal||10000;x.rt=x.rt||{morning:[],night:[]};x.rec=x.rec||{};x.per=x.per||{start:'2026-11-21',len:28};x.lists=x.lists||{};x.goals=x.goals||[];x.rew=x.rew||{};x.sel=x.sel||{tab:'overview',sub:''};x.reg=x.reg||'';return x};
 const today=()=>keyOf(new Date());
 const D=k=>{const d=X().d;return d[k]||(d[k]={})};
 const fm=k=>k.slice(8)+'/'+k.slice(5,7);
@@ -929,11 +929,11 @@ return sec('Movement',`<div class="cols"><div>${pil}</div><div><label class="fl"
 +pilatesGoalSec()
 +sec('Food',vwrap(`<a class="linkcard" href="${NOTION}" target="_blank" rel="noopener">Open the Weekly Meal Planner ↗</a><p class="mut">Meal planning day this week: ${DAYS[w.meal]} (set it in Overview)</p>${chk('mtick','Meals planned for the week',mq.meal)}${lunchPlanUI()}`,'food'),'','data-jump="lunchplan"')
 +sec('Checkups',chkList().map((c,i)=>[c,i]).sort((a,b)=>{const z=c=>{const d=chkDue(c);return d&&keyOf(d)===today()?1:0};return z(b[0])-z(a[0])}).map(([c,i])=>chkRow(c,i)).join('')+`<div class="addrow"><input data-xe="chkadd" placeholder="Add a checkup (dentist, eyes…)" aria-label="Checkup"><input type="number" min="1" max="60" value="12" aria-label="Every how many months"><span class="mut">months</span></div>`)
-+sec('Nervous system','<p class="mut">Coming soon</p>','off')}
++cycleSec()}
 function tFound(){const x=X(),rl=x.reg?Math.ceil((new Date(x.reg+'T00:00')-new Date(today()+'T00:00'))/864e5):null,wm=x.washes.some(d=>d.startsWith(MP())),wl=[...x.washes].sort().reverse().slice(0,4).map(fm).join(' · ');
 return sec('Money','<p class="mut">Add each expense in denars. Totals are calculated for you.</p>'+moneyUI('exp','Amount in MKD (0 = nothing spent)'),'','data-jump="money"')
 +bmSecs()
-+sec('Car',vwrap(`<h4>Checkups</h4>${listUI('carcheck','Add a checkup (due date optional)',{date:true})}<h4>Registration</h4><label class="fl" data-jump="reg">Expires <input type="date" data-xc="reg" value="${x.reg}"></label>${rl===null?'':`<p class="mut">${rl<0?`Expired ${-rl} days ago`:`${rl} days left`}</p>`}<h4>Gas money</h4>${moneyUI('gas','Gas in MKD')}<h4>Monthly car wash</h4><div data-jump="wash">${chk('wash',wm?'Washed this month':'Log a wash today',wm)}</div><p class="mut">${x.washes.filter(d=>d.startsWith(YP())).length} washes this year${wl?' · latest '+wl:''}</p>`,'car','vw-end'))}
++sec('Car',vwrap(`<h4>Checkups</h4>${listUI('carcheck','Add a checkup (due date optional)',{date:true})}<h4>Registration</h4><label class="fl" data-jump="reg">Expires <input type="date" data-xc="reg" value="${x.reg}"></label>${rl===null?'':`<p class="mut">${rl<0?`Expired ${-rl} days ago`:`${rl} days left`}</p>`}<h4>Gas money</h4>${moneyUI('gas','Gas in MKD')}<h4>Monthly car wash</h4><div data-jump="wash">${chk('wash',wm?'Washed this month':'Log a wash today',wm)}</div><p class="mut">${x.washes.filter(d=>d.startsWith(YP())).length} washes this year${wl?' · latest '+wl:''}</p><h4>Tire pressure</h4><div data-jump="tires">${(()=>{const L=x.tires||[],tm=L.some(d=>d.startsWith(MP())),last=[...L].sort().pop();return chk('tires',tm?'Checked this month':'Checked it today',tm)+`<p class="mut">Once a month${last?' · last checked '+fm(last):''}</p>`})()}</div>`,'car','vw-end'))}
 /* --- Belonging --- */
 const REC0=[['hair','Haircut',90],['wash','Wash hair',4],['pin','Water indoor plants',7],['pout','Water outdoor plants',4],['bed','Change bedsheets',21],['nails','Nails',0],['wax','Wax',0]];
 /* the less frequent ones, booked ahead: x.rec[id].appt = the appointment date */
@@ -954,11 +954,14 @@ function recRow([id,l,ev]){const r=X().rec[id]||{},e=r.every??ev,last=r.last||''
  return `<div class="rr${ap?' ap':''} ${cls}" data-jump="rec:${id}"><span>${l}</span><em>${st}</em>${ap?`<label class="ev lst ap1">booked <input type="date" data-xc="recappt" data-id="${id}" value="${r.appt||''}" aria-label="${l}: appointment date"></label>`:''}<label class="ev lst">last <input type="date" data-xc="reclast" data-id="${id}" value="${last}" max="${t}" aria-label="${l}: last done"></label><label class="ev">every <input type="number" min="0" data-xc="every" data-id="${id}" value="${e||''}" aria-label="Days between"> d</label><button class="mini wide" data-x="recdone" data-id="${id}" aria-label="${l}: done${ap?'':' today'}">${ap?'Done':'Today'}</button><button class="mini" data-x="recdel" data-id="${id}" aria-label="Remove ${l}">✕</button></div>`}
 function phase(){const p=X().per,L=Math.max(20,Math.min(45,+p.len||28)),n=Math.round((new Date(today()+'T00:00')-new Date(p.start+'T00:00'))/864e5),day=((n%L)+L)%L+1,ov=L-14;let ph,hint;if(day<=5){ph='Menstrual';hint='Slow and restorative: gentle pilates, warm food, fewer commitments.'}else if(day<ov-1){ph='Follicular';hint='Energy is rising: start new things, plan, create.'}else if(day<=ov+1){ph='Ovulatory';hint='Peak social and visible energy: calls, launches, quality time.'}else{ph='Luteal';hint='Wind down and finish: steady routines, nourishing food, protect your calm.'}const nx=new Date(p.start+'T00:00');nx.setDate(nx.getDate()+L*(Math.floor(n/L)+1));return{day,L,ph,hint,ov,next:keyOf(nx)}}
 function routine(t,title){const k=tday(),past=k<today(),items=X().rt[t],m=(X().d[k]||{})[t]||{},hid=((X().d[k]||{}).rth||{})[t]||[];return `<div data-jump="rt:${t}"><h4>${title}${past?' · '+dShort(k):''}</h4>${items.map((it,i)=>hid.includes(it)?'':`<div class="it ${m[it]?'on':''}"><button class="tk" data-x="rtk" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it)}</span><button class="mini" data-x="redit" data-t="${t}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="rdel" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Remove">✕</button></div>`).join('')}${hid.length?`<p class="mut">${past?"Not on this day":"Not today"}: ${hid.map(esc).join(', ')} <button class="qlink" data-x="rtback" data-t="${t}" data-d="${k}">Bring back</button></p>`:''}<div class="addrow"><input data-xe="radd" data-t="${t}" placeholder="Add a ritual…" aria-label="Add a ritual"></div></div>`}
-function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP()),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
+/* Health › Cycle: where you are in the cycle (phases are estimates) */
+function cycleSec(){const p=phase(),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
+return sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'),'','data-jump="cycle"')}
+function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP());
 return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
 +sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(false)+recAdd(false))
 +sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
-+quotesSec()+sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'),'','data-jump="cycle"')}
++quotesSec()}
 /* --- Monthly bills (x.bills, x.bm), subscriptions (x.subs, x.sm) and monthly expenses (x.mexs, x.xm: mortgage, nails…): three separate lists
    with the same mechanics. Never merged. Only bills are split with Jimmy. ---
    Templates live in core: {id, n name, a default MKD or null, due day 1-31, note, since 'YYYY-MM', from 'YYYY-MM-DD'}. A yearly subscription
@@ -1640,10 +1643,12 @@ if(dim-n.getDate()<=2&&X().mplan!==MP())R.push({d:dim-n.getDate(),t:'Monthly rec
  if(left<=4)gR(mo,'month',left,monthName(MP()));if(n.getMonth()===11&&n.getDate()>=15)gR(yr,'year',31-n.getDate(),YP())}
 /* car wash: once a month; in its last 5 days if none is logged yet */
 if(dim-n.getDate()<=4&&!X().washes.some(k=>k.startsWith(MP())))R.push({d:dim-n.getDate(),t:'Monthly car wash',w:'not done this month',go:['stability','foundation'],j:'wash',a:['wash','',''],lbl:'Washed'});
+/* tire pressure: once a month; in its last 5 days if not checked yet */
+if(dim-n.getDate()<=4&&!(X().tires||[]).some(k=>k.startsWith(MP())))R.push({d:dim-n.getDate(),t:'Check tire pressure',w:'not done this month',go:['stability','foundation'],j:'tires',a:['tires','',''],lbl:'Checked'});
 /* meal planning: from this week's planning day (Overview › Week) until the meals are planned */
 {const w=S.weeks[keyOf(mondayOf(n))]||{d:[{},{},{},{},{}],meal:2},md=w.meal??2,wd=(n.getDay()+6)%7;if(wd>=md&&!((w.d||[])[md]||{}).meal)R.push({d:md-wd,t:'Plan this week’s meals',w:md===wd?'meal planning day':'planning day was '+DAYS[md],go:['stability','health'],j:'lunchplan',a:['mplanw','',''],lbl:'Planned'})}
 /* the period, two days ahead */
-{const p=phase(),d=dd(p.next);if(d>=0&&d<=2)R.push({d,t:'Period expected',w:d===0?'around today':'around '+whenTxt(d)+' · an estimate',go:['belonging','self'],j:'cycle'})}
+{const p=phase(),d=dd(p.next);if(d>=0&&d<=2)R.push({d,t:'Period expected',w:d===0?'around today':'around '+whenTxt(d)+' · an estimate',go:['stability','health'],j:'cycle'})}
 /* "Not today": hidden until tomorrow, then back by itself while still due (x.snz holds today's keys only) */
 const rk=r=>r.a?r.a.join(':'):r.j||(r.x||'')+':'+(r.k||''),sz=(X().snz&&X().snz.d===t)?X().snz.k||[]:[],hid=R.filter(r=>sz.includes(rk(r)));if(hid.length)R=R.filter(r=>!sz.includes(rk(r)));
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
@@ -1679,6 +1684,7 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  x.exp.forEach((e,i)=>{if(e.d===s)J(e.a?'Expense':'No-spend day',e.a?mkd(e.a)+(e.n?' · '+e.n:''):'nothing spent','exp:'+i,'stability','foundation',F+' › Money',M)});
  x.gas.forEach((e,i)=>{if(e.d===s)J('Gas',mkd(e.a),'gas:'+i,'stability','foundation',F+' › Car',{...M,mk:'gas'})});
  if(x.washes.includes(s))J('Car wash','done','wash','stability','foundation',F+' › Car');
+ if((x.tires||[]).includes(s))J('Tire pressure','checked','tires','stability','foundation',F+' › Car');
  if(x.reg===s)J('Car registration','expires','reg','stability','foundation',F+' › Car');
  {const M=s.slice(0,7),r=billMonth(M);Object.entries(r).forEach(([id,e])=>{if(dueKey(M,e.due)===s)J('Bill due',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(e.paid?' · paid':' · not paid'),'bill:'+M+':'+id,'stability','foundation',F+' › Bills',{mm:M,mk:'bill',late:!e.paid&&s<t})})}
  Object.entries(x.bm||{}).forEach(([M,r])=>Object.entries(r||{}).forEach(([id,e])=>{if(e&&e.paid===s)J('Bill paid',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(M!==s.slice(0,7)?' · for '+MON[+M.slice(5)-1]:''),'bill:'+M+':'+id,'stability','foundation',F+' › Bills',{mm:M,mk:'bill'})}));
@@ -1748,14 +1754,14 @@ const jPaidM=(x.jlog||[]).filter(j=>j.d.startsWith(pre)).reduce((s,j)=>s+j.a,0),
 const gM=x.goals.filter(q=>q.h==='month'?gPer(q)===pre:gPer(q)===pre.slice(0,4)).map(q=>{const z=gStat(q),hit=q.done||(z.has&&z.cur>=z.tgt);return `${q.h==='month'?'Month':'Year'}: ${q.t}${z.has?` · ${gFmt(z.cur)} / ${gFmt(z.tgt)}${z.unit?' '+z.unit:''}`:''}${hit?' · reached':''}`});
 const g=game(),unl=chals().filter(c=>{const q=cStat(c);return q.ok&&q.st==='won'}).map(c=>c.n),bt=billTotals(pre),st=kTotals('sub',pre),xt=kTotals('mex',pre);
 return{title:`${MON[M-1]} ${Y}`,blocks:[
-{h:'The month in numbers',type:'kv',rows:[['Full days',a.full],['XP earned',xp],['Pilates sessions',a.pil],['Pilates missed (with a reason)',Object.keys(x.d).filter(k=>k.startsWith(pre)&&x.d[k].pwhy&&x.d[k].no&&x.d[k].no.pil&&!(bdy(k)||{}).pilates).length],['Fish oil days',a.fish],['Avg steps',avgS(a)],['Water goal days',a.wat],['Mornings complete',a.mor],['Nights complete',a.ngt],['Hours worked',hh(a.wmin)],...bz,['Daily spending',mkd(sum(ex))],['Bills paid',mkd(bt.paid)],['Monthly expenses paid',mkd(xt.paid)],['Subscriptions renewed',mkd(st.paid)],['Spent (total)',mkd(sum(ex)+bt.paid+xt.paid+st.paid)],['Bills still to pay',mkd(bt.still)],['Monthly expenses still to pay',mkd(xt.still)],['Subscriptions still to renew',mkd(st.still)],['No-spend days',nsd],['Gas',mkd(sum(gs))],['Car washes',a.wash],['Vlogs saved',a.vlog],['Posts published',Object.values(cmsP).reduce((s,c)=>s+c.p,0)],['Work goals reached',wgR.length],['Jimmy paid you',mkd(jPaidM)],['Weeks with meals planned',meals],...((x.per||{}).start&&x.per.start.startsWith(pre)?[['Period started',fm(x.per.start)]]:[])]},
+{h:'The month in numbers',type:'kv',rows:[['Full days',a.full],['XP earned',xp],['Pilates sessions',a.pil],['Pilates missed (with a reason)',Object.keys(x.d).filter(k=>k.startsWith(pre)&&x.d[k].pwhy&&x.d[k].no&&x.d[k].no.pil&&!(bdy(k)||{}).pilates).length],['Fish oil days',a.fish],['Avg steps',avgS(a)],['Water goal days',a.wat],['Mornings complete',a.mor],['Nights complete',a.ngt],['Hours worked',hh(a.wmin)],...bz,['Daily spending',mkd(sum(ex))],['Bills paid',mkd(bt.paid)],['Monthly expenses paid',mkd(xt.paid)],['Subscriptions renewed',mkd(st.paid)],['Spent (total)',mkd(sum(ex)+bt.paid+xt.paid+st.paid)],['Bills still to pay',mkd(bt.still)],['Monthly expenses still to pay',mkd(xt.still)],['Subscriptions still to renew',mkd(st.still)],['No-spend days',nsd],['Gas',mkd(sum(gs))],['Car washes',a.wash],['Tire pressure checked',(x.tires||[]).filter(d=>d.startsWith(pre)).length?'yes':'no'],['Vlogs saved',a.vlog],['Posts published',Object.values(cmsP).reduce((s,c)=>s+c.p,0)],['Work goals reached',wgR.length],['Jimmy paid you',mkd(jPaidM)],['Weeks with meals planned',meals],...((x.per||{}).start&&x.per.start.startsWith(pre)?[['Period started',fm(x.per.start)]]:[])]},
 {h:'Day by day',type:'table',head:['Date','Pilates','Steps','Water','Fish oil','Morning','Night','Work','Spent'],rows},
 {h:'Expenses',type:'list',items:[...ex.map(e=>`${fm(e.d)} · ${e.a?mkd(e.a):'No spend'}`),...(ex.length?['Total · '+mkd(sum(ex))]:[])]},
 {h:'Pilates misses',type:'list',items:Object.keys(x.d).filter(k=>k.startsWith(pre)&&x.d[k].pwhy&&x.d[k].no&&x.d[k].no.pil&&!(bdy(k)||{}).pilates).sort().map(k=>`${fm(k)} · ${x.d[k].pwhy}`)},
 {h:'Bills',type:'list',items:billLines(pre)},
 {h:'Monthly expenses',type:'list',items:kLines('mex',pre)},
 {h:'Subscriptions',type:'list',items:kLines('sub',pre)},
-{h:'Car',type:'list',items:[...gs.map(e=>`${fm(e.d)} · gas ${mkd(e.a)}`),...x.washes.filter(d=>d.startsWith(pre)).map(d=>`${fm(d)} · car wash`)]},
+{h:'Car',type:'list',items:[...gs.map(e=>`${fm(e.d)} · gas ${mkd(e.a)}`),...x.washes.filter(d=>d.startsWith(pre)).map(d=>`${fm(d)} · car wash`),...(x.tires||[]).filter(d=>d.startsWith(pre)).map(d=>`${fm(d)} · tire pressure checked`)]},
 {h:'Work goals reached',type:'list',items:wgR},...(wgO.length?[{h:'Work goals still open',type:'list',items:wgO}]:[]),{h:'Content calendar',type:'list',items:cmsLines},
 {h:'Plans and dates',type:'list',items:dated},{h:'Weekly care, appointments and checkups',type:'list',items:care.concat(appts,chkList().filter(c=>c.last&&c.last.startsWith(pre)).map(c=>`${c.t} · done ${fm(c.last)}${c.note?' · results: '+c.note:''}`))},{h:'Notes and vlogs',type:'list',items:notes},
 ...((x.rc||{})['m:'+pre]?[{h:'Recap',type:'text',text:x.rc['m:'+pre]}]:[]),...((x.plan||{})[pre]?[{h:'Plan for the month',type:'text',text:x.plan[pre]}]:[]),
@@ -1955,6 +1961,7 @@ else if(n==='ltk'){lTog(LST(ds.k)[+ds.i])}
 else if(n==='ldel'){const L=LST(ds.k),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
 else if(n==='mdel'){const L=x_[ds.k],q=L[+ds.i];askDel(mkd(q.a)+' · '+fm(q.d),()=>{L.splice(+ds.i,1)});return}
 else if(n==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}
+else if(n==='tires'){/* today's tick can be undone; an earlier one this month stays */const L=x_.tires=x_.tires||[];if(L.includes(t))L.splice(L.indexOf(t),1);else if(!L.some(d=>d.startsWith(MP())))L.push(t)}
 else if(n==='expadd'){if(!expAdd(b.parentElement,ds.k||'exp'))return}
 else if(n==='expall'){EXPOPEN=!(EXPOPEN||MV.exp);MV.exp=null;if(!EXPOPEN)EXPM=null}
 else if(n==='expm'){const M=(MV.exp||'').slice(0,7)||EXPM||MP();EXPOPEN=true;MV.exp=null;EXPM=+ds.n?mAdd(M,+ds.n):null}
@@ -2032,7 +2039,7 @@ else if(n==='subedit'){subEdit(ds.id);return}
 else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];askDel(q.t,()=>{L.splice(L.indexOf(q),1)});return}
 else if(n==='remsnz'){const d=today();if(!x_.snz||x_.snz.d!==d)x_.snz={d,k:[]};if(!x_.snz.k.includes(ds.k))x_.snz.k.push(ds.k)}
 else if(n==='remback'){delete x_.snz}
-else if(n==='rem'){if(ds.a==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}else if(ds.a==='mplanw'){const w=wk(mondayOf(new Date(t+'T00:00')));w.d[w.meal].meal=true}else if(ds.a==='mplan'){x_.mplan=MP()}else if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
+else if(n==='rem'){if(ds.a==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}else if(ds.a==='tires'){const L=x_.tires=x_.tires||[];if(!L.includes(t))L.push(t)}else if(ds.a==='mplanw'){const w=wk(mondayOf(new Date(t+'T00:00')));w.d[w.meal].meal=true}else if(ds.a==='mplan'){x_.mplan=MP()}else if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
 else if(n==='cday'){calS().sel=ds.d}
 else if(n==='cmo'){const c=calS();c.m+=+ds.n;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}
 else if(n==='tmr'){timerToggle()}

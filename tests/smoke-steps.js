@@ -136,6 +136,29 @@ module.exports = async function steps(mode, creds) {
     const r = secOf(/^Reminders/); return !/pilates today/i.test(r.textContent) || 'FAIL a pilates challenge is in Reminders';
   });
 
+  await step('tire pressure: reminded at the end of the month, ticked from Reminders or Car', async () => {
+    await go('overview', 'today');
+    const row = () => [...secOf(/^Reminders/).querySelectorAll('.it')].find(i => i.textContent.includes('Check tire pressure'));
+    if (!row()) return 'FAIL no tire pressure reminder';
+    row().querySelector('[data-a="tires"]').click(); await wait(100);
+    if (!(X().tires || []).includes(t) || row()) return 'FAIL Checked did not log it or hide the reminder';
+    await go('stability', 'foundation');
+    const c = () => q('[data-jump="tires"] [data-x="tires"]'); if (!c() || !c().classList.contains('on')) return 'FAIL Car does not show it checked';
+    c().click(); await wait(100);
+    if ((X().tires || []).includes(t) || c().classList.contains('on')) return 'FAIL tapping again did not undo today';
+    c().click(); await wait(100);
+    if (!(X().tires || []).includes(t)) return 'FAIL ticking in Car did not log it';
+    return reportModel(MP()).blocks.some(b => b.items && b.items.some(i => /tire pressure checked/.test(i))) || 'FAIL not in the monthly report';
+  });
+
+  await step('Health has Cycle (not Self), and no Nervous system', async () => {
+    await go('stability', 'health');
+    if (!secOf(/^Cycle$/)) return 'FAIL no Cycle in Health';
+    if (secOf(/^Nervous system/)) return 'FAIL Nervous system still there';
+    await go('belonging', 'self');
+    return !secOf(/^Cycle$/) || 'FAIL Cycle still in Self';
+  });
+
   await step('quotes: 6 per page with a pager', async () => {
     const L = X().quotes = X().quotes || []; for (let i = 0; i < 8; i++) L.push({ t: 'Smoke quote ' + i });
     await go('belonging', 'self');
