@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.13';
+const APP_VERSION='2026.11.30.14';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1606,8 +1606,6 @@ billReminders(t).forEach(r=>R.push(r));
 [[0,t,3],[1,keyOf(addDays(n,1)),1]].forEach(([d,k,max])=>{const P=cmsL().filter(it=>cmsOn(it,k)&&cmsSt(it,k)<max);if(!P.length)return;const lb=it=>`${cmsFm(it.f)[2]} · ${CMSB[it.b]||''}`;
  if(P.length===1){const it=P[0];R.push({d,t:(d?'Prepare for tomorrow: ':'Post today: ')+it.t,w:lb(it)+(d?' · '+CMSS[cmsSt(it,k)][1].toLowerCase():''),x:'remcms',k,...(d?{}:{a:['cmspost',it.id,k],lbl:'Posted'})})}
  else R.push({d,t:d?`${P.length} posts for tomorrow to prepare`:`${P.length} posts to publish today`,w:P.map(it=>it.t).join(', '),x:'remcms',k})});
-/* work goals with a deadline in the next week (or past it) */
-wgL().forEach(g=>{if(g.done||!g.by||!WGB[g.b])return;const d=dd(g.by),e=wgEst(g);if(d<=7)R.push({d,t:`${WGB[g.b]}: ${g.t}`,w:(d<0?whenTxt(d):'deadline '+whenTxt(d))+(e?` · ~${wgDd(e)} of work`:''),go:['rhythm','work'],j:'wg:'+g.id})});
 /* Jimmy: in the last 3 days of the month, what he owes so far; in the first 3 days of the next, what is still open from before */
 {const left=dim-n.getDate(),first=n.getDate()<=3;if(left<=2||first){const L=jOpen().filter(q=>!first||q.M<MP()),a=L.reduce((s,q)=>s+q.a,0);
  if(a>0)R.push({d:first?0:left,t:`Jimmy owes you ${mkd(a)}`,w:`his part of ${L.length} paid ${L.length===1?'item':'items'}${first?' from last month':''} · settle up`,go:['stability','foundation'],j:L.some(q=>q.k==='bill')?'jimmy:bill':'jimmy:mex',mm:MP(),cls:'bill'})}}
