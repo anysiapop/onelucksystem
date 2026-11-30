@@ -14,7 +14,7 @@ Anything due today goes to the top of its list (reminders, care, appointments, c
 
 The content calendar (Expansion › Content calendar) keeps Instagram ideas for Spark & Spice and Vinstreet in `x.cms` (one-time by default, or regular with `rp`; status per day in `st`; no `d` = ideas bank). Its ✕ follows rule 6: a regular idea asks "only this day" (`sk`) or forever.
 
-Images never pile up: whenever an image is replaced or removed, call `IMG.drop([oldPath])` (it only deletes files nothing references). Once a day `sweepImages` also deletes stored files that nothing references and that are older than a day. Pictures beside sections use `vwrap(body, slot)` / `vibeHtml(slot)` (`x.vib.<slot>`, listed in `VIBS`, changed in Settings › Appearance, under Pictures).
+Images never pile up: whenever an image is replaced or removed, call `IMG.drop([oldPath])` (it only deletes files nothing references). Once a day `sweepImages` also deletes stored files that nothing references and that are older than a day. Pictures beside sections use `vwrap(body, slot)` / `vibeHtml(slot)` (`x.vib.<slot>`, listed in `VIBS`, changed in Settings › Appearance, under Pictures). The Reminders picture is the exception: a small one in the section's top right corner (`.rvsec>.vibe`), so the reminders run the full width.
 
 ## Rules for every task
 
