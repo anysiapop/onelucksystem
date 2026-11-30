@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.9';
+const APP_VERSION='2026.11.30.10';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1405,6 +1405,8 @@ const WGB={ss:'Spark & Spice',vs:'Vinstreet',ed:'Education'};
 /* once: the old Businesses & learning next steps (lists biz_ss, biz_vs, edu) become work goals */
 function wgMig(){const x=X();if(x.wgmig)return;x.wgmig=1;const L=x.wg=x.wg||[],t=today();
  [['biz_ss','ss'],['biz_vs','vs'],['edu','ed']].forEach(([k,b])=>{(x.lists[k]||[]).forEach((it,i)=>{const g={id:'w'+Date.now().toString(36)+b+i,b,t:it.t,from:t};if(it.d&&/^\d{4}-\d{2}-\d{2}$/.test(it.d)&&!it.rp)g.by=it.d;if(lDone(it))g.done=t;L.push(g)});delete x.lists[k]});setTimeout(save)}
+/* the businesses in the order their next deadline comes: the one with the earliest open goal first (overdue counts as earliest), then those with no deadline, in the usual order */
+const wgOrder=()=>{const L=wgL(),nx=b=>L.filter(g=>g.b===b&&!g.done&&g.by).map(g=>g.by).sort()[0]||'9999';return Object.keys(WGB).map((b,i)=>[b,nx(b),i]).sort((a,c)=>a[1]<c[1]?-1:a[1]>c[1]?1:a[2]-c[2]).map(q=>q[0])};
 const wgL=()=>{const x=X();return x.wg=x.wg||[]};
 const wgDays=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
 /* days of work left: the open steps' estimates once any step has one, else the goal's own estimate (g.est); null = no estimate */
@@ -1427,11 +1429,11 @@ function wgSec(){wgMig();const L=wgL(),t=today();
   return `<div class="wgcol wg-${b}"><h4>${l}</h4>${on.map(wgRow).join('')||'<p class="mut">No goal yet. What’s next?</p>'}${dn.length?`<details class="qarch"><summary>Reached (${dn.length})</summary>${dn.map(wgRow).join('')}</details>`:''}`
 
    +'</div>'};
- return sec('Work goals',Object.entries(WGB).map(([b,l])=>col(b,l)).join('')+'<div class="wgfoot">'+wgTot()+'<button class="pill" data-x="wgaddb">Add</button></div>','','data-jump="wgoals"')}
+ return sec('Work goals',wgOrder().map(b=>col(b,WGB[b])).join('')+'<div class="wgfoot">'+wgTot()+'<button class="pill" data-x="wgaddb">Add</button></div>','','data-jump="wgoals"')}
 /* the days of work left on every open goal, in all and per business; goals without an estimate are counted apart */
 function wgTot(){const on=wgL().filter(g=>!g.done&&WGB[g.b]);if(!on.length)return '<span></span>';let all=0,none=0;const per={};
  on.forEach(g=>{const e=wgEst(g);if(e===null){none++;return}all+=e;per[g.b]=(per[g.b]||0)+e});
- const br=Object.keys(WGB).filter(b=>per[b]).map(b=>`<span class="wgt-${b}">${WGB[b]} ${gFmt(Math.round(per[b]*10)/10)}</span>`).join(' · ');
+ const br=wgOrder().filter(b=>per[b]).map(b=>`<span class="wgt-${b}">${WGB[b]} ${gFmt(Math.round(per[b]*10)/10)}</span>`).join(' · ');
  return `<div class="wgtot"><b>${all?`~${wgDd(all)}`:'No estimates yet'}</b> <span class="mut">${all?'to finish them all':'add days to a goal or its steps'}</span>${all&&Object.keys(per).length>1?`<div class="mut">${br}</div>`:''}${none&&all?`<div class="mut">${none} goal${none===1?' has':'s have'} no estimate yet</div>`:''}</div>`}
 /* the Add button: a dialog asks for whom (Spark & Spice, Vinstreet, Education), the goal, a deadline, and a target with its unit (all optional but the goal) */
 function wgNew(){editOpen('The goal, a deadline (optional), and which business it is for','',(v,d,ex)=>{const b=WGB[ex.b]?ex.b:'ss',g={id:'w'+Date.now().toString(36),b,t:v,from:today()},tg=gNum(ex.tgt),u=(ex.unit||'').trim();if(d&&okDay(d))g.by=d;if(tg>0){g.tgt=tg;g.cur=0;if(u)g.unit=u}const es=gNum(ex.est);if(es>0)g.est=es;wgL().push(g)},'',
