@@ -309,7 +309,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin:18px 0 6px}.st b{display:block;font:italic 400 26px 'Bodoni Moda',serif;color:var(--red)}.st span{font-size:12px;color:var(--mute)}
 .linkcard{display:inline-block;margin:8px 0;padding:12px 22px;border:1px solid var(--burg);border-radius:30px;color:var(--burg);text-decoration:none;font:italic 400 18px 'Bodoni Moda',serif}.linkcard:hover{background:var(--pink2)}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:0;border-radius:2px 2px 18px 2px;padding:14px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
-.chip b{font-weight:500}.chip span{font-size:12px;color:var(--mute);flex-basis:100%;margin-left:30px}.chip.on{background:var(--pink2)}.chip.on .box{background:var(--red);border-color:var(--red);color:#fff}
+.chip b{font-weight:500}.chip span{font-size:12px;color:var(--mute);flex-basis:100%;margin-left:30px}.chip .pchl{font-size:11.5px;color:var(--burg)}.chip.on{background:var(--pink2)}.chip.on .box{background:var(--red);border-color:var(--red);color:#fff}
 .lvl b{font:italic 400 38px 'Bodoni Moda',serif;color:var(--red);display:block}.lvl em{font-size:12px;color:var(--mute);font-style:normal}
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.bdg{padding:14px;border-radius:2px 2px 18px 2px;background:var(--bg);opacity:.5}.bdg.on{background:var(--pink2);opacity:1}
 .bdg b{display:block;font:italic 400 18px 'Bodoni Moda',serif;color:var(--burg)}.bdg span{font-size:12px;color:var(--mute)}
@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.12';
+const APP_VERSION='2026.11.30.13';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -916,7 +916,8 @@ function quickExp(){const t=today(),L=X().exp.filter(e=>e.d===t),sm=L.reduce((a,
  return sec('Quick expense',`<div class="addrow"><input type="number" min="0" step="any" inputmode="decimal" data-xe="exp" data-ea placeholder="Amount in MKD" aria-label="Amount in MKD" style="flex:0 1 150px;min-width:110px"><input data-xe="exp" data-en placeholder="What for?" aria-label="What it was for"><button class="pill solid" data-x="expadd" data-k="exp">Add</button></div><p class="mut">Spent today: ${L.length?mkd(sm)+(L.some(e=>e.n)?' · '+L.filter(e=>e.n).map(e=>esc(e.n)).join(', '):''):'nothing logged yet'} <button class="qlink" data-x="jump" data-j="money" data-t="stability" data-s="foundation">Open Money</button></p>`,'','data-jump="qexp"')}
 /* --- Overview extras --- */
 function ovx(part){const g=game(),t=today(),x=X().d[t]||{},b=bdy(t)||{},i=info(t),pd=[1,3,5].includes(new Date().getDay()),a=agg(MP()),y=agg(YP());
-const chips=[['Pilates',pd?(i.pil?'done':'planned today'):'rest day',i.pil,'stability','health'],['Steps',`${(x.steps||0).toLocaleString()} / ${X().goal/1000}k`,i.stp,'stability','health'],['Water',`${b.water||0} / 4 bottles`,i.wat,'overview','week'],['Fish oil',b.fish?'done':'tap when taken',!!b.fish,'overview','today','fish'],['Morning',X().rt.morning.length?(i.mor?'done':'in progress'):'set it up',i.mor,'belonging','self'],['Night',X().rt.night.length?(i.ngt?'done':'in progress'):'set it up',i.ngt,'belonging','self'],['Work',`${((x.work||0)/60).toFixed(1)} / 4 h`,i.wrk,'rhythm','work']];
+const pch=chals().filter(c=>c.k==='pil').map(c=>[c,cStat(c)]).filter(([c,q])=>q.ok&&q.st==='on').map(([c,q])=>`${esc(c.n)} ${q.done.length} / ${q.goal}`).join(' · ');
+const chips=[['Pilates',(pd?(i.pil?'done':'planned today'):'rest day')+(pch?'<br><small class="pchl">'+pch+'</small>':''),i.pil,'stability','health'],['Steps',`${(x.steps||0).toLocaleString()} / ${X().goal/1000}k`,i.stp,'stability','health'],['Water',`${b.water||0} / 4 bottles`,i.wat,'overview','week'],['Fish oil',b.fish?'done':'tap when taken',!!b.fish,'overview','today','fish'],['Morning',X().rt.morning.length?(i.mor?'done':'in progress'):'set it up',i.mor,'belonging','self'],['Night',X().rt.night.length?(i.ngt?'done':'in progress'):'set it up',i.ngt,'belonging','self'],['Work',`${((x.work||0)/60).toFixed(1)} / 4 h`,i.wrk,'rhythm','work']];
 const nx=LV[g.li+1],pct=nx?Math.min(100,(g.xp-LV[g.li][0])/(nx[0]-LV[g.li][0])*100):100;
 const rw=X().rew,lvl=`<div class="lvl" data-jump="journey"><em>Niveau</em><b>${LV[g.li][1]}</b><span class="mut">${LV[g.li][2]} · ${g.xp.toLocaleString()} XP${nx?` · ${(nx[0]-g.xp).toLocaleString()} XP to ${nx[1]}`:' · the top'}</span><div class="bar"><i style="width:${pct}%"></i></div><p class="mut">✦ Streak ${g.st.cur} weekdays · best ${g.st.best} · today +${score(t)} XP · last 7 days +${wk7().reduce((a,k)=>a+score(k),0)} XP</p></div>`
  +`<details class="qarch jtog" id="jnyd"${JNY_OPEN?' open':''}><summary>How you earn XP</summary><div class="xpw">${XPW.map(([l,v])=>`<span>${l}<b>+${v}</b></span>`).join('')}</div><p class="mut">Every level you reach is an achievement: see Achievements below.</p></details>`;
@@ -1598,7 +1599,8 @@ if(X().reg){const d=dd(X().reg);if(d<=30)R.push({d,t:'Car registration',go:['sta
 ['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a'].forEach(k=>LST(k).forEach((it,i)=>{const c=lCur(it);if(c&&!lDone(it,c)){const go=k.startsWith('rel')?['belonging','rel']:['rhythm','enjoy'],a=['ltk',k,i],j='l:'+k+':'+i;if(isMo(c)){moR({d:c},LBL[k]+': '+it.t,go,a,j);return}const d=dd(c);if(d<=7)R.push({d,t:LBL[k]+': '+it.t,go,a,j})}}));
 chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(d<=30)R.push({d,t:c.t,go:['stability','health'],a:['chkdone',String(i),''],j:'chk:'+i})}});
 ANN.forEach(A=>(X()[A[0]]||[]).forEach((b,i)=>{const d=nextA(b);if(d>=0&&d<=7)R.push({d,t:annT(A,b.n),go:['belonging','rel'],j:A[2]+':'+i})}));
-chals().forEach(c=>{const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
+/* pilates challenges show on the Today card instead (its Pilates item), so they are not reminded twice */
+chals().forEach(c=>{if(c.k==='pil')return;const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
 billReminders(t).forEach(r=>R.push(r));
 /* content calendar: what is planned to post today (not posted yet), and tomorrow's that are not drafted or scheduled yet */
 [[0,t,3],[1,keyOf(addDays(n,1)),1]].forEach(([d,k,max])=>{const P=cmsL().filter(it=>cmsOn(it,k)&&cmsSt(it,k)<max);if(!P.length)return;const lb=it=>`${cmsFm(it.f)[2]} · ${CMSB[it.b]||''}`;
