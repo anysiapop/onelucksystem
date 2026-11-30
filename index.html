@@ -394,7 +394,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.2';
+const APP_VERSION='2026.11.30.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -920,7 +920,7 @@ return sec('Money','<p class="mut">Add each expense in denars. Totals are calcul
 /* --- Belonging --- */
 const REC=[['hair','Haircut',90],['wash','Wash hair',4],['pin','Water indoor plants',7],['pout','Water outdoor plants',4],['bed','Change bedsheets',21],['nails','Nails',0],['wax','Wax',0]];
 /* the less frequent ones, booked ahead: x.rec[id].appt = the appointment date */
-const RECAP=['hair','nails','wax'],isAp=id=>RECAP.includes(id);
+const RECAP=['hair','nails'],isAp=id=>RECAP.includes(id);
 const recOn=id=>{const r=X().rec[id]||{};return !r.off&&!(r.skip||[]).includes(MP())};
 function recGone(ap){const L=REC.filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
 function recRow([id,l,ev]){const r=X().rec[id]||{},e=r.every??ev,last=r.last||'',ap=isAp(id),t=today(),toN=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);let st='not logged yet',cls='',due=null;
@@ -1657,7 +1657,7 @@ function settingsHtml(){const m=(X().bg=X().bg||{}),b=m[setPg]||{},has=hasImg(b)
 const opts=[['all','All tabs (default)'],...PAGES].map(([k,l])=>`<option value="${k}" ${k===setPg?'selected':''}>${l}${hasImg(m[k])?' ✓':''}</option>`).join('');
 const look=`<h4>Tab background</h4><label class="fl">Tab <select data-xs="page" aria-label="Tab">${opts}</select></label><div class="tprev" ${has&&b.path?`data-ipath="${esc(b.path)}"`:''} style="${has?`${ps?`background-image:url('${ps}');`:''}background-size:${sz/2}px auto;opacity:${op/100}`:''}">${has?'':(fb?'Using the all-tabs tile':'No tile yet')}</div><div class="addrow"><label class="pill solid" style="cursor:pointer">Choose image<input type="file" accept="image/*" data-xs="file" hidden></label>${has?'<button class="pill" data-xs="remove">Remove</button>':''}</div>${imgMsg?`<p class="mut" role="status">${esc(imgMsg)}</p>`:''}<label class="fl">Fade <input type="range" min="0" max="100" value="${op}" data-xs="op" aria-label="Fade"> <b id="opv">${op}%</b></label><label class="fl">Tile size <input type="range" min="40" max="320" step="10" value="${sz}" data-xs="size" aria-label="Tile size"> <b id="szv">${sz}px</b></label><div class="addrow">${has?'<button class="pill" data-xs="all">Use this tile on all tabs</button>':''}</div><p class="mut">The image repeats as a tile. A low fade keeps your text easy to read.</p>${clvSetHtml()}${ribSetHtml()}`;
  /* one section at a time; new settings get their own entry in SETS */
- const SETS={look:['Appearance',()=>look],timer:['Work timer',timerSetHtml],pics:['Pictures',picsHtml],report:['Report & backup',()=>`<div id="sbk">${backupHtml()}</div>`],account:['Account',accountHtml]},k=SETS[SETT]?SETT:'look';
+ const SETS={look:['Appearance',()=>look+picsHtml()],timer:['Work timer',timerSetHtml],report:['Report & backup',()=>`<div id="sbk">${backupHtml()}</div>`],account:['Account',accountHtml]},k=SETS[SETT]?SETT:'look';
  return `<div class="shead"><h3 id="sq">Settings</h3><button class="mini" data-xs="close" aria-label="Close settings">✕</button></div><div class="sset"><nav class="snav" aria-label="Settings sections">${Object.entries(SETS).map(([id,[l]])=>`<button type="button" class="${id===k?'on':''}" data-xs="stab" data-v="${id}"${id===k?' aria-current="true"':''}>${l}</button>`).join('')}</nav><div class="spane">${SETS[k][1]()}</div></div><div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
 function timerSetHtml(){return `<h4>Work timer</h4><label class="fl ck"><input type="checkbox" data-xs="tpause" ${TP_ON()?'checked':''}> Pause the timer when I leave the page</label><p class="mut">When on, leaving the page (another tab or app, locking the phone, closing it) stops the timer and keeps the minutes so far.</p>`}
 function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
@@ -1712,7 +1712,7 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 /* the built-in picture becomes a blob URL once, instead of a 60 KB data URL written into the page on every redraw */
 let VIBE_URL='';function vibeDefault(){if(!VIBE_URL)try{const bin=atob(VIBE_REM.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);VIBE_URL=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}catch(e){VIBE_URL=VIBE_REM}return VIBE_URL}
 /* A picture beside a section (x.vib.<slot> = {path}), each spot with its own shape. Reminders has a built-in picture; the others show an empty
-   frame on a computer that opens Settings › Pictures (on a phone nothing shows until a picture is chosen). */
+   frame on a computer that opens Settings › Appearance at Pictures (on a phone nothing shows until a picture is chosen). */
 const VIBS=[['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp']];
 const vibRef=slot=>{const r=(X().vib||{})[slot];return r&&typeof r==='object'?(r.path||r.img):r};
 function vibeHtml(slot){const sh=(VIBS.find(v=>v[0]===slot)||[])[2]||'arch',p=vibRef(slot),has=isData(p)||isPath(p);
@@ -1723,7 +1723,7 @@ const vwrap=(body,slot,cls='')=>`<div class="vwrap stack-m ${cls}"><div class="v
 const vhas=slot=>{const p=vibRef(slot);return isData(p)||isPath(p)};
 const vwrapToday=body=>`<div class="vwrap stack-m"><div class="vbody">${body}</div><div class="vclus stack-img${vhas('today')?'':' solo'}">${vibeHtml('today')}${vibeHtml('today2')}</div></div>`;
 let vibMsg='';
-function picsHtml(){const v=X().vib||{};return `<h4>Pictures</h4><p class="mut">A picture sits beside each of these sections. On a phone it goes under the text. A picture you replace or remove is deleted from your storage.</p><div class="clvset">${VIBS.map(([id,l,sh])=>{const p=vibRef(id),h=isData(p)||isPath(p),src=h?IMG.src(p):id==='reminders'?vibeDefault():'';
+function picsHtml(){const v=X().vib||{};return `<h4 id="spics">Pictures</h4><p class="mut">A picture sits beside each of these sections. On a phone it goes under the text. A picture you replace or remove is deleted from your storage.</p><div class="clvset">${VIBS.map(([id,l,sh])=>{const p=vibRef(id),h=isData(p)||isPath(p),src=h?IMG.src(p):id==='reminders'?vibeDefault():'';
   return `<div class="clvrow"><img class="clvth" src="${src||BLANK}" ${isPath(p)?`data-ipath="${esc(p)}"`:''} alt=""><span>${l}</span><label class="pill${h?'':' solid'}" style="cursor:pointer">${h?'Change':'Choose picture'}<input type="file" accept="image/*" data-xs="vibfile" data-slot="${id}" hidden></label>${h?`<button class="pill" data-xs="vibrm" data-slot="${id}">${id==='reminders'?'Use the original':'Remove'}</button>`:''}</div>`}).join('')}</div>${vibMsg?`<p class="mut" role="status">${esc(vibMsg)}</p>`:''}`}
 const LEAF='M0 -8C-30 -28 -42 -64 -18 -80C-7 -86 0 -77 0 -68C0 -77 7 -86 18 -80C42 -64 30 -28 0 -8Z';
 /* Clover. A leaf with an image (x.clv.<leaf> = {path}) stays a plain leaf; hovering it (focus, or a tap on a phone) brings the image out as a
@@ -1813,7 +1813,7 @@ else if(n==='pgy'){PGY=String(+pgy()+(+ds.n))}
 else if(n==='opensettings'||n==='openreport'){if(n==='openreport')SETT='report';openSettings();return}
 else if(n==='chnew'){chOpen(null);return}
 else if(n==='chedit'){chOpen(ds.i);return}
-else if(n==='vibset'){SETT='pics';vibMsg='';openSettings();return}
+else if(n==='vibset'){SETT='look';vibMsg='';openSettings();setTimeout(()=>{const h=$('spics');if(h)h.scrollIntoView({block:'start'})},50);return}
 else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
 else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}

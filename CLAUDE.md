@@ -6,7 +6,7 @@ Several devices or tabs can be open at once, so a save never just overwrites a r
 
 The content calendar (Expansion › Content calendar) keeps Instagram ideas for Spark & Spice and Vinstreet in `x.cms` (one-time by default, or regular with `rp`; status per day in `st`; no `d` = ideas bank). Its ✕ follows rule 6: a regular idea asks "only this day" (`sk`) or forever.
 
-Images never pile up: whenever an image is replaced or removed, call `IMG.drop([oldPath])` (it only deletes files nothing references). Once a day `sweepImages` also deletes stored files that nothing references and that are older than a day. Pictures beside sections use `vwrap(body, slot)` / `vibeHtml(slot)` (`x.vib.<slot>`, listed in `VIBS`, changed in Settings › Pictures).
+Images never pile up: whenever an image is replaced or removed, call `IMG.drop([oldPath])` (it only deletes files nothing references). Once a day `sweepImages` also deletes stored files that nothing references and that are older than a day. Pictures beside sections use `vwrap(body, slot)` / `vibeHtml(slot)` (`x.vib.<slot>`, listed in `VIBS`, changed in Settings › Appearance, under Pictures).
 
 ## Rules for every task
 
@@ -15,7 +15,7 @@ Images never pile up: whenever an image is replaced or removed, call `IMG.drop([
 3. **Bills, monthly expenses and subscriptions are always separate lists** (`x.bills` / `x.bm`, `x.mexs` / `x.xm` and `x.subs` / `x.sm`). Never merge them, and never add a "type" field to bills. Each bill and monthly expense has Jimmy's share in `b.j` (`half` / `none` / `full`; bills default to half, expenses to none; subscriptions are always mine). `js` on a month record = settled date, settlements in `x.jlog`. A bill or expense can carry a payment link `b.url` (https only; the name opens it in a new tab). An item is either regular or a one-off for a single month (`b.once = 'YYYY-MM'`); new items are one-offs by default, and ✎ switches between the two.
 4. **Every change bumps the version.** Update `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value (format `YYYY.MM.DD.N`). See "Automatic updates" below.
 5. **Commit per part, summarize briefly.** Never put a secret or `service_role` key in the repo. Only the public anon (publishable) key belongs in `index.html`.
-6. **Every ✕ deletes, after one "are you sure"** (`askDel`). Regular bills, expenses and subscriptions ask "only this month" (adds the month to `b.skip`) or "delete forever" (the item and all its months); a one-off just asks to delete. Routine items ask "only today" (`D(k).rth`, not counted that day) or forever; weekly care and appointment items ask "only this month" (`x.rec[id].skip`) or forever (`x.rec[id].off`; "Bring back" undoes either). Appointments (haircut, nails, wax: `RECAP`) also carry a booked date in `x.rec[id].appt`. Skipping a habit uses "–", not ✕.
+6. **Every ✕ deletes, after one "are you sure"** (`askDel`). Regular bills, expenses and subscriptions ask "only this month" (adds the month to `b.skip`) or "delete forever" (the item and all its months); a one-off just asks to delete. Routine items ask "only today" (`D(k).rth`, not counted that day) or forever; weekly care and appointment items ask "only this month" (`x.rec[id].skip`) or forever (`x.rec[id].off`; "Bring back" undoes either). Appointments (haircut, nails: `RECAP`) also carry a booked date in `x.rec[id].appt`. Skipping a habit uses "–", not ✕.
 
 ## Automatic updates (home-screen app)
 
