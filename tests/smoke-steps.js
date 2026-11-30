@@ -103,6 +103,15 @@ module.exports = async function steps(mode, creds) {
     return ok || 'FAIL steps should open read-only while not editing';
   });
 
+  await step('work goals: +1 always shows on a goal with a target and adds 1 with one tap', async () => {
+    const g = { id: 'smk1', b: 'ss', t: 'Smoke clients', tgt: 10, cur: 2, unit: 'clients', from: t }; wgL().push(g);
+    if (WGED) WGED = false; render(); await wait(100);
+    const b = q('[data-x="wgprog"][data-id="smk1"]'); if (!b || b.textContent !== '+1') return 'FAIL no +1 while not editing';
+    b.click(); await wait(100); const ok = g.cur === 3 && $('edlg').hidden;
+    wgL().splice(wgL().indexOf(g), 1); render();
+    return ok || `FAIL progress is ${g.cur}, dialog ${$('edlg').hidden ? 'closed' : 'open'}`;
+  });
+
   await step('work goals: reaching one asks how long it took', async () => {
     const g = wgL().find(z => z.t === 'Smoke test goal'); if (!g) return 'FAIL no goal';
     q(`[data-x="wgdone"][data-id="${g.id}"]`).click(); await wait(250);
