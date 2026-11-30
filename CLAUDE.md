@@ -16,7 +16,7 @@ The content calendar (Expansion › Content calendar) keeps Instagram ideas for 
 
 Images never pile up: whenever an image is replaced or removed, call `IMG.drop([oldPath])` (it only deletes files nothing references). Once a day `sweepImages` also deletes stored files that nothing references and that are older than a day. Pictures beside sections use `vwrap(body, slot)` / `vibeHtml(slot)` (`x.vib.<slot>`, listed in `VIBS`, changed in Settings › Appearance, under Pictures). The Reminders picture is the exception: a small one in the section's top right corner (`.rvsec>.vibe`), so the reminders run the full width.
 
-Overview › Year (the sub-tab keeps the key `goals`) shows the Year Wheel (`ywSec`: `YW` holds each month's title, colour, what it is for and how to get ready for the next; `YWSEL` is the month on show, this visit only) above the year's goals. It has a French editorial look: bordeaux to ecru tones, Bodoni italics, small caps, French month names. Month goals were removed (old ones stay in `x.goals` with `h:'month'`, unused).
+Overview › Year (the sub-tab keeps the key `goals`) shows the Year Wheel (`ywSec`: `YW` holds each month's title, colour, what it is for and how to get ready for the next; `YWSEL` is the month on show, this visit only) above the year's goals. It has a French editorial look: a colour per month (navy, red, sage, terracotta, mustard, rose, plum, ochre, rust, cocoa, brick), muted to sit with the bordeaux and ivory, Bodoni italics, small caps, French month names. Month goals were removed (old ones stay in `x.goals` with `h:'month'`, unused).
 
 ## Rules for every task
 
