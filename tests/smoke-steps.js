@@ -87,6 +87,22 @@ module.exports = async function steps(mode, creds) {
     return (g && g.b === 'vs' && g.est === 2) || 'FAIL goal not saved as entered';
   });
 
+  await step('work goals: ✎ beside the summary shows ✎, ✕, steps and + Add on each goal; off, they hide', async () => {
+    const g = wgL().find(z => z.t === 'Smoke test goal'); if (!g) return 'FAIL no goal';
+    const row = () => q(`[data-jump="wg:${g.id}"]`), has = n => !!row().querySelector(`[data-x="${n}"]`);
+    if (WGED) { q('[data-x="wgmode"]').click(); await wait(100) }
+    if (has('wgedit') || has('wgdel') || has('wgopen')) return 'FAIL buttons show while not editing';
+    if (!q('[data-x="wgaddb"]')) return 'FAIL the Add button at the bottom is gone';
+    q('[data-x="wgmode"]').click(); await wait(100);
+    if (!(has('wgedit') && has('wgdel') && has('wgopen'))) return 'FAIL editing does not show ✎, ✕ and steps';
+    g.st = [{ t: 'Smoke step' }]; q('[data-x="wgmode"]').click(); await wait(100);
+    if (!has('wgopen') || has('wgedit')) return 'FAIL a goal with steps should keep only its steps icon';
+    q(`[data-x="wgopen"][data-id="${g.id}"]`).click(); await wait(100);
+    const ok = /Smoke step/.test(row().textContent) && !row().querySelector('[data-x="wgstdel"],[data-xe="wgstep"]');
+    q(`[data-x="wgopen"][data-id="${g.id}"]`).click(); delete g.st; render(); await wait(100);
+    return ok || 'FAIL steps should open read-only while not editing';
+  });
+
   await step('work goals: reaching one asks how long it took', async () => {
     const g = wgL().find(z => z.t === 'Smoke test goal'); if (!g) return 'FAIL no goal';
     q(`[data-x="wgdone"][data-id="${g.id}"]`).click(); await wait(250);
