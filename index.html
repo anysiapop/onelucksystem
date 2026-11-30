@@ -132,7 +132,9 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .wc{width:30px;height:30px;border-radius:50%;border:1.2px solid var(--burg);background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer;display:grid;place-items:center;margin:0 auto;padding:0}
 .wc.on{background:var(--red);border-color:var(--red)}.wc.v{border:0;color:var(--ink);cursor:default;width:auto;font-size:13px}.wc.na{border:0;color:var(--line);cursor:default}.wc[data-x="wwat"]:not(.on){color:var(--burg)}
 .seg{display:flex;gap:4px;margin-bottom:6px}.chip.wchip .gl{flex-basis:100%;margin-left:30px}
-#edate,#emonth,#edmode{margin-top:10px}.rr.chk{grid-template-columns:1.3fr 1.3fr auto auto auto auto}.rr input[type=date]{width:auto}@media(max-width:700px){.rr.chk{grid-template-columns:1fr 1fr}}
+#edate,#emonth,#edmode{margin-top:10px}.rr.chk{grid-template-columns:1.3fr 1.3fr auto auto auto auto}
+.chkn{margin:-2px 0 10px;padding:10px 14px;border-radius:12px;background:var(--bg);font-size:14px}.chkn.none{background:none;padding:0 0 6px}.chkn p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.chkn textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
+@media(max-width:700px){.xs .rr.chk{grid-template-columns:1fr auto 34px;grid-template-areas:"n s s" "l l l" "e d x"}.rr.chk>span:first-child{grid-area:n}.rr.chk>em{grid-area:s;text-align:right}.rr.chk>.ev.lst{grid-area:l}.rr.chk>span.mut{grid-area:e}.rr.chk>[data-x=chkdone]{grid-area:d;justify-self:end}.rr.chk>[data-x=chkdel]{grid-area:x}}.rr input[type=date]{width:auto}@media(max-width:700px){.rr.chk{grid-template-columns:1fr 1fr}}
 .wrap{position:relative;z-index:1}#bgtile{position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat;display:none}.has-tile #bgtile{display:block}
 .has-tile .xs{background:color-mix(in srgb,var(--card) 80%,transparent)}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid var(--burg);background:var(--card);color:var(--burg);display:grid;place-items:center;cursor:pointer;z-index:40;padding:0}.fab:hover{background:var(--pink2)}
@@ -403,7 +405,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.4';
+const APP_VERSION='2026.11.30.5';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -927,11 +929,16 @@ return sec('Money','<p class="mut">Add each expense in denars. Totals are calcul
 +bmSecs()
 +sec('Car',vwrap(`<h4>Checkups</h4>${listUI('carcheck','Add a checkup (due date optional)',{date:true})}<h4>Registration</h4><label class="fl" data-jump="reg">Expires <input type="date" data-xc="reg" value="${x.reg}"></label>${rl===null?'':`<p class="mut">${rl<0?`Expired ${-rl} days ago`:`${rl} days left`}</p>`}<h4>Gas money</h4>${moneyUI('gas','Gas in MKD')}<h4>Monthly car wash</h4><div data-jump="wash">${chk('wash',wm?'Washed this month':'Log a wash today',wm)}</div><p class="mut">${x.washes.filter(d=>d.startsWith(YP())).length} washes this year${wl?' · latest '+wl:''}</p>`,'car','vw-end'))}
 /* --- Belonging --- */
-const REC=[['hair','Haircut',90],['wash','Wash hair',4],['pin','Water indoor plants',7],['pout','Water outdoor plants',4],['bed','Change bedsheets',21],['nails','Nails',0],['wax','Wax',0]];
+const REC0=[['hair','Haircut',90],['wash','Wash hair',4],['pin','Water indoor plants',7],['pout','Water outdoor plants',4],['bed','Change bedsheets',21],['nails','Nails',0],['wax','Wax',0]];
 /* the less frequent ones, booked ahead: x.rec[id].appt = the appointment date */
-const RECAP=['hair','nails'],isAp=id=>RECAP.includes(id);
+/* ones you add yourself: x.recx = [{id, l, ev (days), ap:1 for an appointment}]; they work exactly like the built-in ones */
+const recX=()=>X().recx||[],recAll=()=>REC0.concat(recX().map(c=>[c.id,c.l,c.ev||0]));
+const RECAP=['hair','nails'],isAp=id=>RECAP.includes(id)||recX().some(c=>c.id===id&&c.ap);
+const recAdd=ap=>`<div class="addrow"><input data-xe="recadd" data-ap="${ap?1:''}" placeholder="${ap?'Add an appointment (dentist, brows…)':'Add weekly care (clean the fridge…)'}" aria-label="${ap?'New appointment':'New weekly care'}"><input type="number" min="1" inputmode="numeric" data-recev placeholder="every … days" aria-label="Every how many days" style="flex:0 1 140px;min-width:110px"><button class="pill" data-x="recaddb" data-ap="${ap?1:''}">Add</button></div>`;
 const recOn=id=>{const r=X().rec[id]||{};return !r.off&&!(r.skip||[]).includes(MP())};
-function recGone(ap){const L=REC.filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
+function recNew(row,v,ap){const L=recAll();if(L.some(r=>r[1].toLowerCase()===v.toLowerCase()&&recOn(r[0]))){row.querySelector('[data-xe]').select();return false}
+ const ev=Math.max(0,Math.round(+(row.querySelector('[data-recev]')||{}).value||0)),x=X();(x.recx=x.recx||[]).push({id:'r'+Date.now().toString(36),l:v,...(ev?{ev}:{}),...(ap?{ap:1}:{})});return true}
+function recGone(ap){const L=recAll().filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
 function recRow([id,l,ev]){const r=X().rec[id]||{},e=r.every??ev,last=r.last||'',ap=isAp(id),t=today(),toN=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);let st='not logged yet',cls='',due=null;
  if(last){if(e){const d=new Date(last+'T00:00');d.setDate(d.getDate()+e);due=toN(keyOf(d));st=due<0?`${-due} days overdue`:due===0?'due today':`due in ${due} days`;cls=due<=0?'late':''}else st='set an interval'}
  if(ap){if(r.appt){const n=toN(r.appt);st=n<0?`was on ${fmD(r.appt)}: tap Done`:`booked ${n===0?'today':n===1?'tomorrow':fmD(r.appt)+' · in '+n+' days'}`;cls=n<0?'late':'booked'}else st=due===null?'not booked':due<=0?'time to book':`not booked · ${st}`}
@@ -940,8 +947,8 @@ function phase(){const p=X().per,L=Math.max(20,Math.min(45,+p.len||28)),n=Math.r
 function routine(t,title){const k=tday(),past=k<today(),items=X().rt[t],m=(X().d[k]||{})[t]||{},hid=((X().d[k]||{}).rth||{})[t]||[];return `<div data-jump="rt:${t}"><h4>${title}${past?' · '+dShort(k):''}</h4>${items.map((it,i)=>hid.includes(it)?'':`<div class="it ${m[it]?'on':''}"><button class="tk" data-x="rtk" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it)}</span><button class="mini" data-x="redit" data-t="${t}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="rdel" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Remove">✕</button></div>`).join('')}${hid.length?`<p class="mut">${past?"Not on this day":"Not today"}: ${hid.map(esc).join(', ')} <button class="qlink" data-x="rtback" data-t="${t}" data-d="${k}">Bring back</button></p>`:''}<div class="addrow"><input data-xe="radd" data-t="${t}" placeholder="Add a ritual…" aria-label="Add a ritual"></div></div>`}
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP()),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
 return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
-+sec('Weekly care',REC.filter(r=>!isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(false))
-+sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+REC.filter(r=>isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(true),'','data-jump="appts"')
++sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(false)+recAdd(false))
++sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
 +quotesSec()+sec('Cycle',`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`)}
 /* --- Monthly bills (x.bills, x.bm), subscriptions (x.subs, x.sm) and monthly expenses (x.mexs, x.xm: mortgage, nails…): three separate lists
    with the same mechanics. Never merged. Only bills are split with Jimmy. ---
@@ -1506,7 +1513,7 @@ $('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.t
 const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Event',fun_a:'Activity',carcheck:'Car',bday:'Birthday'};
 const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'tomorrow':`in ${d} days`;
 function reminders(){const t=today(),n=new Date(t+'T00:00'),R=[],dd=k=>Math.round((new Date(k+'T00:00')-n)/864e5);
-REC.forEach(([id,l,ev])=>{const r=X().rec[id]||{},e=r.every??ev;if(!recOn(id))return;
+recAll().forEach(([id,l,ev])=>{const r=X().rec[id]||{},e=r.every??ev;if(!recOn(id))return;
  if(isAp(id)&&r.appt){const d=dd(r.appt);if(d<=2)R.push({d,t:d<0?l+': mark the appointment done':l+' appointment',go:['belonging','self'],a:['recdone',id,''],j:'rec:'+id});return}
  if(r.last&&e){const due=new Date(r.last+'T00:00');due.setDate(due.getDate()+e);const d=dd(keyOf(due));if(d<=2)R.push({d,t:isAp(id)?'Book: '+l:l,go:['belonging','self'],a:isAp(id)?undefined:['recdone',id,''],j:'rec:'+id})}});
 const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
@@ -1532,7 +1539,7 @@ Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))r
 /* plans with only a month: a small strip above that month's grid */
 const CM=c.y+'-'+pad(c.m+1),mos=[];Object.entries(X().lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,CM))mos.push({k,i,it,dn:lDone(it,CM)})}));
 const moStrip=mos.length?`<div class="mostrip"><h4>This month, date not set</h4>${mos.map(({k,i,it,dn})=>{const[a,b,w]=LISTLOC(k),l=LBL[k]||'Plan';return `<button class="cdr jl" data-x="jump" data-j="l:${k}:${i}" data-t="${a}" data-s="${b}" aria-label="${esc(l+': '+it.t+'. Open in '+w)}"><span>${esc(l)}</span><b>${esc(clip(it.t))}${dn?' ✓':''}</b><i aria-hidden="true">›</i></button>`}).join('')}</div>`:'';
-REC.forEach(([id,l])=>{const r=X().rec[id]||{};if(isAp(id)&&r.appt&&recOn(id))(ev[r.appt]=ev[r.appt]||[]).push({t:l+' appointment',k:'appt',done:false})});
+recAll().forEach(([id,l])=>{const r=X().rec[id]||{};if(isAp(id)&&r.appt&&recOn(id))(ev[r.appt]=ev[r.appt]||[]).push({t:l+' appointment',k:'appt',done:false})});
 ANN.forEach(A=>(X()[A[0]]||[]).forEach(b=>{if(b.o&&b.d.slice(0,4)!==String(c.y))return;const k=c.y+'-'+b.d.slice(5);(ev[k]=ev[k]||[]).push({t:annT(A,b.n),k:'bday',done:false})}));
 {const M=c.y+'-'+pad(c.m+1),r=billMonth(M);Object.values(r).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:'bill',done:!!e.paid})})}
 {const M=c.y+'-'+pad(c.m+1);['sub','mex'].forEach(q=>Object.values(kMonth(q,M)).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:q,done:!!e.paid})}))}
@@ -1560,7 +1567,7 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  Object.entries(x.lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,s)){const[a,b,w]=LISTLOC(k);J(LBL[k]||'Plan',it.t+(lDone(it,s)?' ✓':''),'l:'+k+':'+i,a,b,w)}}));
  ANN.forEach(A=>(x[A[0]]||[]).forEach((b,i)=>{if(b.d&&(b.o?b.d===s:b.d.slice(5)===s.slice(5)))J(A[3],b.n,A[2]+':'+i,'belonging','rel','Relationships › '+A[1])}));
  chkList().forEach((c,i)=>{const due=chkDue(c);if(c.last===s)J('Checkup done',c.t,'chk:'+i,'stability','health',H+' › Checkups');else if(due&&keyOf(due)===s)J('Checkup due',c.t,'chk:'+i,'stability','health',H+' › Checkups',{late:s<t})});
- REC.forEach(([id,l])=>{const r=x.rec[id]||{};if(r.last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF);else if(isAp(id)&&r.appt===s)J('Appointment',l,'rec:'+id,'belonging','self',SF)});
+ recAll().forEach(([id,l])=>{const r=x.rec[id]||{};if(r.last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF);else if(isAp(id)&&r.appt===s)J('Appointment',l,'rec:'+id,'belonging','self',SF)});
  if(sx.note)J('Note',clip(sx.note),'note','rhythm','work',RX,{note:s});if(sx.vlog)J('Vlog',clip(sx.vlog),'note','rhythm','work',RX,{note:s});
  const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}</b><i aria-hidden="true">›</i></button>`;
  return `<h4>${sd.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})}</h4>`+(out.length?out.map(btn).join(''):`<p class="mut">${s>t?'Nothing planned. Add dated plans in Relationships, Enjoyment or Car.':'Nothing logged on this day.'}</p>`)}
@@ -1607,7 +1614,7 @@ const bz=['Spark & Spice','Vinstreet','Education'].map(b=>[b+' work',hh(days.red
 const rows=days.filter(k=>{const d=x.d[k]||{};return score(k)>0||d.work||d.steps||dm[k]!==undefined}).map(k=>{const d=x.d[k]||{},i=info(k),b=bdy(k)||{};return[fm(k),yn(i.pil),d.steps||'',b.water||'',yn(i.fish),yn(i.mor),yn(i.ngt),d.work?hh(d.work):'',dm[k]!==undefined?mkd(dm[k]):'']});
 const notes=days.filter(k=>(x.d[k]||{}).vlog||(x.d[k]||{}).note).map(k=>fm(k)+': '+(x.d[k].vlog||x.d[k].note));
 const dl=[];Object.entries(x.lists).forEach(([k,L])=>L.forEach(it=>{if(it.rp){if(it.d&&it.d.slice(0,pre.length)<=pre)dl.push([dSort(it.d),`${LBL[k]||k}: ${it.t} (${RPL[it.rp]} from ${fmD(it.d)}${(it.dn||[]).some(z=>z.startsWith(pre))?', done':''})`]);return}if(it.d&&it.d.startsWith(pre))dl.push([dSort(it.d),`${fmD(it.d)} · ${LBL[k]||k}: ${it.t}${it.done?' (done)':''}`])}));const dated=dl.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(q=>q[1]);
-const care=REC.filter(r=>(x.rec[r[0]]||{}).last&&x.rec[r[0]].last.startsWith(pre)).map(r=>`${r[1]} · last done ${fm(x.rec[r[0]].last)}`);
+const care=recAll().filter(r=>(x.rec[r[0]]||{}).last&&x.rec[r[0]].last.startsWith(pre)).map(r=>`${r[1]} · last done ${fm(x.rec[r[0]].last)}`);
 const lazy=(x.log||[]).filter(l=>{const q=new Date(l.t);return q.getFullYear()===Y&&q.getMonth()===M-1}).map(l=>`${fm(keyOf(new Date(l.t)))} · ${l.what}: ${l.type==='lazy'?'I was lazy':l.why}`);
 const g=game(),unl=chals().filter(c=>{const q=cStat(c);return q.ok&&q.st==='won'}).map(c=>c.n),bt=billTotals(pre),st=kTotals('sub',pre),xt=kTotals('mex',pre);
 return{title:`${MON[M-1]} ${Y}`,blocks:[
@@ -1650,8 +1657,13 @@ return doc}
 const DATED=['rel_p','rel_f','rel_fam','rel_c','adv_t','adv_g','fun_e','fun_a','carcheck'];
 const chkList=()=>{const x=X();if(!x.chk)x.chk=[{id:'blood',t:'Blood checkup',m:6,last:''},{id:'gyn',t:'Gynecologist',m:12,last:''}];return x.chk};
 const chkDue=c=>{if(!c.last)return null;const d=new Date(c.last+'T00:00');d.setMonth(d.getMonth()+(+c.m||12));return d};
+/* each checkup keeps a note with the results of the last one (c.note), shown under it; CHKED = the one being edited */
+let CHKED=-1;
 function chkRow(c,i){const due=chkDue(c);let st='not logged yet',cls='';if(due){const n=Math.round((due-new Date(today()+'T00:00'))/864e5);st=n<0?`${-n} days overdue`:n===0?'due today':`due in ${n} days · ${fm(keyOf(due))}`;cls=n<=0?'late':''}
-return `<div class="rr chk ${cls}" data-jump="chk:${i}"><span>${esc(c.t)}</span><em>${st}</em><label class="ev lst">last <input type="date" data-xc="chklast" data-i="${i}" value="${c.last||''}" max="${today()}" aria-label="${esc(c.t)}: last date"></label><span class="mut">every ${c.m} mo</span><button class="mini wide" data-x="chkdone" data-i="${i}" aria-label="${esc(c.t)}: done today">Today</button><button class="mini" data-x="chkdel" data-i="${i}" aria-label="Remove">✕</button></div>`}
+return `<div class="rr chk ${cls}" data-jump="chk:${i}"><span>${esc(c.t)}</span><em>${st}</em><label class="ev lst">last <input type="date" data-xc="chklast" data-i="${i}" value="${c.last||''}" max="${today()}" aria-label="${esc(c.t)}: last date"></label><span class="mut">every ${c.m} mo</span><button class="mini wide" data-x="chkdone" data-i="${i}" aria-label="${esc(c.t)}: done today">Today</button><button class="mini" data-x="chkdel" data-i="${i}" aria-label="Remove">✕</button></div>`+chkNote(c,i)}
+function chkNote(c,i){if(CHKED===i)return `<div class="chkn ed"><label class="mut" for="chkn${i}">Results from the last ${esc(c.t.toLowerCase())}${c.last?' ('+fm(c.last)+')':''}</label><textarea id="chkn${i}" rows="4" data-chkn="${i}" placeholder="What the results were, what the doctor said, what to check next time…">${esc(c.note||'')}</textarea><div class="addrow"><button class="pill solid" data-x="chknsave" data-i="${i}">Save</button><button class="pill" data-x="chkned" data-i="-1">Cancel</button></div></div>`;
+ return c.note?`<div class="chkn"><span class="mut">Last results${c.last?' · '+fm(c.last):''}</span><p>${esc(c.note)}</p><button class="qlink" data-x="chkned" data-i="${i}">Edit the results</button></div>`:`<div class="chkn none"><button class="qlink" data-x="chkned" data-i="${i}">+ Add results from the last checkup</button></div>`}
+
 const nextB=d=>{const[,m,dd]=d.split('-').map(Number),n=new Date(today()+'T00:00');let t=new Date(n.getFullYear(),m-1,dd);if(t<n)t=new Date(n.getFullYear()+1,m-1,dd);return Math.round((t-n)/864e5)};
 /* Birthdays, name days and celebrations: one list each, the same way. Birthdays and name days come back every year;
    a celebration can be every year or just once (b.o = 1, then the year counts too). */
@@ -1794,6 +1806,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 /* a plain switch of page starts at the page's tabs, not at the old scroll position (which used to land in the middle of another page) */
 if(n==='go'){if(ds.t==='meaning')return;JNOTE=null;MV.exp=MV.gas=null;BILLM=null;x_.sel={tab:ds.t,sub:ds.s||''};save();render();const nv=$('tabs');if(nv){const y=nv.getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo(0,y)}return}
 if(n==='jump'){jumpTo(ds);return}
+if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
 if(n.startsWith('cms')){if(cmsClick(n,ds,b)!==false){save();render()}return}
 if(n==='jnclose'){JNOTE=null;render();return}
 if(n==='mvclear'){MV[ds.k]=null;render();return}
@@ -1810,7 +1823,7 @@ else if(n==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}
 else if(n==='expadd'){if(!expAdd(b.parentElement,ds.k||'exp'))return}
 else if(n==='expall'){EXPOPEN=!(EXPOPEN||MV.exp);MV.exp=null;if(!EXPOPEN)EXPM=null}
 else if(n==='expm'){const M=(MV.exp||'').slice(0,7)||EXPM||MP();EXPOPEN=true;MV.exp=null;EXPM=+ds.n?mAdd(M,+ds.n):null}
-else if(n==='recdel'){const r=x_.rec[ds.id]=x_.rec[ds.id]||{},l=(REC.find(q=>q[0]===ds.id)||[])[1]||'';askDel(l,[{l:'Only '+monthName(MP()),fn:()=>{const k=r.skip=r.skip||[];if(!k.includes(MP()))k.push(MP())}},{l:'Delete forever',fn:()=>{r.off=1}}]);return}
+else if(n==='recdel'){const r=x_.rec[ds.id]=x_.rec[ds.id]||{},l=(recAll().find(q=>q[0]===ds.id)||[])[1]||'';askDel(l,[{l:'Only '+monthName(MP()),fn:()=>{const k=r.skip=r.skip||[];if(!k.includes(MP()))k.push(MP())}},{l:'Delete forever',fn:()=>{const L=x_.recx||[],j=L.findIndex(c=>c.id===ds.id);if(j>=0){L.splice(j,1);delete x_.rec[ds.id]}else r.off=1}}]);return}
 else if(n==='recback'){const r=x_.rec[ds.id];if(r){delete r.off;if(r.skip){r.skip=r.skip.filter(M=>M!==MP());if(!r.skip.length)delete r.skip}}}
 else if(n==='recdone'){const r=(x_.rec[ds.id]=x_.rec[ds.id]||{});r.last=r.appt&&r.appt<=t?r.appt:t;delete r.appt}
 else if(n==='pnow'){x_.per.start=t}
@@ -1842,7 +1855,9 @@ else if(n==='wtog'){const k=ds.d,f=ds.f;if(f==='neck'){const d=D(k);d.neck=!d.ne
 else if(n==='wwat'){const q=bdy(ds.d,true),c=q.water||0;q.water=c>=4?0:c+1}
 else if(n==='an'){x_.an=ds.v}
 else if(n==='chkdone'){chkList()[+ds.i].last=t}
-else if(n==='chkdel'){const L=chkList(),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1)});return}
+else if(n==='chkned'){CHKED=+ds.i;render();if(CHKED>=0){const ta=document.querySelector(`[data-chkn="${CHKED}"]`);if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}return}
+else if(n==='chknsave'){const c=chkList()[+ds.i],ta=document.querySelector(`[data-chkn="${ds.i}"]`);if(c&&ta){const v=ta.value.trim();if(v)c.note=v;else delete c.note}CHKED=-1}
+else if(n==='chkdel'){const L=chkList(),q=L[+ds.i];askDel(q.t,()=>{L.splice(+ds.i,1);CHKED=-1});return}
 else if(n==='bdayadd'){const r=b.parentElement,nm=r.querySelector('input').value.trim(),d=r.querySelector('input[type=date]').value,o=(r.querySelector('[data-ao]')||{}).value==='o',K=ds.l||'bdays';if(nm&&d)(x_[K]=x_[K]||[]).push({n:nm,d,...(o?{o:1}:{})});else return}
 else if(n==='bedit'){const K=ds.l||'bdays',A=ANN.find(a=>a[0]===K),q=x_[K][+ds.i];editOpen(A[3]+' · name',q.n,(v,d,ex)=>{q.n=v;if(d)q.d=d;if(A[7]){if(ex.ao==='o')q.o=1;else delete q.o}},q.d,A[7]?[{k:'ao',l:'How often',type:'select',v:q.o?'o':'',opts:[['','Every year'],['o','Just once']]}]:undefined);return}
 else if(n==='bdel'){const K=ds.l||'bdays',q=x_[K][+ds.i];askDel(q.n,()=>{x_[K].splice(+ds.i,1)});return}
@@ -1927,6 +1942,7 @@ else if(n==='billamt'){const e=billRec(el.dataset.m)[el.dataset.id];if(!e)return
 else return;save();render()});
 document.addEventListener('keydown',e=>{const el=e.target,ds=el.dataset||{};
 if(e.key==='Enter'&&ds.xe){const n=ds.xe,x_=X(),v=el.value.trim(),t=today();if(!v)return;const row=el.parentElement,dt=(row.querySelector('input[type=date]')||{}).value;
+if(n==='recadd'){if(!recNew(row,v,!!ds.ap))return;save();render();return}
 if(n==='cmsadd'||n==='cmsbank'){cmsAdd(row,v,n==='cmsbank');save();render();const i=document.querySelector(`[data-xe="${n}"]`);if(i)i.focus();return}
 if(n==='ladd'){const dv=rowDate(row),rp=(row.querySelector('[data-rp]')||{}).value||'',mo=(row.querySelector('[data-dmode]')||{}).value==='m';if(dv===null||(rp&&!dv)){row.querySelector(mo?'[data-mon]':'input[type=date]').focus();return}LST(ds.k).push({t:v,d:dv,...(rp?{rp}:{})})}
 else if(n==='exp'||n==='gas'){if(!expAdd(row,n))return}
