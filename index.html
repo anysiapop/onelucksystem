@@ -174,7 +174,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .bmst small{font-size:12.5px;font-weight:400;color:var(--mute)}
 .chal{border:1px solid var(--line);border-radius:2px 2px 14px 2px;padding:12px 14px;margin:8px 0}.chal.won{border-color:var(--burg)}.chal.lost{opacity:.75}
 .chal>.row-m{display:flex;align-items:flex-start;gap:8px}.chal>.row-m>span{flex:1;min-width:0}.chal b{font-weight:500}.chal em{display:block;font-style:normal;font-size:13px;color:var(--mute)}.chn{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:8px 0 6px}.chn b{font:italic 400 22px 'Bodoni Moda',serif;color:var(--burg)}.chn span{font-size:14px}
-.chline{margin:4px 0 10px;font-size:14px}
+
 .awall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:14px}
 .award{text-align:center;padding:16px 12px;border:1px solid var(--line);border-radius:2px 2px 18px 2px}.award .med{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--burg);color:var(--burg);font-style:normal;font-size:18px;margin-bottom:6px}
 .award.big{border-color:var(--burg)}.award.big .med{width:58px;height:58px;background:var(--burg);color:#fff;font-size:24px}.award b{display:block;font:italic 400 18px 'Bodoni Moda',serif;color:var(--burg)}.award span,.award em{display:block;font-size:12.5px;color:var(--mute)}.award em{font-style:normal;margin-top:4px}
@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.15';
+const APP_VERSION='2026.11.30.16';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1341,11 +1341,8 @@ $('chdlg').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-
  IMG.upload(f,'award',($('chbox').querySelector('[data-cf="an"]')||{}).value||($('chbox').querySelector('[data-cf="n"]')||{}).value||'award',600)
   .then(p=>{F.path=p;F.msg='';if(prev&&prev!==F.orig)IMG.drop([prev])}).catch(er=>{F.msg=(er&&er.message)||'Upload failed. Please try again.'}).finally(part)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chdlg').hidden)chClose()});
-/* the Pilates goal card also shows running pilates challenges */
 /* the Pilates goal card with its picture (round) beside it */
-function pilatesGoalSec(){return pilatesGoalSec1().replace(/<\/h3>([\s\S]*)<\/section>$/,(m,b)=>'</h3>'+vwrap(b,'pilates')+'</section>')}
-function pilatesGoalSec1(){const L=chals().filter(c=>!c.year&&c.k==='pil').map(c=>[c,cStat(c)]).filter(([c,s])=>s.ok&&(s.st==='on'||s.st==='soon'));
- return pilatesGoalSec0().replace('</h3>','</h3>'+L.map(([c,s])=>`<p class="chline">Challenge: <b>${esc(c.n)}</b> · ${s.done.length} / ${s.goal}${s.st==='soon'?' · starts '+fm(c.from):''} <button class="qlink" data-x="jump" data-j="chal:${c.id}" data-t="overview" data-s="progress">Open</button></p>`).join(''))}
+function pilatesGoalSec(){return pilatesGoalSec0().replace(/<\/h3>([\s\S]*)<\/section>$/,(m,b)=>'</h3>'+vwrap(b,'pilates')+'</section>')}
 function pWhy(k){const d=D(k);editOpen('Why did you miss pilates on '+fm(k)+'?',d.pwhy||'',v=>{const q=bdy(k,true);q.pilates=false;d.no=d.no||{};d.no.pil=true;d.pwhy=v})}
 /* Past days with a must not filled in stay listed on Today until each one is done, given a value or marked "didn't". Counting starts the
    day this arrived (x.mustFrom), so older history doesn't flood in. Days in a year not loaded yet wait until it loads. */
