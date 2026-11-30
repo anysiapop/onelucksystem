@@ -141,7 +141,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .sbox{max-width:480px;max-height:86vh;overflow:auto}.sbox h3{margin-bottom:12px}.tprev{height:110px;border-radius:14px;background-color:var(--bg);background-repeat:repeat;display:grid;place-items:center;color:var(--mute);font-size:13px;margin:6px 0 10px;border:1px solid var(--line)}
 .sbox .fl{display:flex}.sbox input[type=range]{flex:1;min-width:120px;padding:0;border:0;background:none}.sbox select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 14px;font:inherit;max-width:100%}
 .foot{display:flex;justify-content:center;margin-top:4px}.gear{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px 14px;border-radius:20px}.gear:hover{color:var(--burg);background:var(--pink2)}
-.rvwrap{display:flex;gap:24px;align-items:center}.rvl{flex:1;min-width:0}
+.rvwrap{display:flex;gap:24px;align-items:center}.rgrp+.rgrp{margin-top:14px}.rgrp .it em{display:block;margin:2px 0 0}.rgrp .it.late em{color:var(--red)}.rgh{display:flex;align-items:center;gap:6px;margin:0 0 2px;font-size:11.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.rgh span{font-size:11px;letter-spacing:0;padding:0 7px;border-radius:999px;background:var(--bg)}details.rgrp>summary{cursor:pointer;list-style:none;padding:4px 0}details.rgrp>summary::-webkit-details-marker{display:none}details.rgrp>summary::after{content:'▸';margin-left:2px}details.rgrp[open]>summary::after{content:'▾'}.rvl{flex:1;min-width:0}
 .daybar{display:flex;justify-content:flex-start;margin:10px 0 12px}
 .dbar{display:inline-flex;align-items:center;gap:1px;padding:1px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute);background:transparent}
 .dbar .mini{margin:0;border:0;border-radius:50%;width:24px;min-width:24px;height:24px;padding:0;background:none;color:var(--mute);font-size:15px;line-height:1}.dbar .mini:hover:not(:disabled){background:var(--bg);color:var(--burg)}.dbar .mini:disabled{opacity:.35;cursor:default}.dbar.past{background:var(--pink2);border-color:var(--pink)}
@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.10';
+const APP_VERSION='2026.11.30.11';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -961,7 +961,7 @@ function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP()),seg=[[5,'var(--red)'],[
 return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
 +sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(false)+recAdd(false))
 +sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
-+quotesSec()+sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'))}
++quotesSec()+sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'),'','data-jump="cycle"')}
 /* --- Monthly bills (x.bills, x.bm), subscriptions (x.subs, x.sm) and monthly expenses (x.mexs, x.xm: mortgage, nails…): three separate lists
    with the same mechanics. Never merged. Only bills are split with Jimmy. ---
    Templates live in core: {id, n name, a default MKD or null, due day 1-31, note, since 'YYYY-MM', from 'YYYY-MM-DD'}. A yearly subscription
@@ -1600,8 +1600,19 @@ chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(
 ANN.forEach(A=>(X()[A[0]]||[]).forEach((b,i)=>{const d=nextA(b);if(d>=0&&d<=7)R.push({d,t:annT(A,b.n),go:['belonging','rel'],j:A[2]+':'+i})}));
 chals().forEach(c=>{const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
 billReminders(t).forEach(r=>R.push(r));
+/* content calendar: what is planned to post today (not posted yet), and tomorrow's that are not drafted or scheduled yet */
+[[0,t,3],[1,keyOf(addDays(n,1)),1]].forEach(([d,k,max])=>{const P=cmsL().filter(it=>cmsOn(it,k)&&cmsSt(it,k)<max);if(!P.length)return;const lb=it=>`${cmsFm(it.f)[2]} · ${CMSB[it.b]||''}`;
+ if(P.length===1){const it=P[0];R.push({d,t:(d?'Prepare for tomorrow: ':'Post today: ')+it.t,w:lb(it)+(d?' · '+CMSS[cmsSt(it,k)][1].toLowerCase():''),x:'remcms',k,...(d?{}:{a:['cmspost',it.id,k],lbl:'Posted'})})}
+ else R.push({d,t:d?`${P.length} posts for tomorrow to prepare`:`${P.length} posts to publish today`,w:P.map(it=>it.t).join(', '),x:'remcms',k})});
+/* work goals with a deadline in the next week (or past it) */
+wgL().forEach(g=>{if(g.done||!g.by||!WGB[g.b])return;const d=dd(g.by),e=wgEst(g);if(d<=7)R.push({d,t:`${WGB[g.b]}: ${g.t}`,w:(d<0?whenTxt(d):'deadline '+whenTxt(d))+(e?` · ~${wgDd(e)} of work`:''),go:['rhythm','work'],j:'wg:'+g.id})});
+/* the period, two days ahead */
+{const p=phase(),d=dd(p.next);if(d>=0&&d<=2)R.push({d,t:'Period expected',w:d===0?'around today':'around '+whenTxt(d)+' · an estimate',go:['belonging','self'],j:'cycle'})}
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
-return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}">Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
+const row=r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??(r.d?whenTxt(r.d):""))?`<em>${esc(r.w??(r.d?whenTxt(r.d):""))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}"${r.k?` data-k="${r.k}"`:''}>Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`;
+ const G=[['Today',R.filter(r=>r.d<=0)],['This week',R.filter(r=>r.d>0&&r.d<=7)],['Later',R.filter(r=>r.d>7)]].filter(g=>g[1].length);
+ const grp=([h,L])=>h==='Later'?`<details class="rgrp"${G.length===1?' open':''}><summary class="rgh">${h} <span>${L.length}</span></summary>${L.map(row).join('')}</details>`:`<div class="rgrp"><h4 class="rgh">${h} <span>${L.length}</span></h4>${L.map(row).join('')}</div>`;
+return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?G.map(grp).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
 /* reminders and the quote share one row when there is room; when there isn't, the quote wraps below (reminders stay first) */
@@ -1879,6 +1890,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 /* a plain switch of page starts at the page's tabs, not at the old scroll position (which used to land in the middle of another page) */
 if(n==='go'){if(ds.t==='meaning')return;JNOTE=null;MV.exp=MV.gas=null;BILLM=null;x_.sel={tab:ds.t,sub:ds.s||''};save();render();const nv=$('tabs');if(nv){const y=nv.getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo(0,y)}return}
 if(n==='jump'){jumpTo(ds);return}
+if(n==='remcms'){const v=cmsV(),k=ds.k||t,d=new Date(k+'T00:00');v.y=d.getFullYear();v.m=d.getMonth();v.sel=k;v.b='all';jumpTo({t:'rhythm',s:'work',j:'cmsday'});return}
 if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
 if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
 if(n.startsWith('wg')){if(wgClick(n,ds,b)!==false){save();render()}return}
@@ -1970,7 +1982,7 @@ else if(n==='subren'){const e=kRec('sub',ds.m)[ds.id];if(!e)return;e.paid=e.paid
 else if(n==='subaddb'){if(!subAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-sn]');if(q)q.focus();return}
 else if(n==='subedit'){subEdit(ds.id);return}
 else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];askDel(q.t,()=>{L.splice(L.indexOf(q),1)});return}
-else if(n==='rem'){if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
+else if(n==='rem'){if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
 else if(n==='cday'){calS().sel=ds.d}
 else if(n==='cmo'){const c=calS();c.m+=+ds.n;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}
 else if(n==='tmr'){timerToggle()}
