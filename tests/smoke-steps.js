@@ -107,6 +107,15 @@ module.exports = async function steps(mode, creds) {
     return has() || 'FAIL Bring back did not show it';
   });
 
+  await step('reminders: "This week" is folded while Today has items, and stays open once opened', async () => {
+    const wk = () => secOf(/^Reminders/).querySelector('details[data-rg="This week"]');
+    if (!wk()) return 'FAIL This week is not folded';
+    if (wk().open) return 'FAIL This week starts open';
+    wk().open = true; await wait(50); render(); await wait(50);
+    const ok = wk().open; wk().open = false; await wait(50);
+    return ok || 'FAIL it closed again after a tap';
+  });
+
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
     const r = secOf(/^Reminders/); return !/pilates today/i.test(r.textContent) || 'FAIL a pilates challenge is in Reminders';
   });

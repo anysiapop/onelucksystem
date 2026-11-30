@@ -409,7 +409,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.21';
+const APP_VERSION='2026.11.30.22';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1603,6 +1603,8 @@ $('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.t
 /* --- Reminders & calendar --- */
 const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Event',fun_a:'Activity',carcheck:'Car',bday:'Birthday'};
 const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'tomorrow':`in ${d} days`;
+/* which folded reminder groups are open (this visit only), so a tap inside one does not close it */
+const RGOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rg)RGOPEN[d.dataset.rg]=d.open},true);
 function reminders(){let R=[];const t=today(),n=new Date(t+'T00:00'),dd=k=>Math.round((new Date(k+'T00:00')-n)/864e5);
 recAll().forEach(([id,l,ev])=>{const r=X().rec[id]||{},e=r.every??ev;if(!recOn(id))return;
  if(isAp(id)&&r.appt){const d=dd(r.appt);if(d<=2)R.push({d,t:d<0?l+': mark the appointment done':l+' appointment',go:['belonging','self'],a:['recdone',id,''],j:'rec:'+id});return}
@@ -1643,7 +1645,7 @@ const rk=r=>r.a?r.a.join(':'):r.j||(r.x||'')+':'+(r.k||''),sz=(X().snz&&X().snz.
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
 const row=r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??(r.d?whenTxt(r.d):""))?`<em>${esc(r.w??(r.d?whenTxt(r.d):""))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.d<=0?`<button class="mini wide rsnz" data-x="remsnz" data-k="${esc(rk(r))}" title="Hide until tomorrow">Not today</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}"${r.k?` data-k="${r.k}"`:''}>Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`;
  const G=[['Today',R.filter(r=>r.d<=0)],['This week',R.filter(r=>r.d>0&&r.d<=7)],['Later',R.filter(r=>r.d>7)]].filter(g=>g[1].length);
- const grp=([h,L])=>h==='Later'?`<details class="rgrp"${G.length===1?' open':''}><summary class="rgh">${h} <span>${L.length}</span></summary>${L.map(row).join('')}</details>`:`<div class="rgrp"><h4 class="rgh">${h} <span>${L.length}</span></h4>${L.map(row).join('')}</div>`;
+ const fold=h=>h==='Later'||(h==='This week'&&G[0][0]==='Today'),grp=([h,L])=>fold(h)?`<details class="rgrp" data-rg="${h}"${G.length===1||RGOPEN[h]?' open':''}><summary class="rgh">${h} <span>${L.length}</span></summary>${L.map(row).join('')}</details>`:`<div class="rgrp"><h4 class="rgh">${h} <span>${L.length}</span></h4>${L.map(row).join('')}</div>`;
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?G.map(grp).join(''):hid.length?'':'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}${hid.length?`<p class="mut rsnzl">Not today: ${hid.map(r=>esc(r.t)).join(', ')} <button class="qlink" data-x="remback">Bring back</button></p>`:''}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
