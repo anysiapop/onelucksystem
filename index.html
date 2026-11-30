@@ -145,7 +145,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .mgl li>span:first-of-type{flex:1;min-width:0;font:italic 400 clamp(19px,2vw,23px)/1.35 'Bodoni Moda',serif;color:var(--burg)}.mgb{flex:none;display:flex;gap:4px;opacity:.55}.mgl li:hover .mgb,.mgb:focus-within{opacity:1}
 @media(max-width:700px){.mgl li{gap:8px}.mgl li::before{min-width:1.9em}.mgl li>span:first-of-type{font-size:18px}}
 /* Plan an activity: the sheet slides up from the bottom; its pill rides on the top edge */
-body.plon .wrap{padding-bottom:84px}
+body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .plsh{position:fixed;left:0;right:0;bottom:0;z-index:80;pointer-events:none}.plsh[hidden]{display:none}
 .plbg{position:fixed;inset:0;background:rgba(74,18,32,.28);opacity:0;transition:opacity .4s ease;pointer-events:none}.plsh.open .plbg{opacity:1;pointer-events:auto}
 .plbox{position:relative;max-width:1080px;margin:0 auto;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.plsh.open .plbox{transform:none}
@@ -452,7 +452,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.31';
+const APP_VERSION='2026.11.30.32';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1596,8 +1596,8 @@ function ywSec(){const now=+today().slice(5,7)-1,i=YWSEL??now;
  return sec('<small class="ywey">L’année · as you actually live it</small>The Year Wheel',`<p class="mut ywsub">Twelve months, each with its own job to do. Tap a month to see what it’s for and how to get ready for the next.</p><div class="yw stack-m">${ywPanel(i,now)}<div class="ywwh stack-img">${ywSvg(i,now)}</div></div>`,'ywsec','data-jump="yearwheel"')}
 /* Main goals (x.mg, plain strings): what every day and year is for. Nothing to tick; ✎ changes one, ✕ deletes it after asking. Filled once with the user's six (x.mgmig) */
 const MG0=['Straight, slow, content','Healthy & situated','Quality time with myself & my loved ones','3 yearly S&S projects','1500 denars monthly from Vinstreet','Enjoy life'];
-function mgMig(){const x=X();if(x.mgmig)return;x.mgmig=1;if(!Array.isArray(x.mg))x.mg=MG0.slice();setTimeout(save)}
-function mgSec(){mgMig();const L=X().mg;return sec('Main goals',`<p class="nsk">Always, every day</p>${L.length?`<ol class="mgl">${L.map((g,i)=>`<li><span>${esc(g)}</span><span class="mgb"><button class="mini" data-x="mged" data-i="${i}" aria-label="Change ${esc(g)}">✎</button><button class="mini" data-x="mgdel" data-i="${i}" aria-label="Delete ${esc(g)}">✕</button></span></li>`).join('')}</ol>`:'<p class="mut">No main goals yet.</p>'}`
+function mgMig(){const x=X();if(x.mgmig||!Sync.ready)return;x.mgmig=1;if(!Array.isArray(x.mg))x.mg=MG0.slice();setTimeout(save)}
+function mgSec(){mgMig();const L=X().mg||[];return sec('Main goals',`<p class="nsk">Always, every day</p>${L.length?`<ol class="mgl">${L.map((g,i)=>`<li><span>${esc(g)}</span><span class="mgb"><button class="mini" data-x="mged" data-i="${i}" aria-label="Change ${esc(g)}">✎</button><button class="mini" data-x="mgdel" data-i="${i}" aria-label="Delete ${esc(g)}">✕</button></span></li>`).join('')}</ol>`:'<p class="mut">No main goals yet.</p>'}`
  +`<div class="addrow"><input data-xe="mgadd" placeholder="A main goal…" aria-label="Main goals: new goal"><button class="pill" data-x="mgadd">Add</button></div>`,'','data-jump="maingoals"')}
 function tGoals(){gMig();const Y=GY||YP(),gl=X().goals.map((g,i)=>({...g,i}));
  const nav=(k,lbl,cur,now)=>`<div class="bmnav"><button class="mini" data-x="gper" data-k="${k}" data-n="-1" aria-label="Previous ${k==='m'?'month':'year'}">←</button><b>${lbl}</b><button class="mini" data-x="gper" data-k="${k}" data-n="1" aria-label="Next ${k==='m'?'month':'year'}">→</button>${cur!==now?`<button class="mini wide" data-x="gper" data-k="${k}" data-n="0">${k==='m'?'This month':'This year'}</button>`:''}</div>`;
@@ -1718,7 +1718,7 @@ function plBody(){const T=plTitle();
 function plRender(){const b=$('plbody');if(!b)return;const f=document.activeElement,fk=f&&b.contains(f)?(f.dataset.pln?'[data-pln="'+f.dataset.pln+'"]':null):null;b.innerHTML=plBody();if(fk){const n=b.querySelector(fk);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
 function plOpen(on){const s=$('plsh');PL.open=on;s.classList.toggle('open',on);$('pltab').setAttribute('aria-expanded',on);$('pltab').innerHTML=on?'Close the planner <i aria-hidden="true">↓</i>':'<i aria-hidden="true">✦</i> Plan an activity';if(on){PL.msg='';plRender()}}
 /* shown only on Enjoyment; leaving the page closes it */
-function plVis(on){const s=$('plsh');if(!s)return;s.hidden=!on;document.body.classList.toggle('plon',on);if(!on&&PL.open)plOpen(false);else if(on&&PL.open)plRender()}
+function plVis(on){const s=$('plsh');if(!s)return;s.hidden=!on;document.body.classList.toggle('plon',on);if(!on&&PL.open)plOpen(false);else if(on&&PL.open){const f=document.activeElement;if(!(f&&$('plbody').contains(f)&&/^(INPUT|SELECT)$/.test(f.tagName)))plRender()}}
 function plNextDay(i){const n=new Date(today()+'T00:00'),wd=(n.getDay()+6)%7;return keyOf(addDays(n,(i-wd+7)%7))}
 function aplClick(n,ds){const x=X();
  if(n==='apltab'){plOpen(!PL.open);return}
@@ -2283,7 +2283,7 @@ const UPD={last:0,remote:null,ok:0,t:0,
  async check(force){if(!/^https?:$/.test(location.protocol))return;const n=Date.now();if(!force&&n-this.last<300000)return;this.last=n;
   try{const r=await fetch('version.json?t='+n,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=String((j&&j.version)||'');if(v&&v!==APP_VERSION){this.remote=v;this.start()}}catch(e){}},
  typing(){const a=document.activeElement;return !!a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color)$/.test(a.type)))},
- quiet(){return !this.typing()&&['dlg','cdlg','edlg','sdlg','chdlg'].every(id=>$(id).hidden)&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
+ quiet(){return !this.typing()&&['dlg','cdlg','edlg','sdlg','chdlg','wgsdlg'].every(id=>$(id).hidden)&&!PL.open&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
  auto(){return sessionStorage.getItem('upd-tried')!==this.remote},
  show(){const b=$('updbar');b.hidden=false;b.textContent=this.auto()&&this.quiet()?'Updating to the new version…':'A new version is ready. Tap to refresh'},
  start(){this.show();if(this.t)return;this.t=setInterval(()=>{if(document.visibilityState!=='visible')return;if(this.auto()&&this.quiet()){if(++this.ok>=2)this.go()}else this.ok=0;this.show()},2000)},
