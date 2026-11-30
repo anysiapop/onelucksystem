@@ -33,6 +33,25 @@ module.exports = async function steps(mode, creds) {
       return `${n} sections`;
     });
   }
+  await step(`${mode}: Enjoyment › Plan an activity slides up, adds to Fun with a month, and closes`, async () => {
+    await go('rhythm', 'work'); if (!$('plsh').hidden) return 'FAIL the planner shows outside Enjoyment';
+    await go('rhythm', 'enjoy'); if ($('plsh').hidden) return 'FAIL no Plan an activity button on Enjoyment';
+    if (PL.open) $('pltab').click();
+    $('pltab').click(); await wait(500);
+    if (!$('plsh').classList.contains('open') || !q('[data-l="Beach"]') || !q('[data-l="Breakfast"]') || !q('[data-l="Dates"]') || !q('[data-l="Picnic"]')) return 'FAIL sheet did not open with the new activities';
+    if (mode === 'phone') { const w = $('plbody').scrollWidth; if (w > $('plbody').clientWidth + 1) return `FAIL the sheet is ${w}px wide on a phone`; }
+    const c = s => q(s).click();
+    c('[data-x="aplpick"][data-k="a"][data-l="Beach"]'); c('[data-x="aplpick"][data-k="p"][data-l="Jimmy"]'); c('[data-x="aplday"][data-v="Saturday"]'); c('[data-x="apltod"][data-v="Evening"]');
+    if (!/🏖️ Beach with Jimmy/.test(q('.plt').textContent)) return 'FAIL preview: ' + q('.plt').textContent;
+    const sel = q('[data-pldm]'); sel.value = 'm'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const mi = q('[data-plm]'); mi.value = '2027-01'; mi.dispatchEvent(new Event('change', { bubbles: true }));
+    const n0 = LST('fun_a').length; c('[data-x="apladd"]'); await wait(150);
+    const it = LST('fun_a')[n0]; if (!it || it.d !== '2027-01' || !/Beach with Jimmy · Saturday · evening/.test(it.t)) return 'FAIL not added to Fun: ' + JSON.stringify(it);
+    if (mode === 'desktop') { const i = q('[data-pln="a"]'); i.value = 'Wine tasting'; i.dispatchEvent(new Event('input', { bubbles: true }));
+      if (q('.plemo').textContent !== '🍷') return 'FAIL no emoji from the words: ' + q('.plemo').textContent; }
+    c('#pltab'); await wait(100);
+    return !$('plsh').classList.contains('open') || 'FAIL the button did not close it';
+  });
   if (mode === 'phone') return R;
 
   await step('morning routine: a tick is saved for the day', async () => {

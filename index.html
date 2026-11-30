@@ -140,6 +140,29 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .sbox .fl{display:flex}.sbox input[type=range]{flex:1;min-width:120px;padding:0;border:0;background:none}.sbox select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 14px;font:inherit;max-width:100%}
 .foot{display:flex;justify-content:center;margin-top:4px}.gear{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px 14px;border-radius:20px}.gear:hover{color:var(--burg);background:var(--pink2)}
 .rvsec{position:relative}.rvsec>.vibe{position:absolute;top:18px;right:22px;width:58px;margin:0;box-shadow:4px 4px 0 var(--pink);transform:rotate(3deg)}.rvsec>.rvl>p.mut:first-child{padding-right:76px}@media(max-width:700px){.rvsec>.vibe{top:14px;right:16px;width:50px}}.rgrp+.rgrp{margin-top:14px}
+/* Plan an activity: the sheet slides up from the bottom; its pill rides on the top edge */
+body.plon .wrap{padding-bottom:84px}
+.plsh{position:fixed;left:0;right:0;bottom:0;z-index:80;pointer-events:none}.plsh[hidden]{display:none}
+.plbg{position:fixed;inset:0;background:rgba(74,18,32,.28);opacity:0;transition:opacity .4s ease;pointer-events:none}.plsh.open .plbg{opacity:1;pointer-events:auto}
+.plbox{position:relative;max-width:1080px;margin:0 auto;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.plsh.open .plbox{transform:none}
+.pltab{pointer-events:auto;position:absolute;right:18px;bottom:calc(100% + 14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:0;border-radius:999px;background:var(--burg);color:var(--bg);font:italic 400 17px 'Bodoni Moda',serif;cursor:pointer;box-shadow:0 10px 26px rgba(74,18,32,.28);transition:bottom .45s cubic-bezier(.2,.8,.2,1),background .2s}
+.pltab i{font-style:normal;color:var(--pink)}.pltab:hover,.pltab:focus-visible{background:var(--red)}.plsh.open .pltab{bottom:calc(100% + 12px)}
+.plin{pointer-events:auto;max-height:min(78vh,720px);overflow:auto;overscroll-behavior:contain;padding:26px 28px calc(24px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -16px 40px rgba(74,18,32,.18);visibility:hidden;transition:visibility 0s .45s}.plsh.open .plin{visibility:visible;transition:none}
+.plhd h3{margin:0;font:italic 400 clamp(28px,3.4vw,36px)/1.1 'Bodoni Moda',serif;color:var(--burg)}.plhd h3 em{color:var(--red)}.plhd p{margin:6px 0 0;font-size:14px}
+.plk{margin:20px 0 8px;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.plchips{display:flex;flex-wrap:wrap;gap:8px}.plc{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--bg);transition:background .15s,border-color .15s}
+.plc button{border:0;background:none;font:inherit;font-size:14px;color:var(--ink);padding:7px 14px;cursor:pointer;border-radius:999px}.plc .plx{padding:7px 11px 7px 2px;font-size:11px;color:var(--mute)}
+.plc:hover{border-color:var(--pink)}.plc.on{background:var(--red);border-color:var(--red)}.plc.on button{color:#fff}.plc.pp.on,.plc.pd.on{background:var(--burg);border-color:var(--burg)}.plc.pd button{min-width:52px}
+.pladd{position:relative;display:flex;gap:8px;align-items:center;margin-top:10px;max-width:420px}.pladd input{flex:1;min-width:0;background:var(--card)}.plcard input,.plcard select{background:var(--card)}
+.plemo,.plplus{flex:none;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--bg);font-size:17px;cursor:pointer;color:var(--burg)}.plplus{background:var(--burg);border-color:var(--burg);color:var(--bg);font-size:20px;line-height:1}
+.plpick{position:absolute;left:0;bottom:46px;z-index:2;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(340px,86vw);padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(74,18,32,.18)}.plpick button{border:0;background:none;font-size:19px;padding:4px;cursor:pointer;border-radius:8px}.plpick button:hover{background:var(--bg)}
+.plrule{height:1px;margin:24px 0 0;background:var(--line)}
+.plcard{padding:18px 20px;background:var(--bg);border-radius:4px 4px 18px 4px}.plt{margin:0;font:italic 400 clamp(21px,2.4vw,26px)/1.3 'Bodoni Moda',serif;color:var(--burg)}.plm{margin:4px 0 0;font-size:14px;color:var(--mute)}.plempty{margin:0;color:var(--mute);font-style:italic}
+.pldate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.pldate .plk{margin:0 6px 0 0}
+.plbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.plbtns .pill[disabled]{opacity:.45;cursor:default}
+.plok{margin:12px 0 0;font-size:14px;color:var(--burg)}
+@media(max-width:700px){.plin{padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:82vh}.pltab{right:14px;padding:11px 18px;font-size:16px}.plbtns{justify-content:stretch}.plbtns .pill{flex:1}.plc button{padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){.plbox,.pltab,.plbg{transition:none}}
 .nsk{margin:0 0 12px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
 .nsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:ns}.nsl li{counter-increment:ns;padding-top:12px;border-top:1px solid var(--line);font:italic 400 clamp(22px,2.4vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsl li::before{content:counter(ns,upper-roman) '.';display:block;margin-bottom:4px;font-size:14px;color:var(--red)}
 .nsm{display:block;margin-top:28px;padding:20px 22px;background:var(--bg);border-radius:2px 2px 18px 2px;color:var(--ink);text-decoration:none}.nsm small{display:block;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}.nsm b{display:block;margin:8px 0 12px;font:italic 400 clamp(22px,2.6vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsm span{font-size:14px;color:var(--red);border-bottom:1px solid currentColor}.nsm span::after{content:' →'}.nsm:hover b,.nsm:focus-visible b{color:var(--red)}
@@ -315,7 +338,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .chk{display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;color:var(--ink);padding:8px 0;cursor:pointer;text-align:left}
 .chk.on .box,.it.on .box{background:var(--red);border-color:var(--red);color:#fff}.chk.on span{text-decoration:line-through;color:var(--mute)}
 .mut{color:var(--mute);font-size:14px;margin:6px 0}.fl{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.xs input,.xs select,.xs textarea,.chbox input,.chbox select,.chbox textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:7px 14px;max-width:100%}
+.xs input,.xs select,.xs textarea,.chbox input,.chbox select,.chbox textarea,.plin input,.plin select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:7px 14px;max-width:100%}
 .xs textarea{width:100%;min-height:90px;border-radius:14px;resize:vertical}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .addrow input:not([type]),.addrow input[type=text]{flex:1;min-width:140px}.it{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
 .it span{flex:1;min-width:0;overflow-wrap:anywhere}.it em{color:var(--mute);font-size:12px;margin-left:8px;font-style:normal}.it.on span{text-decoration:line-through;color:var(--mute)}
@@ -412,6 +435,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <button id="updbar" class="updbar" type="button" aria-live="polite" hidden>A new version is ready. Tap to refresh</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="cdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="cq" hidden><div class="dbox"><h3 id="cq">Delete this?</h3><p class="dq">“<span id="cl"></span>”</p><p class="mut" id="chint" hidden></p><div class="dbtn" id="cbtns"></div><button id="ccancel" class="plain">Cancel</button></div></div>
+<div id="plsh" class="plsh" hidden><div class="plbg" data-x="apltab" aria-hidden="true"></div><div class="plbox"><button type="button" id="pltab" class="pltab" data-x="apltab" aria-expanded="false" aria-controls="plbody"><i aria-hidden="true">✦</i> Plan an activity</button><div class="plin" id="plbody" role="region" aria-label="Plan an activity"></div></div></div>
 <div id="wgsdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="wgsq" hidden><div class="dbox wgsbox" id="wgsbox"></div></div>
 <div id="chdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="chq" hidden><div class="dbox chbox" id="chbox"></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Settings" hidden><div class="dbox sbox" id="sbox"></div></div>
@@ -424,7 +448,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.28';
+const APP_VERSION='2026.11.30.29';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1360,6 +1384,10 @@ $('chdlg').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chdlg').hidden)chClose()});
 /* the work goals summary closes with Escape or a tap outside it */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wgsdlg').hidden)$('wgsdlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PL.open&&$('cdlg').hidden){plOpen(false);$('pltab').focus()}});
+$('plsh').addEventListener('input',e=>{const el=e.target,k=el.dataset.pln;if(!k)return;PL[k==='a'?'ta':'tp']=el.value;if(!PL[k==='a'?'ea':'ep']){const b=el.parentElement.querySelector('.plemo');if(b)b.textContent=plEmo(k,el.value)}});
+$('plsh').addEventListener('keydown',e=>{const k=e.target.dataset&&e.target.dataset.pln;if(k&&e.key==='Enter'){e.preventDefault();aplClick('aplnew',{k})}});
+$('plsh').addEventListener('change',e=>{const el=e.target,d=el.dataset;if('pldm'in d){PL.dm=el.value}else if('pld'in d){PL.dv=el.value;PL.day=el.value?PLDAY[(new Date(el.value+'T00:00').getDay()+6)%7]:PL.day}else if('plm'in d){PL.mv=el.value}else return;PL.msg='';plRender()});
 /* the Year Wheel's months open with Enter or Space too */
 document.addEventListener('keydown',e=>{const g=e.target;if((e.key==='Enter'||e.key===' ')&&g&&g.classList&&g.classList.contains('ywseg')){e.preventDefault();const i=g.dataset.i;g.dispatchEvent(new MouseEvent('click',{bubbles:true}));const f=document.querySelector('.ywseg[data-i="'+i+'"]');if(f)f.focus()}});
 $('wgsdlg').addEventListener('click',e=>{if(e.target===$('wgsdlg'))$('wgsdlg').hidden=true});
@@ -1646,6 +1674,60 @@ function cmsClick(n,ds,b){const v=cmsV(),L=cmsL(),it=ds.id?L.find(q=>q.id===ds.i
 /* hours per business (Work today, behind a toggle: x.wbh) */
 function wbhHtml(){const x=X(),on=!!x.wbh,mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1);
  return `<button class="qlink wbht" data-x="wbh" aria-expanded="${on}">${on?'Hide':'Show'} hours per business</button>${on?`<div class="wbh">${Object.entries(WGB).map(([b,n])=>`<div class="wbh-${b}"><b>${n}</b><span>${hrs(mo,n)} h this month</span><span>${hrs(YP(),n)} h this year</span></div>`).join('')}</div>`:''}`}
+/* Enjoyment › Plan an activity: a sheet that slides up from the bottom. The pill riding on its top edge opens and closes it
+   (also Escape, or a tap on the dimmed page). Pick an activity, who's joining, a day and a time of day; "Add to Fun" puts it in
+   Fun › Activities (fun_a) with a date or a month only, so it shows in the calendar and Reminders like any other plan.
+   Your own activities and people are kept in x.pla / x.plp ({e: emoji, l: label}); their emoji is picked from the words (plEmo)
+   unless you choose one. PL = what is picked right now (this visit only). */
+const PLA=[['☕','Coffee'],['🥐','Breakfast'],['🥗','Lunch'],['🍽️','Dinner'],['🌹','Dates'],['🍷','Drinks'],['🧺','Picnic'],['🏖️','Beach'],['🚶','Promenade'],['🚲','Bikes'],['🛼','Rollerblades'],['🏄','SUP ride'],['🎲','Game night'],['🏠','Guests over']];
+const PLP=[['🙋','Just me'],['💛','Jimmy'],['👩','Mom'],['👵','Bubche'],['👫','G&M'],['👫','B&B'],['✨','Simona'],['🎸','Igor'],['💃','Kacha & Manche'],['🌟','Kas']];
+const PLDAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],PLTOD=[['🌅','Morning'],['☀️','Midday'],['🌤️','Afternoon'],['🌆','Evening'],['🌙','Night']];
+const PLEMO_A=[[/bbq|barbecue|grill/i,'🍖'],[/breakfast|brunch|croissant/i,'🥐'],[/coffee|caf[eé]|espresso|tea\b/i,'☕'],[/lunch/i,'🥗'],[/dinner|restaurant|supper/i,'🍽️'],[/pizza/i,'🍕'],[/ice ?cream|gelato/i,'🍦'],[/cake|birthday/i,'🎂'],[/\bdates?\b|romantic|anniversary/i,'🌹'],[/wine|drinks?|cocktail|aperitiv|\bbar\b/i,'🍷'],[/beer|pub/i,'🍺'],[/picnic/i,'🧺'],[/beach|swim|\bsea\b|lake/i,'🏖️'],[/boat|sail|kayak|cruise/i,'⛵'],[/sup\b|surf|paddle/i,'🏄'],[/hik|mountain|trek/i,'🥾'],[/ski|snow/i,'⛷️'],[/walk|promenade|stroll/i,'🚶'],[/bike|cycl/i,'🚲'],[/roller|skat/i,'🛼'],[/run\b|jog/i,'🏃'],[/yoga|pilates|stretch|meditat/i,'🧘'],[/gym|workout|training/i,'💪'],[/spa|massage|sauna/i,'🧖'],[/game|board|cards|quiz/i,'🎲'],[/movie|film|cinema/i,'🎬'],[/concert|music|gig|festival/i,'🎵'],[/karaoke|sing/i,'🎤'],[/theat|opera|ballet|show/i,'🎭'],[/museum|gallery|exhibit|art/i,'🖼️'],[/dance|party|club/i,'💃'],[/shop|market|mall/i,'🛍️'],[/book|read|library/i,'📚'],[/cook|bak/i,'🍳'],[/garden|flower|park/i,'🌿'],[/sunset|sunrise/i,'🌅'],[/photo/i,'📷'],[/dog|pet/i,'🐶'],[/trip|travel|road|drive/i,'🚗'],[/church|liturg/i,'⛪'],[/guest|host|home|house/i,'🏠']];
+const PLEMO_P=[[/&|\band\b/i,'👫'],[/mom|mum|mama|mother/i,'👩'],[/dad|tata|father/i,'👨'],[/bub|baba|grandma|granny/i,'👵'],[/dedo|grandpa/i,'👴'],[/sister|sis\b/i,'👭'],[/brother|bro\b/i,'👬'],[/baby|kid|niece|nephew/i,'👶'],[/team|colleague|client|work/i,'💼'],[/friends?|crew|girls|gang/i,'🤝'],[/dog|cat|pet/i,'🐾']];
+const plEmo=(k,t)=>((k==='a'?PLEMO_A:PLEMO_P).find(([re])=>re.test(t))||[])[1]||(k==='a'?'⭐':'✨');
+const PLPICK=['☕','🥐','🥗','🍽️','🍕','🍦','🎂','🍷','🥂','🍺','🌹','🧺','🏖️','🌊','⛵','🏄','🥾','🚶','🚲','🛼','🏃','🧘','💪','🧖','🎲','🎬','🎵','🎤','🎭','🖼️','💃','🛍️','📚','🍳','🌿','🌅','🌙','☀️','🎉','🏠','🚗','✨','🌟','💛','❤️','💜','🙋','👫','👩','👵','🤝','🎸','🐶','🦋'];
+let PL={a:null,p:[],day:'',tod:'',dm:'d',dv:'',mv:'',ta:'',tp:'',ea:'',ep:'',pick:'',msg:''};
+const plAct=()=>PLA.map(([e,l])=>({e,l})).concat((X().pla||[]).map(z=>({...z,own:1}))),plPpl=()=>PLP.map(([e,l])=>({e,l})).concat((X().plp||[]).map(z=>({...z,own:1})));
+function plTitle(){const a=PL.a&&plAct().find(z=>z.l===PL.a),pp=PL.p.map(l=>plPpl().find(z=>z.l===l)).filter(Boolean),real=pp.filter(z=>z.l!=='Just me'),solo=pp.some(z=>z.l==='Just me');
+ if(!a&&!pp.length)return null;const t=(a?a.e+' '+a.l:'')+(real.length?(a?' with ':'With ')+real.map(z=>z.l).join(', '):'');
+ const meta=[PL.day,PL.tod,solo?'solo':''].filter(Boolean),keep=[PL.day&&!(PL.dm==='d'&&PL.dv)?PL.day:'',PL.tod.toLowerCase(),solo?'solo':''].filter(Boolean);return{t:t||'🙋 Just me',meta,full:(t||'🙋 Just me')+(keep.length?' · '+keep.join(' · '):'')}}
+function plChip(k,z){const on=k==='a'?PL.a===z.l:PL.p.includes(z.l);
+ return `<span class="plc ${on?'on':''} ${k==='p'?'pp':''}"><button type="button" data-x="aplpick" data-k="${k}" data-l="${esc(z.l)}" aria-pressed="${on}">${z.e} ${esc(z.l)}</button>${z.own?`<button type="button" class="plx" data-x="apldel" data-k="${k}" data-l="${esc(z.l)}" aria-label="Delete ${esc(z.l)}">✕</button>`:''}</span>`}
+function plAdd(k){const t=k==='a'?PL.ta:PL.tp,e=(k==='a'?PL.ea:PL.ep)||plEmo(k,t);
+ return `<div class="pladd"><button type="button" class="plemo" data-x="aplemo" data-k="${k}" aria-label="Choose an emoji" aria-expanded="${PL.pick===k}">${e}</button>${PL.pick===k?`<div class="plpick">${PLPICK.map(m=>`<button type="button" data-x="aplset" data-k="${k}" data-e="${m}">${m}</button>`).join('')}</div>`:''}<input data-pln="${k}" value="${esc(t)}" placeholder="${k==='a'?'Add activity…':'Add person…'}" aria-label="${k==='a'?'A new activity':'A new person'}"><button type="button" class="plplus" data-x="aplnew" data-k="${k}" aria-label="Add">+</button></div>`}
+function plBody(){const T=plTitle();
+ return `<div class="plhd"><h3 id="plq">Plan <em>something.</em></h3><p class="mut">Pick an activity, who’s joining, and when.</p></div>`
+  +`<p class="plk">Activity</p><div class="plchips">${plAct().map(z=>plChip('a',z)).join('')}</div>${plAdd('a')}`
+  +`<p class="plk">With</p><div class="plchips">${plPpl().map(z=>plChip('p',z)).join('')}</div>${plAdd('p')}`
+  +`<p class="plk">Day</p><div class="plchips">${PLDAY.map(d=>`<span class="plc pd ${PL.day===d?'on':''}"><button type="button" data-x="aplday" data-v="${d}" aria-pressed="${PL.day===d}">${d.slice(0,3)}</button></span>`).join('')}</div>`
+  +`<p class="plk">Time of day</p><div class="plchips">${PLTOD.map(([e,l])=>`<span class="plc ${PL.tod===l?'on':''}"><button type="button" data-x="apltod" data-v="${l}" aria-pressed="${PL.tod===l}">${e} ${l}</button></span>`).join('')}</div>`
+  +`<div class="plrule"></div><p class="plk">Your event</p><div class="plcard">${T?`<p class="plt">${esc(T.t)}</p>${T.meta.length?`<p class="plm">${esc(T.meta.join(' · '))}</p>`:''}`:'<p class="plempty">Choose something above to see your event ↑</p>'}`
+  +`<div class="pldate"><span class="plk">When</span><select data-pldm aria-label="Exact date or month only"><option value="d"${PL.dm==='d'?' selected':''}>Date</option><option value="m"${PL.dm==='m'?' selected':''}>Month only</option></select>${PL.dm==='d'?`<input type="date" data-pld value="${PL.dv}" aria-label="Date">`:`<input type="month" data-plm value="${PL.mv}" aria-label="Month">`}</div>`
+  +`<div class="plbtns row-m"><button type="button" class="pill" data-x="aplreset">Reset</button><button type="button" class="pill solid" data-x="apladd"${T?'':' disabled'}>Add to Fun</button></div></div>`
+  +(PL.msg?`<p class="plok" role="status">${PL.msg}</p>`:'')}
+function plRender(){const b=$('plbody');if(!b)return;const f=document.activeElement,fk=f&&b.contains(f)?(f.dataset.pln?'[data-pln="'+f.dataset.pln+'"]':null):null;b.innerHTML=plBody();if(fk){const n=b.querySelector(fk);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
+function plOpen(on){const s=$('plsh');PL.open=on;s.classList.toggle('open',on);$('pltab').setAttribute('aria-expanded',on);$('pltab').innerHTML=on?'Close the planner <i aria-hidden="true">↓</i>':'<i aria-hidden="true">✦</i> Plan an activity';if(on){PL.msg='';plRender()}}
+/* shown only on Enjoyment; leaving the page closes it */
+function plVis(on){const s=$('plsh');if(!s)return;s.hidden=!on;document.body.classList.toggle('plon',on);if(!on&&PL.open)plOpen(false);else if(on&&PL.open)plRender()}
+function plNextDay(i){const n=new Date(today()+'T00:00'),wd=(n.getDay()+6)%7;return keyOf(addDays(n,(i-wd+7)%7))}
+function aplClick(n,ds){const x=X();
+ if(n==='apltab'){plOpen(!PL.open);return}
+ if(n==='aplpick'){if(ds.k==='a')PL.a=PL.a===ds.l?null:ds.l;else if(ds.l==='Just me')PL.p=PL.p.includes('Just me')?[]:['Just me'];else{PL.p=PL.p.filter(l=>l!=='Just me');PL.p=PL.p.includes(ds.l)?PL.p.filter(l=>l!==ds.l):PL.p.concat(ds.l)}}
+ else if(n==='aplday'){PL.day=PL.day===ds.v?'':ds.v;if(PL.day&&PL.dm==='d')PL.dv=plNextDay(PLDAY.indexOf(PL.day))}
+ else if(n==='apltod')PL.tod=PL.tod===ds.v?'':ds.v;
+ else if(n==='aplemo')PL.pick=PL.pick===ds.k?'':ds.k;
+ else if(n==='aplset'){PL[ds.k==='a'?'ea':'ep']=ds.e;PL.pick=''}
+ else if(n==='aplnew'){const k=ds.k,t=(k==='a'?PL.ta:PL.tp).trim();if(!t){const i=document.querySelector(`[data-pln="${k}"]`);if(i)i.focus();return}
+  const L=k==='a'?(x.pla=x.pla||[]):(x.plp=x.plp||[]),all=(k==='a'?plAct():plPpl()).map(z=>z.l.toLowerCase());
+  if(!all.includes(t.toLowerCase()))L.push({e:(k==='a'?PL.ea:PL.ep)||plEmo(k,t),l:t});
+  const l=(k==='a'?plAct():plPpl()).find(z=>z.l.toLowerCase()===t.toLowerCase()).l;if(k==='a')PL.a=l;else if(!PL.p.includes(l))PL.p=PL.p.filter(q=>q!=='Just me').concat(l);
+  if(k==='a'){PL.ta='';PL.ea=''}else{PL.tp='';PL.ep=''}PL.pick='';PL.msg='';save();plRender();const i=document.querySelector(`[data-pln="${k}"]`);if(i)i.focus();return}
+ else if(n==='apldel'){const k=ds.k,L=k==='a'?(x.pla||[]):(x.plp||[]),z=L.find(q=>q.l===ds.l);if(!z)return;
+  askDel(z.e+' '+z.l,()=>{L.splice(L.indexOf(z),1);if(k==='a'&&PL.a===z.l)PL.a=null;PL.p=PL.p.filter(l=>l!==z.l)});return}
+ else if(n==='aplreset'){PL={...PL,a:null,p:[],day:'',tod:'',dv:'',mv:'',msg:''}}
+ else if(n==='apladd'){const T=plTitle();if(!T)return;const d=PL.dm==='m'?PL.mv:PL.dv;if(PL.dm==='m'&&d&&!isMo(d))return;
+  LST('fun_a').push({t:T.full,d:d||''});PL={...PL,a:null,p:[],day:'',tod:'',dv:'',mv:'',msg:`✓ Added to Fun › Activities${d?' for '+fmD(d):''}`};save();render();return}
+ PL.msg='';plRender()}
 function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true,rep:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true,rep:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true,rep:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true,rep:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
 /* --- Shell --- */
 const curSub=s=>{const L=SUBS[s.tab]||[];return L.some(q=>q[0]===s.sub)?s.sub:(L[0]||[''])[0]};
@@ -1655,7 +1737,7 @@ $('subtabs').innerHTML=(SUBS[s.tab]||[]).map(([id,l])=>`<button class="stab ${su
 document.querySelectorAll('.lf').forEach(g=>g.classList.toggle('on',g.dataset.t===s.tab));
 $('ov-week').hidden=true;$('ov-prog').hidden=!(s.tab==='overview'&&sub==='progress');document.body.dataset.view=s.tab==='overview'?sub:'';
 $('ovx').innerHTML=s.tab==='overview'?(sub==='today'?tToday():sub==='cal'?tCal():sub==='week'?tWeek():sub==='goals'?tGoals():sub==='progress'?ovx('p'):''):'';
-$('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.tab==='belonging'?(sub==='self'?tSelf():tRel()):s.tab==='rhythm'?(sub==='work'?tWork():tEnjoy()):''}
+$('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.tab==='belonging'?(sub==='self'?tSelf():tRel()):s.tab==='rhythm'?(sub==='work'?tWork():tEnjoy()):'';plVis(s.tab==='rhythm'&&sub!=='work')}
 /* --- Reminders & calendar --- */
 const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Event',fun_a:'Activity',carcheck:'Car',bday:'Birthday'};
 const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'tomorrow':`in ${d} days`;
@@ -1995,6 +2077,7 @@ if(n==='remgoals'){if(ds.k==='year'){GY=null;jumpTo({t:'overview',s:'goals',j:'g
 if(n==='remcms'){const v=cmsV(),k=ds.k||t,d=new Date(k+'T00:00');v.y=d.getFullYear();v.m=d.getMonth();v.sel=k;v.b='all';jumpTo({t:'rhythm',s:'work',j:'cmsday'});return}
 if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
 if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
+if(n.startsWith('apl')){aplClick(n,ds);return}
 if(n==='yw'){YWSEL=+ds.i;render();if(ds.w&&innerWidth<=700){const p=document.querySelector('.ywp');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}return}
 if(n.startsWith('wg')){if(wgClick(n,ds,b)!==false){save();render()}return}
 if(n.startsWith('cms')){if(cmsClick(n,ds,b)!==false){save();render()}return}
