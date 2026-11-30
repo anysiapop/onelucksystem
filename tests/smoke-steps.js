@@ -107,13 +107,29 @@ module.exports = async function steps(mode, creds) {
     return has() || 'FAIL Bring back did not show it';
   });
 
-  await step('reminders: "This week" is folded while Today has items, and stays open once opened', async () => {
-    const wk = () => secOf(/^Reminders/).querySelector('details[data-rg="This week"]');
-    if (!wk()) return 'FAIL This week is not folded';
-    if (wk().open) return 'FAIL This week starts open';
-    wk().open = true; await wait(50); render(); await wait(50);
-    const ok = wk().open; wk().open = false; await wait(50);
-    return ok || 'FAIL it closed again after a tap';
+  await step('reminders: "This week" is always open; only Later folds, and stays open once opened', async () => {
+    const r = () => secOf(/^Reminders/);
+    if (r().querySelector('details[data-rg="This week"]')) return 'FAIL This week is folded';
+    const lt = () => r().querySelector('details[data-rg="Later"]'); if (!lt()) return 'no Later group today (fold not checked)';
+    lt().open = true; await wait(50); render(); await wait(50);
+    const ok = lt().open; lt().open = false; await wait(50);
+    return ok || 'FAIL Later closed again after a tap';
+  });
+
+  await step('Today card: Pilates, routine items and work hours are done right on the card', async () => {
+    await go('overview', 'today');
+    const card = () => secOf(/^Today$/); if (!card()) return 'FAIL no Today card';
+    const p = card().querySelector('[data-x="ptick"]');
+    if (p) { const was = !!(bdy(t) || {}).pilates; p.click(); await wait(100); if (!!(bdy(t) || {}).pilates === was) return 'FAIL Pilates did not tick'; card().querySelector('[data-x="ptick"]').click(); await wait(100); }
+    const it = card().querySelector('.rchip [data-x="rtk"][data-t="night"]'); if (!it) return 'FAIL no night routine items on the card';
+    const name = it.dataset.it, before = !!((X().d[t] || {}).night || {})[name]; it.click(); await wait(100);
+    if (!!((X().d[t] || {}).night || {})[name] === before) return 'FAIL routine item did not tick';
+    const allWas = rtDone(X().d[t] || {}, 'night'); card().querySelector('[data-x="rtall"][data-t="night"]').click(); await wait(100);
+    if (rtDone(X().d[t] || {}, 'night') === allWas) return 'FAIL the box did not tick or clear the whole routine';
+    if (!allWas) { card().querySelector('[data-x="rtall"][data-t="night"]').click(); await wait(100); if (Object.values((X().d[t] || {}).night || {}).some(Boolean)) return 'FAIL the box did not clear the routine'; }
+    const w = card().querySelector('[data-xc="dwork"]'); if (!w) return 'FAIL no work hours on the card';
+    w.value = '4.5'; w.dispatchEvent(new Event('change', { bubbles: true })); await wait(100);
+    return (X().d[t] || {}).work === 270 || 'FAIL work hours not saved (' + (X().d[t] || {}).work + ')';
   });
 
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
@@ -136,9 +152,13 @@ module.exports = async function steps(mode, creds) {
   });
 
   await step('saving: changes reach the server', async () => {
-    save(); await until(() => false, 1500);
-    const rows = await fetch('/__rows?data=1').then(r => r.json()), core = rows.find(r => r.period === 'core');
-    return (core && JSON.stringify(core.data).includes('Smoke test goal')) || 'FAIL the core row on the server does not have the new goal';
+    save(); const t0 = Date.now();
+    while (Date.now() - t0 < 10000) {
+      const rows = await fetch('/__rows?data=1').then(r => r.json()), core = rows.find(r => r.period === 'core');
+      if (core && JSON.stringify(core.data).includes('Smoke test goal')) return `saved in ${((Date.now() - t0) / 1000).toFixed(1)} s`;
+      await wait(250);
+    }
+    return 'FAIL the core row on the server still does not have the new goal after 10 s';
   });
 
   return R;

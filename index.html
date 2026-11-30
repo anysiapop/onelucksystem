@@ -228,7 +228,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .lvd{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}.lvc em{display:block;font-style:normal;font-size:12.5px;margin-top:6px;color:var(--burg)}.lvc.todo em{color:var(--mute)}
 @media(max-width:700px){.lvgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lvc{padding:10px 8px 12px}.lvc b{font-size:18px}}
 .lvrw{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12px;color:var(--mute)}.lvrw input{width:100%}.lvr{display:block;font-size:12.5px;margin-top:6px}.lvc .qlink{margin-top:6px}
-.lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
+.lchip{cursor:default}.rchip{cursor:default}.rchip>.rtcs{flex-basis:100%;margin:2px 0 0 30px}.chip button.box{padding:0;font:inherit;font-size:12px;background:none;cursor:pointer}.chip.on button.box{background:var(--red)}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
 .rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}.rqcol{flex:1 1 340px;min-width:0;display:flex;flex-direction:column}.rqcol>.xs+.xs{margin-top:0}
 
@@ -409,7 +409,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.23';
+const APP_VERSION='2026.11.30.24';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1372,9 +1372,13 @@ function dayEdit(k){const y=k.slice(0,4);if(Sync.ready&&!Sync.isLoaded(y))return
   +`<p class="mut">“Didn’t” fills a must in without doing it. Morning &amp; night, Movement, and Work’s hours and note also show this day; the rest of the app stays on today.</p>`,'','data-jump="tday"')}
 function glanceHtml(all){const t=today(),pd=[1,3,5].includes(new Date().getDay()),R3=['Morning','Night','Work'],ch=all.filter(c=>!(c[0]==='Pilates'&&!pd)),done=ch.filter(c=>c[2]).length,n=(bdy(t)||{}).water||0;
 const lu=lunchChip(t),tot=ch.length+(lu?1:0),dn=done+(lu&&lu.done?1:0);
-/* each chip opens the exact item it stands for; steps are typed right here (the same number as Health › Movement, saved and synced) */
+/* everything is done right on the card: Pilates and Fish oil tick on a tap, routine items tick one by one (the box ticks or clears them all),
+   steps and work hours are typed here (the same numbers as Health › Movement and Work, saved and synced) */
 const JT={Pilates:'pilates',Morning:'rt:morning',Night:'rt:night',Work:'work'},st=(X().d[t]||{}).steps||0;
 const h=c=>c[0]==='Steps'?`<div class="chip schip ${c[2]?'on':''}"><i class="box">✓</i><b>Steps</b><input type="number" min="0" step="1" inputmode="numeric" data-xc="steps" value="${st||''}" placeholder="steps today" aria-label="Steps today"><span>${c[1]}</span></div>`
+ :c[0]==='Pilates'?`<button class="chip ${c[2]?'on':''}" data-x="ptick" data-d="${t}" aria-pressed="${!!c[2]}"><i class="box">✓</i><b>Pilates</b><span>${c[1]}</span></button>`
+ :(c[0]==='Morning'||c[0]==='Night')&&rtList(X().d[t]||{},c[0].toLowerCase()).length?`<div class="chip rchip ${c[2]?'on':''}"><button class="box" data-x="rtall" data-t="${c[0].toLowerCase()}" data-d="${t}" aria-label="${c[2]?'Clear':'Tick'} all of the ${c[0].toLowerCase()} routine">✓</button><b>${c[0]}</b><span>${c[1]}</span>${rtChips(t,c[0].toLowerCase())}</div>`
+ :c[0]==='Work'?`<div class="chip schip ${c[2]?'on':''}"><i class="box">✓</i><b>Work</b><input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${t}" value="${(X().d[t]||{}).work?+(((X().d[t]||{}).work)/60).toFixed(2):''}" placeholder="hours today" aria-label="Hours worked today"><span>${c[1]}</span></div>`
  :c[0]==='Water'?`<div class="chip wchip ${c[2]?'on':''}"><i class="box">✓</i><b>Water</b><div class="gl">${Array.from({length:Math.max(4,n)},(_,k)=>`<button class="glass ${k<n?'on':''}" data-x="wset" data-n="${k+1}" aria-label="Bottle ${k+1}"></button>`).join('')}<button class="mini" data-x="wplus" aria-label="Add a bottle">+</button></div><span>${n} / 4 bottles</span></div>`:`<button class="chip ${c[2]?'on':''}" data-x="${c[5]||(JT[c[0]]?'jump':'go')}"${JT[c[0]]&&!c[5]?` data-j="${JT[c[0]]}"`:''} data-t="${c[3]}" data-s="${c[4]}"><i class="box">✓</i><b>${c[0]}</b><span>${c[1]}</span></button>`;
 return sec('Today',`${vwrapToday(`<p class="sumline"><b>${dn} of ${tot}</b> done</p>`)}<h4>Body</h4><div class="chips">${ch.filter(c=>!R3.includes(c[0])).map(h).join('')}${lu?lu.html:''}</div><h4>Routines</h4><div class="chips">${ch.filter(c=>R3.includes(c[0])).map(h).join('')}</div>`)}
 function tWeek(){const x=X(),t=today(),ks=[0,1,2,3,4,5,6].map(i=>keyOf(addDays(cur,i))),DN=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],w=wk(cur),md=w.meal,dd=k=>x.d[k]||{},bb=k=>bdy(k)||{};
@@ -1645,7 +1649,7 @@ const rk=r=>r.a?r.a.join(':'):r.j||(r.x||'')+':'+(r.k||''),sz=(X().snz&&X().snz.
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
 const row=r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??(r.d?whenTxt(r.d):""))?`<em>${esc(r.w??(r.d?whenTxt(r.d):""))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.d<=0?`<button class="mini wide rsnz" data-x="remsnz" data-k="${esc(rk(r))}" title="Hide until tomorrow">Not today</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}"${r.k?` data-k="${r.k}"`:''}>Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`;
  const G=[['Today',R.filter(r=>r.d<=0)],['This week',R.filter(r=>r.d>0&&r.d<=7)],['Later',R.filter(r=>r.d>7)]].filter(g=>g[1].length);
- const fold=h=>h==='Later'||(h==='This week'&&G[0][0]==='Today'),grp=([h,L])=>fold(h)?`<details class="rgrp" data-rg="${h}"${G.length===1||RGOPEN[h]?' open':''}><summary class="rgh">${h} <span>${L.length}</span></summary>${L.map(row).join('')}</details>`:`<div class="rgrp"><h4 class="rgh">${h} <span>${L.length}</span></h4>${L.map(row).join('')}</div>`;
+ const fold=h=>h==='Later',grp=([h,L])=>fold(h)?`<details class="rgrp" data-rg="${h}"${G.length===1||RGOPEN[h]?' open':''}><summary class="rgh">${h} <span>${L.length}</span></summary>${L.map(row).join('')}</details>`:`<div class="rgrp"><h4 class="rgh">${h} <span>${L.length}</span></h4>${L.map(row).join('')}</div>`;
 return sec('Reminders',`${vibeHtml('reminders')}<div class="rvl">${R.length?G.map(grp).join(''):hid.length?'':'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}${hid.length?`<p class="mut rsnzl">Not today: ${hid.map(r=>esc(r.t)).join(', ')} <button class="qlink" data-x="remback">Bring back</button></p>`:''}</div>`,'rvsec')}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
@@ -1943,6 +1947,7 @@ if(n==='mvclear'){MV[ds.k]=null;render();return}
 if(n==='ptick'){const k=ds.d||t,q=bdy(k,true);if(q){q.pilates=!q.pilates;const d=D(k);if(q.pilates){if(d.no)delete d.no.pil;delete d.pwhy}}}
 else if(n==='neck'){const d=D(t);d.neck=!d.neck}
 else if(n==='mtick'){const w=wk(mondayOf(new Date())),q=w.d[w.meal];q.meal=!q.meal}
+else if(n==='rtall'){const k=ds.d||t,d=D(k),L=rtList(d,ds.t),c=d[ds.t]=d[ds.t]||{},all=L.length&&L.every(i=>c[i]);L.forEach(i=>c[i]=!all)}
 else if(n==='rtk'){const d=D(ds.d||t),it=ds.it!=null?ds.it:x_.rt[ds.t][+ds.i];d[ds.t]=d[ds.t]||{};d[ds.t][it]=!d[ds.t][it]}
 else if(n==='rdel'){const it=x_.rt[ds.t][+ds.i];askDel(it,[{l:ds.d&&ds.d<t?'Only '+dShort(ds.d):'Only today',fn:()=>{const d=D(ds.d||t);d.rth=d.rth||{};const h=d.rth[ds.t]=d.rth[ds.t]||[];if(!h.includes(it))h.push(it)}},{l:'Delete forever',fn:()=>{x_.rt[ds.t].splice(+ds.i,1)}}]);return}
 else if(n==='rtback'){const d=D(ds.d||t);if(d.rth){delete d.rth[ds.t];if(!Object.keys(d.rth).length)delete d.rth}}
