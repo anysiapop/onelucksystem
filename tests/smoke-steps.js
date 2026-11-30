@@ -159,6 +159,23 @@ module.exports = async function steps(mode, creds) {
     return !secOf(/^Cycle$/) || 'FAIL Cycle still in Self';
   });
 
+  await step('Year: the Year Wheel above the year goals, no month goals', async () => {
+    await go('overview', 'goals');
+    if (SUBS.overview.find(z => z[0] === 'goals')[1] !== 'Year') return 'FAIL the tab is not called Year';
+    if (qa('.ywseg').length !== 12) return 'FAIL the wheel does not have 12 months';
+    const cur = q('.ywseg[aria-current="true"]'); if (!cur || cur.dataset.i !== '10') return 'FAIL November is not the month on show';
+    if (!/The Second Getaway/.test(q('.ywt').textContent) || !q('.ywnow')) return 'FAIL panel does not show this month';
+    q('.ywseg[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(100);
+    if (!/The Festivity/.test(q('.ywt').textContent) || q('.ywnow')) return 'FAIL tapping January did not show it';
+    [...qa('.ywnav [data-x="yw"]')].find(b => /Back to/.test(b.textContent)).click(); await wait(100);
+    if (!/The Second Getaway/.test(q('.ywt').textContent)) return 'FAIL Back to November did not work';
+    if (secOf(/Goals for the month/)) return 'FAIL month goals still shown';
+    if (!secOf(/Goals for the year/)) return 'FAIL no year goals';
+    const secs = qa('section').filter(s => s.offsetParent), wi = secs.findIndex(s => s.dataset.jump === 'yearwheel'), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent));
+    if (!(wi >= 0 && wi < gi)) return 'FAIL the wheel is not above the year goals';
+    return reportModel(MP()).blocks.some(b => b.h === 'The Year Wheel' && /Second Getaway/.test(b.text)) || 'FAIL the wheel month is not in the report';
+  });
+
   await step('quotes: 6 per page with a pager', async () => {
     const L = X().quotes = X().quotes || []; for (let i = 0; i < 8; i++) L.push({ t: 'Smoke quote ' + i });
     await go('belonging', 'self');
