@@ -25,6 +25,12 @@ Images never pile up: whenever an image is replaced or removed, call `IMG.drop([
 5. **Commit per part, summarize briefly.** Never put a secret or `service_role` key in the repo. Only the public anon (publishable) key belongs in `index.html`.
 6. **Every ✕ deletes, after one "are you sure"** (`askDel`). Regular bills, expenses and subscriptions ask "only this month" (adds the month to `b.skip`) or "delete forever" (the item and all its months); a one-off just asks to delete. Routine items ask "only today" (`D(k).rth`, not counted that day) or forever; weekly care and appointment items ask "only this month" (`x.rec[id].skip`) or forever (`x.rec[id].off`; "Bring back" undoes either). Appointments (haircut, nails: `RECAP`, plus any added with `ap:1`) also carry a booked date in `x.rec[id].appt`. Care items added by hand live in `x.recx` (use `recAll()`, never the built-in `REC0` alone); "delete forever" on one of those removes it for good. Each checkup keeps the results of the last one in `c.note`. Skipping a habit uses "–", not ✕.
 
+## The check before every release
+
+Run `node tests/smoke.js` before every commit that changes `index.html` (Node 22+ and Edge or Chrome; nothing to install). It starts a fake Supabase (`tests/mock-server.js`, ports 5600/5655) with a made-up test user whose data sits in an old single `all` row (`tests/seed.js`), opens the app in a hidden browser with "today" set to 30 November 2026, signs in, checks the row split, clicks through the main flows at desktop size and every page at 375px (`tests/smoke-steps.js`), and exits 1 if anything failed. When a feature is added, add a step for it there. Only fake test values go in `tests/`, never real keys or data.
+
+`save()` does nothing to the sync state until `Sync.ready`: the one-time setup steps that run on the first screen after sign-in (`setTimeout(save)`) must never make an empty browser look newer than the server.
+
 ## Automatic updates (home-screen app)
 
 - `index.html` has `const APP_VERSION='…'`, and `version.json` holds `{"version":"…"}`. Both must always match in a commit.
