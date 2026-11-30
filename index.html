@@ -150,13 +150,13 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .dbback{font:inherit;font-size:12px;padding:2px 9px;margin-left:2px;border-radius:999px;border:1px solid var(--pink);background:var(--card);color:var(--burg);cursor:pointer}.dbs{display:none}.dbpick i{font-style:normal}
 .rtcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rtc{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.rtc.on{background:var(--burg);border-color:var(--burg);color:var(--card)}
 
-.wgcol{margin-top:14px}.wgcol h4{display:flex;align-items:center;gap:8px}.wgcol h4::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ss)}.wg-vs h4::before{background:var(--vs)}.wg-ed h4::before{background:var(--burg)}.wgnew{margin-top:8px}.wbht{display:block;margin-top:12px}.wbh{margin-top:8px}.wbh>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0 6px 10px;border-left:3px solid var(--ss);font-size:13.5px}.wbh>.wbh-vs{border-left-color:var(--vs)}.wbh>.wbh-ed{border-left-color:var(--burg)}.wbh b{font-weight:500}.wbh span{color:var(--mute)}@media(max-width:700px){.wbh>div{grid-template-columns:1fr 1fr}.wbh b{grid-column:1/-1}}
+.wgcol{margin-top:14px}.wgcol h4{display:flex;align-items:center;gap:8px}.wgcol h4::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ss)}.wg-vs h4::before{background:var(--vs)}.wg-ed h4::before{background:var(--burg)}.wbht{display:block;margin-top:12px}.wbh{margin-top:8px}.wbh>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0 6px 10px;border-left:3px solid var(--ss);font-size:13.5px}.wbh>.wbh-vs{border-left-color:var(--vs)}.wbh>.wbh-ed{border-left-color:var(--burg)}.wbh b{font-weight:500}.wbh span{color:var(--mute)}@media(max-width:700px){.wbh>div{grid-template-columns:1fr 1fr}.wbh b{grid-column:1/-1}}
 .wg{padding:6px 0 10px;border-bottom:1px solid var(--line)}.wg .it{padding:4px 0}.wg .it b{font-weight:500}.wg .it em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.wg.soon .it em{color:var(--burg)}.wg.late .it em{color:var(--red)}
 .wgbar{padding-left:34px}.wgbar .bar{position:relative;height:6px;border-radius:3px;overflow:visible}.wgbar .bar i{display:block;height:100%;border-radius:3px;background:var(--ss)}.wg-vs .wgbar .bar i{background:var(--vs)}.wg-ed .wgbar .bar i{background:var(--burg)}
 .wgexp{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--ink);opacity:.45;border-radius:1px}
 .wgbar em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:4px}.wgp{color:var(--burg)}.wgp.bh{color:var(--red)}
-.wgst{margin:6px 0 0 34px}.wgsteps{padding-left:34px;margin-top:4px}.wgsteps .it{font-size:14px}
-.wgadd{flex-wrap:wrap;margin-top:10px}.addrow.wgadd>input[data-xe]{flex:1 1 100%}.wgby{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.addrow.wgadd [data-wgt]{flex:0 1 90px;min-width:76px}.addrow.wgadd [data-wgu]{flex:1 1 90px;min-width:76px}
+.wgsti .stmk{width:14px;height:14px;display:block;margin:auto}.wgsti.on{background:var(--pink);color:var(--burg)}.wgfoot{display:flex;justify-content:flex-end;margin-top:14px}.wgsteps{padding-left:34px;margin-top:4px}.wgsteps .it{font-size:14px}
+
 .qtabs{margin:2px 0 10px;flex-wrap:wrap}.qtabs .stab{white-space:nowrap}.qtabs .qn{font-size:11px;opacity:.6}@media(max-width:700px){.qtabs{gap:0}.qtabs .stab{padding:8px 9px;font-size:15px}}.qpg{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 4px;font-size:13px;color:var(--mute)}.qpg .mini:disabled{opacity:.35;cursor:default}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dnav input{width:auto;padding:4px 10px}.mini:disabled{opacity:.35;cursor:default}
 .dm{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.dm>span{flex:1;min-width:0}.dm b{font-weight:500}.dm em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.dm.open em{color:var(--red)}.dm.done b{color:var(--red)}
@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.7';
+const APP_VERSION='2026.11.30.8';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1399,7 +1399,8 @@ return sec(`Week · ${fm(ks[0])} – ${fm(ks[6])}`,`<div class="wscroll"><div cl
 /* Work goals (Expansion, where Recaps used to be): the next goals for each business, each with a deadline (days left), its progress and a pace marker.
    x.wg = [{id, b:'ss'|'vs', t, from:'YYYY-MM-DD' (when added), by:'YYYY-MM-DD' (deadline, optional), tgt, unit, cur (a number goal),
    st:[{t, dn:1}] (steps), done:'YYYY-MM-DD'}]. Progress = cur/tgt, or steps done; the pace marker is where an even pace from "from" to "by" would be today. */
-let WGOPEN='',WGADD='';
+let WGOPEN='';
+const STEPMK='<svg class="stmk" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M2 4l1.2 1.2L5.5 3M2 10l1.2 1.2L5.5 9M8 4.2h6M8 10.2h6"/></svg>';
 const WGB={ss:'Spark & Spice',vs:'Vinstreet',ed:'Education'};
 /* once: the old Businesses & learning next steps (lists biz_ss, biz_vs, edu) become work goals */
 function wgMig(){const x=X();if(x.wgmig)return;x.wgmig=1;const L=x.wg=x.wg||[],t=today();
@@ -1415,20 +1416,20 @@ function wgStat(g){const t=today(),st=g.st||[],sd=st.filter(s=>s.dn).length;let 
   const tot=wgDays(g.from||t,g.by);if(tot>0&&(g.tgt>0||st.length)){exp=Math.max(0,Math.min(100,wgDays(g.from||t,t)/tot*100));pace=p>=exp-2?'on track':'behind'}}
  return{p,txt,left,cls,exp,pace}}
 function wgRow(g){const s=wgStat(g),open=WGOPEN===g.id,st=g.st||[];
- return `<div class="wg ${g.done?'dn':''} ${s.cls}" data-jump="wg:${g.id}"><div class="it ${g.done?'on':''}"><button class="tk" data-x="wgdone" data-id="${g.id}" aria-label="${g.done?'Not reached yet':'Mark reached'}"><i class="box">✓</i></button><span><b>${esc(g.t)}</b><em>${g.by&&!g.done?'by '+fm(g.by)+' · ':''}${s.left}</em></span>${g.tgt>0&&!g.done?`<button class="mini wide" data-x="wgprog" data-id="${g.id}" aria-label="Add progress to ${esc(g.t)}">+ Add</button>`:''}<button class="mini" data-x="wgedit" data-id="${g.id}" aria-label="Edit">✎</button><button class="mini" data-x="wgdel" data-id="${g.id}" aria-label="Delete">✕</button></div>`
+ return `<div class="wg ${g.done?'dn':''} ${s.cls}" data-jump="wg:${g.id}"><div class="it ${g.done?'on':''}"><button class="tk" data-x="wgdone" data-id="${g.id}" aria-label="${g.done?'Not reached yet':'Mark reached'}"><i class="box">✓</i></button><span><b>${esc(g.t)}</b><em>${g.by&&!g.done?'by '+fm(g.by)+' · ':''}${s.left}</em></span>${g.tgt>0&&!g.done?`<button class="mini wide" data-x="wgprog" data-id="${g.id}" aria-label="Add progress to ${esc(g.t)}">+ Add</button>`:''}${g.done?'':`<button class="mini wgsti${open?' on':''}" data-x="wgopen" data-id="${g.id}" aria-expanded="${open}" aria-label="${open?'Hide the steps':st.length?`Steps, ${st.filter(q=>q.dn).length} of ${st.length} done`:'Break it into steps'}" title="Steps">${STEPMK}</button>`}<button class="mini" data-x="wgedit" data-id="${g.id}" aria-label="Edit">✎</button><button class="mini" data-x="wgdel" data-id="${g.id}" aria-label="Delete">✕</button></div>`
   +(g.tgt>0||st.length||g.done?`<div class="wgbar"><div class="bar"><i style="width:${s.p}%"></i>${s.exp!==null&&!g.done?`<b class="wgexp" style="left:${s.exp}%" title="An even pace would be here today"></b>`:''}</div><em>${s.txt?s.txt+' · ':''}${Math.round(s.p)}%${s.pace?` · <span class="wgp${s.pace==='behind'?' bh':''}">${s.pace}</span>`:''}</em></div>`:'')
-  +(g.done?'':`<button class="qlink wgst" data-x="wgopen" data-id="${g.id}" aria-expanded="${open}">${open?'Hide the steps':st.length?`Steps (${st.filter(q=>q.dn).length} of ${st.length})`:'+ Break it into steps'}</button>`)
   +(open&&!g.done?`<div class="wgsteps">${st.map((q,i)=>`<div class="it ${q.dn?'on':''}"><button class="tk" data-x="wgstk" data-id="${g.id}" data-i="${i}" aria-label="Step done"><i class="box">✓</i></button><span>${esc(q.t)}</span><button class="mini" data-x="wgstdel" data-id="${g.id}" data-i="${i}" aria-label="Remove step">✕</button></div>`).join('')}<div class="addrow"><input data-xe="wgstep" data-id="${g.id}" placeholder="A step… (Enter to add)" aria-label="New step"></div></div>`:'')+'</div>'}
 function wgSec(){wgMig();const L=wgL(),t=today();
  const col=(b,l)=>{const A=L.filter(g=>g.b===b),on=A.filter(g=>!g.done).sort((a,c)=>(c.by===t)-(a.by===t)||((a.by||'9999')<(c.by||'9999')?-1:(a.by||'9999')>(c.by||'9999')?1:0)),dn=A.filter(g=>g.done).sort((a,c)=>a.done<c.done?1:-1);
   return `<div class="wgcol wg-${b}"><h4>${l}</h4>${on.map(wgRow).join('')||'<p class="mut">No goal yet. What’s next?</p>'}${dn.length?`<details class="qarch"><summary>Reached (${dn.length})</summary>${dn.map(wgRow).join('')}</details>`:''}`
-   +(WGADD===b?`<div class="addrow wgadd"><input data-xe="wgadd" data-b="${b}" placeholder="Next goal for ${l}…" aria-label="New goal for ${l}"><label class="wgby">by <input type="date" data-wgby min="${t}" aria-label="Deadline (optional)"></label><input type="number" min="0" step="any" inputmode="decimal" data-wgt placeholder="target" aria-label="Target, a number (optional)"><input data-wgu placeholder="unit" aria-label="Unit (optional)"><button class="pill solid" data-x="wgaddb" data-b="${b}">Add</button><button class="pill" data-x="wgform" data-b="">Cancel</button></div>`:`<button class="qlink wgnew" data-x="wgform" data-b="${b}">+ Add a goal</button>`)+'</div>'};
- return sec('Work goals',Object.entries(WGB).map(([b,l])=>col(b,l)).join(''),'','data-jump="wgoals"')}
-function wgNew(row,v,b){const q=s=>row.querySelector(s),by=(q('[data-wgby]')||{}).value||'',tg=gNum((q('[data-wgt]')||{}).value),u=((q('[data-wgu]')||{}).value||'').trim();
- const g={id:'w'+Date.now().toString(36),b,t:v,from:today()};if(by&&okDay(by))g.by=by;if(tg>0){g.tgt=tg;g.cur=0;if(u)g.unit=u}wgL().push(g);return true}
+
+   +'</div>'};
+ return sec('Work goals',Object.entries(WGB).map(([b,l])=>col(b,l)).join('')+'<div class="wgfoot"><button class="pill" data-x="wgaddb">Add</button></div>','','data-jump="wgoals"')}
+/* the Add button: a dialog asks for whom (Spark & Spice, Vinstreet, Education), the goal, a deadline, and a target with its unit (all optional but the goal) */
+function wgNew(){editOpen('The goal, a deadline (optional), and which business it is for','',(v,d,ex)=>{const b=WGB[ex.b]?ex.b:'ss',g={id:'w'+Date.now().toString(36),b,t:v,from:today()},tg=gNum(ex.tgt),u=(ex.unit||'').trim();if(d&&okDay(d))g.by=d;if(tg>0){g.tgt=tg;g.cur=0;if(u)g.unit=u}wgL().push(g)},'',
+ [{k:'b',l:'For',type:'select',opts:Object.entries(WGB),v:'ss'},{k:'tgt',l:'Target, a number (optional)',type:'number',min:0,v:'',ph:'10'},{k:'unit',l:'Unit',v:'',ph:'clients, MKD, posts…'}],{title:'New goal'});$('etext').placeholder='The goal…'}
 function wgClick(n,ds,b){const L=wgL(),g=ds.id?L.find(q=>q.id===ds.id):null;
- if(n==='wgform'){WGADD=ds.b||'';render();const i=WGADD&&document.querySelector(`[data-xe="wgadd"][data-b="${WGADD}"]`);if(i)i.focus();return false}
- if(n==='wgaddb'){const row=b.closest('.addrow'),i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return false}wgNew(row,v,ds.b);WGADD='';return}
+ if(n==='wgaddb'){wgNew();return false}
  if(!g)return false;
  if(n==='wgdone'){if(g.done)delete g.done;else g.done=today();if(WGOPEN===g.id)WGOPEN=''}
  else if(n==='wgopen'){WGOPEN=WGOPEN===g.id?'':g.id;render();if(WGOPEN){const i=document.querySelector(`[data-xe="wgstep"][data-id="${g.id}"]`);if(i)i.focus()}return false}
@@ -1648,7 +1649,7 @@ let epend=null;
 /* ext: optional extra fields [{k,l (label),v,type,min,max,ph}]; their values reach cb as a third argument. cb may return false to keep the dialog open. */
 /* o.month: the date can also be "month only" (YYYY-MM) */
 function editOpen(label,val,cb,date,ext,o){epend={cb,move:o&&o.move?o.move.fn:null};$('el').textContent=label;const mo=date!==undefined&&!!(o&&o.month),isM=mo&&isMo(date);
- $('edmode').hidden=!mo;$('edmode').value=isM?'m':'d';$('edate').hidden=date===undefined||isM;$('edate').value=isM?'':(date||'');$('emonth').hidden=!isM;$('emonth').value=isM?date:'';$('etext').value=val;
+ $('edmode').hidden=!mo;$('edmode').value=isM?'m':'d';$('edate').hidden=date===undefined||isM;$('edate').value=isM?'':(date||'');$('emonth').hidden=!isM;$('emonth').value=isM?date:'';$('etext').value=val;$('etext').placeholder='';$('eq').textContent=(o&&o.title)||'Edit';
  $('eext').innerHTML=(ext||[]).map(f=>`<label${f.when?` data-when="${f.when}"`:''}>${esc(f.l)}${f.type==='select'?`<select data-ek="${f.k}">${f.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(f.v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ek="${f.k}" type="${f.type||'text'}" value="${esc(f.v??'')}"${f.min!=null?` min="${f.min}"`:''}${f.max!=null?` max="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.type==='number'?' step="any" inputmode="decimal"':''}>`}</label>`).join('')
   +(o&&o.move?`<button type="button" class="pill emove" id="emove">${esc(o.move.l)}</button>`:'');eWhen();
  $('edlg').hidden=false;$('etext').focus();$('etext').select()}
@@ -2008,7 +2009,6 @@ else return;save();render()});
 document.addEventListener('keydown',e=>{const el=e.target,ds=el.dataset||{};
 if(e.key==='Enter'&&ds.xe){const n=ds.xe,x_=X(),v=el.value.trim(),t=today();if(!v)return;const row=el.parentElement,dt=(row.querySelector('input[type=date]')||{}).value;
 if(n==='recadd'){if(!recNew(row,v,!!ds.ap))return;save();render();return}
-if(n==='wgadd'){wgNew(row.closest('.addrow'),v,ds.b);WGADD='';save();render();return}
 if(n==='wgstep'){const g=wgL().find(q=>q.id===ds.id);if(g){(g.st=g.st||[]).push({t:v});save();render();const i=document.querySelector(`[data-xe="wgstep"][data-id="${g.id}"]`);if(i)i.focus()}return}
 if(n==='cmsadd'||n==='cmsbank'){cmsAdd(row,v,n==='cmsbank');save();render();const i=document.querySelector(`[data-xe="${n}"]`);if(i)i.focus();return}
 if(n==='ladd'){const dv=rowDate(row),rp=(row.querySelector('[data-rp]')||{}).value||'',mo=(row.querySelector('[data-dmode]')||{}).value==='m';if(dv===null||(rp&&!dv)){row.querySelector(mo?'[data-mon]':'input[type=date]').focus();return}LST(ds.k).push({t:v,d:dv,...(rp?{rp}:{})})}
