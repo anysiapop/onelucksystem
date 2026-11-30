@@ -382,6 +382,10 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 .abox .pill:disabled{opacity:.5;cursor:default}
 #amsg{min-height:1.5em;margin:14px 0 0}
 .fl.ck{color:var(--ink);cursor:pointer}.fl.ck input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.totop{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--burg);box-shadow:0 6px 18px rgba(74,18,32,.16);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s,transform .3s,visibility 0s .3s,bottom .3s}
+.totop.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s,bottom .3s}.totop svg{width:18px;height:18px}.totop:hover,.totop:focus-visible{border-color:var(--burg);background:var(--bg)}
+body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#updbar:not([hidden])) .totop{bottom:calc(64px + env(safe-area-inset-bottom,0px))}body.plon:has(#updbar:not([hidden])) .totop{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){.totop,.totop.on{transition:none}}
 .updbar{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;font:inherit;font-size:13px;color:var(--burg);background:var(--card);border:1px solid var(--burg);border-radius:20px;padding:8px 16px;box-shadow:0 4px 14px rgba(107,26,44,.15);cursor:pointer}.updbar[hidden]{display:none}.updbar:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .sync{text-align:center;font-size:11px;color:var(--mute);opacity:.75;margin:0;min-height:1.4em;letter-spacing:.03em}
 /* AI buttons ("Spice it up", weekly/monthly recap "Generate") are hidden until a Supabase Edge Function calls the Claude API. Delete this one line to bring them back. */
@@ -436,6 +440,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 <div class="foot"><button id="setbtn" class="gear" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button></div>
 <p class="sync" id="sync" aria-live="polite"></p>
 </div>
+<button id="totop" class="totop" type="button" aria-label="Back to the top" title="Back to the top" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2"/></svg></button>
 <button id="updbar" class="updbar" type="button" aria-live="polite" hidden>A new version is ready. Tap to refresh</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rq" hidden><div class="dbox"><h3 id="rq">Remove or skip this?</h3><p class="dq">“<span id="rl"></span>”</p><p class="mut" id="rhint">Fixing a mistake or changing your mind? Just remove it. Skipping something you planned? Say why.</p><div class="dbtn"><button id="rplain" class="pill solid">Just remove it</button><button id="rr" class="pill">I have a reasonable explanation</button><button id="rlazy" class="pill">I was lazy</button></div><div id="rbox" hidden><input id="rtext" placeholder="Type your explanation…" aria-label="Explanation"><button id="rsave" class="pill solid">Remove</button></div><button id="rcancel" class="plain">Keep it</button></div></div>
 <div id="cdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="cq" hidden><div class="dbox"><h3 id="cq">Delete this?</h3><p class="dq">“<span id="cl"></span>”</p><p class="mut" id="chint" hidden></p><div class="dbtn" id="cbtns"></div><button id="ccancel" class="plain">Cancel</button></div></div>
@@ -452,7 +457,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.33';
+const APP_VERSION='2026.11.30.34';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1389,6 +1394,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chdlg').hidden)
 /* the work goals summary closes with Escape or a tap outside it */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wgsdlg').hidden)$('wgsdlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PL.open&&$('cdlg').hidden){plOpen(false);$('pltab').focus()}});
+/* back to top: shows after about one screen of scrolling */
+{const b=$('totop'),f=()=>{const on=scrollY>Math.max(500,innerHeight*.8);if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.tabIndex=on?0:-1}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);
+ b.addEventListener('click',()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const t=document.querySelector('#tabs .tab.on');if(t)t.focus({preventScroll:true})})}
 $('plsh').addEventListener('input',e=>{const el=e.target,k=el.dataset.pln;if(!k)return;PL[k==='a'?'ta':'tp']=el.value;if(!PL[k==='a'?'ea':'ep']){const b=el.parentElement.querySelector('.plemo');if(b)b.textContent=plEmo(k,el.value)}});
 $('plsh').addEventListener('keydown',e=>{const k=e.target.dataset&&e.target.dataset.pln;if(k&&e.key==='Enter'){e.preventDefault();aplClick('aplnew',{k})}});
 $('plsh').addEventListener('change',e=>{const el=e.target,d=el.dataset;if('pldm'in d){PL.dm=el.value}else if('pld'in d){PL.dv=el.value;PL.day=el.value?PLDAY[(new Date(el.value+'T00:00').getDay()+6)%7]:PL.day}else if('plm'in d){PL.mv=el.value}else return;PL.msg='';plRender()});

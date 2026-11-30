@@ -52,6 +52,13 @@ module.exports = async function steps(mode, creds) {
     c('#pltab'); await wait(100);
     return !$('plsh').classList.contains('open') || 'FAIL the button did not close it';
   });
+  await step(`${mode}: back to top shows after scrolling and takes you up`, async () => {
+    await go('rhythm', 'work'); scrollTo(0, 0); await wait(150);
+    if ($('totop').classList.contains('on')) return 'FAIL shows at the top of the page';
+    const h = document.documentElement.scrollHeight - innerHeight; if (h < 600) return 'page too short to scroll (skipped)';
+    scrollTo(0, h); await wait(200); if (!$('totop').classList.contains('on')) return 'FAIL does not show after scrolling';
+    $('totop').click(); return (await until(() => scrollY < 5, 3000)) || `FAIL still at ${scrollY}px`;
+  });
   if (mode === 'phone') return R;
 
   await step('morning routine: a tick is saved for the day', async () => {
