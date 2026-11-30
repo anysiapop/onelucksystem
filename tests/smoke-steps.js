@@ -243,6 +243,17 @@ module.exports = async function steps(mode, creds) {
     return reportModel(MP()).blocks.some(b => b.h === 'Main goals' && b.items.includes('Enjoy life')) || 'FAIL Main goals not in the report';
   });
 
+  await step('Week: the week arrows sit in the Week card, above the grid, not in the header', async () => {
+    await go('overview', 'week');
+    if (q('.mast #prev,.mast #next')) return 'FAIL arrows still in the header';
+    const nav = q('.wknav'), grid = q('.wgrid'); if (!nav || !grid) return 'FAIL no arrows or no grid';
+    if (!(nav.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'FAIL arrows are not above the grid';
+    if (q('#now')) return 'FAIL "This week" shows while on this week';
+    const h0 = q('.wh').textContent; q('#next').click(); await wait(100);
+    const moved = q('.wh').textContent !== h0 && !!q('#now'); q('#now').click(); await wait(100);
+    return (moved && q('.wh').textContent === h0) || 'FAIL the arrows or This week did not move the week';
+  });
+
   await step('quotes: 6 per page with a pager', async () => {
     const L = X().quotes = X().quotes || []; for (let i = 0; i < 8; i++) L.push({ t: 'Smoke quote ' + i });
     await go('belonging', 'self');

@@ -4,6 +4,8 @@ Single-file app: everything lives in `index.html` (HTML, CSS and one inline scri
 
 Several devices or tabs can be open at once, so a save never just overwrites a row: `Sync.pull` first fetches rows another device saved since (compared by `updated_at`, kept in the meta as `rt`) and merges them with `merge3` (the base is the last synced copy, stored in localStorage under `<KEY>-base`). Keep it that way when touching saving or loading.
 
+Overview › Week has its arrows inside the Week card, just above the grid (`.wknav`, ids `prev` / `now` / `next`; "This week" only when another week is on show), not in the header.
+
 A round ↑ at the bottom right (`#totop`) appears after about a screen of scrolling and takes you back to the top; it moves up above the planner pill on Enjoyment and above the update banner.
 
 A small, quiet date chip at the top left of every page (`dayBar()`, `#daybar`; a thin pink line along the top while an earlier day is chosen) picks the day the daily things show and change: `tday()` (`TDAY`, in memory only; today unless an earlier day is chosen). Anything logged per day (routines, steps, pilates, work hours, the work note, the Today card) reads and writes `tday()`, not `today()`, and its controls carry `data-d`. On the Today card (`glanceHtml`) everything is done right on the card, without leaving the page: Pilates and Fish oil tick on a tap, morning and night routine items tick one by one (the circle ticks or clears the whole routine, `rtall`), and steps and work hours are typed there.

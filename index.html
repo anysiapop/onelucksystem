@@ -25,7 +25,7 @@ h1{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:c
 .nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px;font-size:15px}
 .nav button{background:none;border:1px solid var(--burg);color:var(--burg);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px}
 .nav button:hover{background:var(--pink2)}
-.nav .now{border-radius:20px;width:auto;padding:0 14px;font-family:Jost;font-size:13px}
+.wknav{justify-content:flex-start;gap:10px;margin:0 0 14px}.nav .now{border-radius:20px;width:auto;padding:0 14px;font-family:Jost;font-size:13px}
 .goals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
 .goal{border-top:1px solid var(--burg);padding-top:8px}
 .goal b{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:30px;color:var(--red)}
@@ -98,7 +98,7 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
 .dh{margin-bottom:18px;flex-wrap:wrap;gap:2px 10px}.tl{min-height:24px}
 .tag{font-family:'Bodoni Moda',serif;font-style:italic;color:var(--red);font-size:22px;margin:10px 0 0}
 .over{outline:2px dashed var(--red);outline-offset:-3px}
-body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{display:none}
+.mast .sub{display:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.cw{text-align:center;font-size:12px;color:var(--mute)}
 .cmhead .calh{width:auto;justify-content:flex-start;gap:12px;font-weight:500}.cmhead .calh>span{min-width:120px;text-align:center}
 .cmhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}.cmbs{display:flex;flex-wrap:wrap;gap:6px}.cmbs .pill{padding:6px 14px}
@@ -416,7 +416,6 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 <h1>The 1% Luck System</h1>
 <p class="tag">my lucky life, in practice</p>
 <p class="sub" id="sub"></p>
-<div class="nav"><button id="prev" aria-label="Previous week">←</button><button class="now" id="now">This week</button><button id="next" aria-label="Next week">→</button></div>
 </header>
 <section class="hero" id="hero"></section>
 <nav class="tabs" id="tabs" aria-label="Pillars"></nav>
@@ -457,7 +456,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.34';
+const APP_VERSION='2026.11.30.35';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1459,7 +1458,7 @@ const rows=[
 ['Spent',k=>vv(sp(k).length?Math.round(sp(k).reduce((s,e)=>s+e.a,0)):''),K=>mkd(x.exp.filter(e=>K.includes(e.d)).reduce((s,e)=>s+e.a,0))]];
 const head=`<span></span>${ks.map((k,i)=>`<span class="wh ${k===t?'today':''}">${DN[i]}<br>${+k.slice(8)}</span>`).join('')}<span class="wh">Week</span>`;
 const body=rows.map(r=>`<span class="wl">${r[0]}</span>${ks.map((k,i)=>r[1](k,i)).join('')}<span class="wt">${r[2](ks)}</span>`).join('');
-return sec(`Week · ${fm(ks[0])} – ${fm(ks[6])}`,`<div class="wscroll"><div class="wgrid">${head}${body}</div></div><label class="fl">Meal planning day <select data-xc="mealday" aria-label="Meal planning day">${DAYS.map((d,i)=>`<option value="${i}" ${i===md?'selected':''}>${d}</option>`).join('')}</select></label><p class="mut">Tap a circle to tick it. Steps, work and spending come from what you log in the other tabs.</p>`)}
+return sec(`Week · ${fm(ks[0])} – ${fm(ks[6])}`,`<div class="nav wknav"><button id="prev" aria-label="Previous week">←</button>${ks[0]===keyOf(thisMon())?'':'<button class="now" id="now">This week</button>'}<button id="next" aria-label="Next week">→</button></div><div class="wscroll"><div class="wgrid">${head}${body}</div></div><label class="fl">Meal planning day <select data-xc="mealday" aria-label="Meal planning day">${DAYS.map((d,i)=>`<option value="${i}" ${i===md?'selected':''}>${d}</option>`).join('')}</select></label><p class="mut">Tap a circle to tick it. Steps, work and spending come from what you log in the other tabs.</p>`)}
 /* Work goals (Expansion, where Recaps used to be): the next goals for each business, each with a deadline (days left), its progress and a pace marker.
    x.wg = [{id, b:'ss'|'vs', t, from:'YYYY-MM-DD' (when added), by:'YYYY-MM-DD' (deadline, optional), tgt, unit, cur (a number goal),
    st:[{t, dn:1}] (steps), done:'YYYY-MM-DD'}]. Progress = cur/tgt, or steps done; the pace marker is where an even pace from "from" to "by" would be today. */
