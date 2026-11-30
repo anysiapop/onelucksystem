@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.14';
+const APP_VERSION='2026.11.30.15';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1609,6 +1609,8 @@ billReminders(t).forEach(r=>R.push(r));
 /* Jimmy: in the last 3 days of the month, what he owes so far; in the first 3 days of the next, what is still open from before */
 {const left=dim-n.getDate(),first=n.getDate()<=3;if(left<=2||first){const L=jOpen().filter(q=>!first||q.M<MP()),a=L.reduce((s,q)=>s+q.a,0);
  if(a>0)R.push({d:first?0:left,t:`Jimmy owes you ${mkd(a)}`,w:`his part of ${L.length} paid ${L.length===1?'item':'items'}${first?' from last month':''} · settle up`,go:['stability','foundation'],j:L.some(q=>q.k==='bill')?'jimmy:bill':'jimmy:mex',mm:MP(),cls:'bill'})}}
+/* the last 3 days of the month: look back and plan the next one (Done hides it for this month: x.mplan) */
+if(dim-n.getDate()<=2&&X().mplan!==MP())R.push({d:dim-n.getDate(),t:'Monthly recap + plan new month',w:'look back at this month, then set next month’s goals',x:'remgoals',k:'month',a:['mplan','',''],lbl:'Done'});
 /* goals not reached yet: this month's in its last 5 days, this year's from 15 December */
 {const gl=(X().goals||[]).filter(g=>gNow(g)&&!g.done&&!(()=>{const q=gStat(g);return q.has&&q.cur>=q.tgt})()),mo=gl.filter(g=>g.h==='month'),yr=gl.filter(g=>g.h==='year'),left=dim-n.getDate();
  const gR=(L,h,d,per)=>{if(!L.length)return;const q=gStat(L[0]);R.push({d,t:L.length===1?`${per} goal: ${L[0].t}`:`${L.length} goals for ${per} not reached yet`,w:(L.length===1?(q.has?`${gFmt(q.cur)} / ${gFmt(q.tgt)}${q.unit?' '+q.unit:''} · `:'')+'not reached yet · ':L.map(g=>g.t).join(', ')+' · ')+(d===0?'last day':`${d} day${d===1?'':'s'} left`),x:'remgoals',k:h})};
@@ -1990,7 +1992,7 @@ else if(n==='subren'){const e=kRec('sub',ds.m)[ds.id];if(!e)return;e.paid=e.paid
 else if(n==='subaddb'){if(!subAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-sn]');if(q)q.focus();return}
 else if(n==='subedit'){subEdit(ds.id);return}
 else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];askDel(q.t,()=>{L.splice(L.indexOf(q),1)});return}
-else if(n==='rem'){if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
+else if(n==='rem'){if(ds.a==='mplan'){x_.mplan=MP()}else if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
 else if(n==='cday'){calS().sel=ds.d}
 else if(n==='cmo'){const c=calS();c.m+=+ds.n;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}
 else if(n==='tmr'){timerToggle()}
