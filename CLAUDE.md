@@ -4,7 +4,9 @@ Single-file app: everything lives in `index.html` (HTML, CSS and one inline scri
 
 Several devices or tabs can be open at once, so a save never just overwrites a row: `Sync.pull` first fetches rows another device saved since (compared by `updated_at`, kept in the meta as `rt`) and merges them with `merge3` (the base is the last synced copy, stored in localStorage under `<KEY>-base`). Keep it that way when touching saving or loading.
 
-A day bar pinned at the top of every page (`dayBar()`, `#daybar`) picks the day the daily things show and change: `tday()` (`TDAY`, in memory only; today unless an earlier day is chosen). Anything logged per day (routines, steps, pilates, work hours, the work note, the Today card) reads and writes `tday()`, not `today()`, and its controls carry `data-d`.
+A small, quiet date chip at the top left of every page (`dayBar()`, `#daybar`; a thin pink line along the top while an earlier day is chosen) picks the day the daily things show and change: `tday()` (`TDAY`, in memory only; today unless an earlier day is chosen). Anything logged per day (routines, steps, pilates, work hours, the work note, the Today card) reads and writes `tday()`, not `today()`, and its controls carry `data-d`.
+
+Work goals (Expansion, where Recaps used to be) live in `x.wg`: per business (`b`), a deadline `by`, progress from a target (`tgt`, `cur`, `unit`) or steps (`st`), `done` when reached.
 
 The content calendar (Expansion › Content calendar) keeps Instagram ideas for Spark & Spice and Vinstreet in `x.cms` (one-time by default, or regular with `rp`; status per day in `st`; no `d` = ideas bank). Its ✕ follows rule 6: a regular idea asks "only this day" (`sk`) or forever.
 
