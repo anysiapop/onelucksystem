@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.11';
+const APP_VERSION='2026.11.30.12';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1606,6 +1606,13 @@ billReminders(t).forEach(r=>R.push(r));
  else R.push({d,t:d?`${P.length} posts for tomorrow to prepare`:`${P.length} posts to publish today`,w:P.map(it=>it.t).join(', '),x:'remcms',k})});
 /* work goals with a deadline in the next week (or past it) */
 wgL().forEach(g=>{if(g.done||!g.by||!WGB[g.b])return;const d=dd(g.by),e=wgEst(g);if(d<=7)R.push({d,t:`${WGB[g.b]}: ${g.t}`,w:(d<0?whenTxt(d):'deadline '+whenTxt(d))+(e?` · ~${wgDd(e)} of work`:''),go:['rhythm','work'],j:'wg:'+g.id})});
+/* Jimmy: in the last 3 days of the month, what he owes so far; in the first 3 days of the next, what is still open from before */
+{const left=dim-n.getDate(),first=n.getDate()<=3;if(left<=2||first){const L=jOpen().filter(q=>!first||q.M<MP()),a=L.reduce((s,q)=>s+q.a,0);
+ if(a>0)R.push({d:first?0:left,t:`Jimmy owes you ${mkd(a)}`,w:`his part of ${L.length} paid ${L.length===1?'item':'items'}${first?' from last month':''} · settle up`,go:['stability','foundation'],j:L.some(q=>q.k==='bill')?'jimmy:bill':'jimmy:mex',mm:MP(),cls:'bill'})}}
+/* goals not reached yet: this month's in its last 5 days, this year's from 15 December */
+{const gl=(X().goals||[]).filter(g=>gNow(g)&&!g.done&&!(()=>{const q=gStat(g);return q.has&&q.cur>=q.tgt})()),mo=gl.filter(g=>g.h==='month'),yr=gl.filter(g=>g.h==='year'),left=dim-n.getDate();
+ const gR=(L,h,d,per)=>{if(!L.length)return;const q=gStat(L[0]);R.push({d,t:L.length===1?`${per} goal: ${L[0].t}`:`${L.length} goals for ${per} not reached yet`,w:(L.length===1?(q.has?`${gFmt(q.cur)} / ${gFmt(q.tgt)}${q.unit?' '+q.unit:''} · `:'')+'not reached yet · ':L.map(g=>g.t).join(', ')+' · ')+(d===0?'last day':`${d} day${d===1?'':'s'} left`),x:'remgoals',k:h})};
+ if(left<=4)gR(mo,'month',left,monthName(MP()));if(n.getMonth()===11&&n.getDate()>=15)gR(yr,'year',31-n.getDate(),YP())}
 /* the period, two days ahead */
 {const p=phase(),d=dd(p.next);if(d>=0&&d<=2)R.push({d,t:'Period expected',w:d===0?'around today':'around '+whenTxt(d)+' · an estimate',go:['belonging','self'],j:'cycle'})}
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
@@ -1890,6 +1897,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 /* a plain switch of page starts at the page's tabs, not at the old scroll position (which used to land in the middle of another page) */
 if(n==='go'){if(ds.t==='meaning')return;JNOTE=null;MV.exp=MV.gas=null;BILLM=null;x_.sel={tab:ds.t,sub:ds.s||''};save();render();const nv=$('tabs');if(nv){const y=nv.getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo(0,y)}return}
 if(n==='jump'){jumpTo(ds);return}
+if(n==='remgoals'){if(ds.k==='year')GY=null;else GM=null;jumpTo({t:'overview',s:'goals',j:'goals:'+(ds.k||'month')});return}
 if(n==='remcms'){const v=cmsV(),k=ds.k||t,d=new Date(k+'T00:00');v.y=d.getFullYear();v.m=d.getMonth();v.sel=k;v.b='all';jumpTo({t:'rhythm',s:'work',j:'cmsday'});return}
 if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
 if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
