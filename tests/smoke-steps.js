@@ -151,10 +151,14 @@ module.exports = async function steps(mode, creds) {
     return reportModel(MP()).blocks.some(b => b.items && b.items.some(i => /tire pressure checked/.test(i))) || 'FAIL not in the monthly report';
   });
 
-  await step('Health has Cycle (not Self), and no Nervous system', async () => {
+  await step('Health has Cycle (not Self) and Nervous system with the manifesto link', async () => {
     await go('stability', 'health');
     if (!secOf(/^Cycle$/)) return 'FAIL no Cycle in Health';
-    if (secOf(/^Nervous system/)) return 'FAIL Nervous system still there';
+    const ns = secOf(/^Nervous system$/); if (!ns) return 'FAIL no Nervous system';
+    for (const w of ['Straight posture', 'Elegant', 'Do everything slowly']) if (!ns.textContent.includes(w)) return 'FAIL missing ' + w;
+    const a = ns.querySelector('a[href="manifesto.html"]'); if (!a) return 'FAIL no manifesto link';
+    const page = await fetch(a.href).then(r => r.ok ? r.text() : '');
+    if (!page.includes('Nothing arrives.') || !page.includes('On Inspiration') || !page.includes('href="./"')) return 'FAIL the manifesto page is missing or incomplete';
     await go('belonging', 'self');
     return !secOf(/^Cycle$/) || 'FAIL Cycle still in Self';
   });

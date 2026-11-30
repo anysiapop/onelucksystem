@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A Manifesto of the Present Moment · The 1% Luck System</title>
+<meta name="theme-color" content="#f9f3e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a0f17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* A blog-post reading of the manifesto, in the app's own palette (Nervous system, Stability › Health, links here) */
+:root{--bg:#f9f3e9;--card:#fffaf2;--ink:#4a1220;--burg:#6b1a2c;--red:#b0202e;--pink:#f0b4c2;--line:#e8d9c7;--mute:#8a6a63}
+@media (prefers-color-scheme:dark){:root{--bg:#2a0f17;--card:#38151f;--ink:#f6e6dc;--burg:#f0b4c2;--red:#ff7d8a;--pink:#b5586d;--line:#5a2a38;--mute:#c9a39f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.85 Jost,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+/* a slow breathing glow behind the page: eight seconds in and out */
+.breath{position:fixed;top:50%;left:50%;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pink) 22%,transparent) 0%,transparent 70%);transform:translate(-50%,-50%);animation:breathe 8s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes breathe{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.9)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+.top{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:22px 24px 0}
+.top a{font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.top a:hover,.top a:focus-visible{color:var(--burg)}
+article{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:9vh 24px 6vh}
+.ey{margin:0 0 18px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+h1,h2{font-family:'Bodoni Moda',serif;font-weight:400;color:var(--burg);margin:0}
+h1{font-style:italic;font-size:clamp(40px,7vw,64px);line-height:1.08}
+h2{font-size:clamp(28px,4.4vw,38px);line-height:1.2}
+.mark{font-family:'Bodoni Moda',serif;font-style:italic;color:var(--red)}
+.meta{margin:22px 0 0;font-size:13px;letter-spacing:.06em;color:var(--mute)}
+.core{margin:40px 0 0;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:italic 400 clamp(21px,2.6vw,25px)/1.55 'Bodoni Moda',serif;color:var(--burg)}
+p{margin:26px 0 0}
+.lead::first-letter{float:left;font:italic 400 76px/.8 'Bodoni Moda',serif;color:var(--burg);margin:8px 10px 0 0}
+.moon{width:14px;height:14px;border-radius:50%;margin:46px auto 0;background:var(--burg);box-shadow:6px 0 0 -1px var(--bg) inset}
+nav{margin:9vh 0 0;padding:28px 0 4px;border-top:1px solid var(--line)}
+nav ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+nav li{display:flex;gap:16px;align-items:baseline}
+nav .n{min-width:2.6em;text-align:right;font:italic 400 15px 'Bodoni Moda',serif;color:var(--red)}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+nav a:hover,nav a:focus-visible{border-color:var(--burg)}
+section{margin:11vh 0 0;scroll-margin-top:30px}
+section .ey{display:flex;align-items:baseline;gap:14px}
+section .ey b{font:italic 400 15px 'Bodoni Moda',serif;letter-spacing:0;text-transform:none;color:var(--red)}
+section p{max-width:58ch}
+.rule{width:1px;height:7vh;margin:11vh auto 0;background:var(--line)}
+footer{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:4vh 24px 16vh;text-align:center}
+footer p{margin:0;font:italic 400 clamp(26px,4vw,34px)/1.45 'Bodoni Moda',serif;color:var(--burg)}
+footer span{display:block;margin-top:30px;font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+footer .back{display:inline-block;margin-top:44px;padding:11px 24px;border:1px solid var(--burg);border-radius:30px;color:var(--burg);text-decoration:none;font:italic 400 17px 'Bodoni Moda',serif}
+@media (max-width:700px){body{font-size:17px}article{padding-top:6vh}section{margin-top:8vh}.lead::first-letter{font-size:64px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.breath{animation:none;opacity:.6}}
+</style>
+</head>
+<body>
+<div class="breath" aria-hidden="true"></div>
+<div class="top"><a href="./">← The 1% Luck System</a></div>
+
+<article>
+  <header>
+    <p class="ey">A Manifesto</p>
+    <h1>Nothing arrives.<br>You are already here.</h1>
+    <p class="meta">Eight short chapters · about four minutes, read slowly</p>
+    <p class="core">Peace first — do the next real thing, and let go of everything else.</p>
+    <p class="lead">Every list finishes into another list. The wedding, the launch, the client, the number in the account — cross it off and you're still standing in a moment, needing to be okay in it. That was always going to be true. Start there instead of at the end.</p>
+    <div class="moon" aria-hidden="true"></div>
+  </header>
+
+  <nav aria-label="Contents">
+    <p class="ey">Contents</p>
+    <ol>
+      <li><span class="n">I.</span><a href="#growth">On Growth</a></li>
+      <li><span class="n">II.</span><a href="#effort">On Effort</a></li>
+      <li><span class="n">III.</span><a href="#fear">On Fear, Worry, FOMO</a></li>
+      <li><span class="n">IV.</span><a href="#wanting">On Wanting</a></li>
+      <li><span class="n">V.</span><a href="#alignment">On Alignment</a></li>
+      <li><span class="n">VI.</span><a href="#better">On "Better"</a></li>
+      <li><span class="n">VII.</span><a href="#spiral">On the Spiral</a></li>
+      <li><span class="n">VIII.</span><a href="#inspiration">On Inspiration</a></li>
+    </ol>
+  </nav>
+
+  <section id="growth">
+    <p class="ey"><b>I.</b>On Growth</p>
+    <h2>Grow like a tree, <span class="mark">not</span> like a debt being paid off.</h2>
+    <p>A tree isn't solving the problem of being small. It grows because that's what a living, unblocked thing does. Let the studio, the clients, the work be an <span class="mark">unfolding</span> — not a cure for a lack you've decided you have.</p>
+  </section>
+
+  <section id="effort">
+    <p class="ey"><b>II.</b>On Effort</p>
+    <h2>Plant and tend. <span class="mark">Don't</span> yank the stem.</h2>
+    <p>Peace was never the same thing as doing nothing. A gardener still shows up daily — waters, weeds, tends. What they don't do is stand over the seed pulling on it to grow faster. Do the next real thing. Then let go of when, or how, it lands.</p>
+  </section>
+
+  <section id="fear">
+    <p class="ey"><b>III.</b>On Fear, Worry, FOMO</p>
+    <h2>Hear the message. <span class="mark">Skip</span> the emergency.</h2>
+    <p>Worry says plan. Fear says protect. FOMO says catch up. None of them need to be obeyed at full volume. Ask, quietly: is there a real next action here — or am I just holding tension that has nowhere to go?</p>
+  </section>
+
+  <section id="wanting">
+    <p class="ey"><b>IV.</b>On Wanting</p>
+    <h2>Desire is allowed. <span class="mark">Panic</span> is optional.</h2>
+    <p>You can want more clients, a fuller account, a softer year — wanting is not the problem. The ache of not-yet-having is not the problem. It's the emergency you attach to it that turns a normal life into a rush.</p>
+  </section>
+
+  <section id="alignment">
+    <p class="ey"><b>V.</b>On Alignment</p>
+    <h2>Chasing bends you <span class="mark">off</span> course. Ease keeps you findable.</h2>
+    <p>Stress narrows you onto the wrong thing at speed. Peace is what keeps you standing in the right frequency long enough for what's actually yours to reach you — the client, the idea, the door. You don't have to hunt it down. You have to stop vibrating away from it.</p>
+  </section>
+
+  <section id="better">
+    <p class="ey"><b>VI.</b>On "Better"</p>
+    <h2><span class="mark">Better</span> has no floor. Enjoy does.</h2>
+    <p>"What am I not doing right now that could improve my life" has no bottom — it's a black hole, not a destination, because there's always one more thing. Walk, don't run. Let today be enjoyed before it's optimized. Better-than-yesterday is plenty; you don't owe the day more than that.</p>
+  </section>
+
+  <section id="spiral">
+    <p class="ey"><b>VII.</b>On the Spiral</p>
+    <h2>Forward, not fast. A <span class="mark">spiral</span>, not a sprint.</h2>
+    <p>"Best version of yourself" is a moving target dressed up as a finish line — there is no version of you that finally arrives, because you can always be kinder, further, fuller. That's not a flaw to fix. It's just what being human is. The earth doesn't rush a season to reach the next one faster; it just turns. Growth can still spiral forward without spinning fast. Better than yesterday — even by one percent — is enough. The real work is enjoying the process, being good instead of great, and appreciating wherever you're planted, exactly as it is.</p>
+  </section>
+
+  <section id="inspiration">
+    <p class="ey"><b>VIII.</b>On Inspiration</p>
+    <h2>Stay engaged. <span class="mark">Hold</span> it loosely.</h2>
+    <p>Ideas arrive through slack, not through gripping. Keep feeding the mind what it loves — then let go of the grip long enough for something unexpected to land.</p>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+</article>
+
+<footer>
+  <p>Peace first.<br>Let the doing be an <span class="mark">overflow</span> —<br>never a rescue.</p>
+  <span>Right here, nonetheless</span>
+  <a class="back" href="./">Back to the app</a>
+</footer>
+</body>
+</html>

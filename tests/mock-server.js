@@ -39,6 +39,8 @@ function match(r, q) {
 const web = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(page()); }
+  // other pages that sit next to index.html (e.g. manifesto.html) and the icons
+  if (/^\/[\w-]+\.(html|svg|png)$/.test(u.pathname)) { const f = path.join(path.dirname(SRC), u.pathname.slice(1)); if (fs.existsSync(f)) { const ext = u.pathname.split('.').pop(); res.writeHead(200, { 'Content-Type': ext === 'html' ? 'text/html; charset=utf-8' : ext === 'svg' ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(f)); } }
   if (u.pathname === '/__hang') { res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); res.write(' '); return; }
   if (u.pathname === '/version.json') { const f = require('path').join(require('path').dirname(SRC), 'version.json'); if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(f)); }
   if (u.pathname === '/__seed' && req.method === 'POST') { // create a user with an old single 'all' row
