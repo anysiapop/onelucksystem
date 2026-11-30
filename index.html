@@ -414,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.16';
+const APP_VERSION='2026.11.30.17';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1612,6 +1612,10 @@ if(dim-n.getDate()<=2&&X().mplan!==MP())R.push({d:dim-n.getDate(),t:'Monthly rec
 {const gl=(X().goals||[]).filter(g=>gNow(g)&&!g.done&&!(()=>{const q=gStat(g);return q.has&&q.cur>=q.tgt})()),mo=gl.filter(g=>g.h==='month'),yr=gl.filter(g=>g.h==='year'),left=dim-n.getDate();
  const gR=(L,h,d,per)=>{if(!L.length)return;const q=gStat(L[0]);R.push({d,t:L.length===1?`${per} goal: ${L[0].t}`:`${L.length} goals for ${per} not reached yet`,w:(L.length===1?(q.has?`${gFmt(q.cur)} / ${gFmt(q.tgt)}${q.unit?' '+q.unit:''} · `:'')+'not reached yet · ':L.map(g=>g.t).join(', ')+' · ')+(d===0?'last day':`${d} day${d===1?'':'s'} left`),x:'remgoals',k:h})};
  if(left<=4)gR(mo,'month',left,monthName(MP()));if(n.getMonth()===11&&n.getDate()>=15)gR(yr,'year',31-n.getDate(),YP())}
+/* car wash: once a month; in its last 5 days if none is logged yet */
+if(dim-n.getDate()<=4&&!X().washes.some(k=>k.startsWith(MP())))R.push({d:dim-n.getDate(),t:'Monthly car wash',w:'not done this month',go:['stability','foundation'],j:'wash',a:['wash','',''],lbl:'Washed'});
+/* meal planning: from this week's planning day (Overview › Week) until the meals are planned */
+{const w=S.weeks[keyOf(mondayOf(n))]||{d:[{},{},{},{},{}],meal:2},md=w.meal??2,wd=(n.getDay()+6)%7;if(wd>=md&&!((w.d||[])[md]||{}).meal)R.push({d:md-wd,t:'Plan this week’s meals',w:md===wd?'meal planning day':'planning day was '+DAYS[md],go:['stability','health'],j:'lunchplan',a:['mplanw','',''],lbl:'Planned'})}
 /* the period, two days ahead */
 {const p=phase(),d=dd(p.next);if(d>=0&&d<=2)R.push({d,t:'Period expected',w:d===0?'around today':'around '+whenTxt(d)+' · an estimate',go:['belonging','self'],j:'cycle'})}
 R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
@@ -1989,7 +1993,7 @@ else if(n==='subren'){const e=kRec('sub',ds.m)[ds.id];if(!e)return;e.paid=e.paid
 else if(n==='subaddb'){if(!subAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-sn]');if(q)q.focus();return}
 else if(n==='subedit'){subEdit(ds.id);return}
 else if(n==='qdel'){const L=x_.quotes,q=L[+ds.i];askDel(q.t,()=>{L.splice(L.indexOf(q),1)});return}
-else if(n==='rem'){if(ds.a==='mplan'){x_.mplan=MP()}else if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
+else if(n==='rem'){if(ds.a==='wash'){if(!x_.washes.includes(t))x_.washes.push(t)}else if(ds.a==='mplanw'){const w=wk(mondayOf(new Date(t+'T00:00')));w.d[w.meal].meal=true}else if(ds.a==='mplan'){x_.mplan=MP()}else if(ds.a==='cmspost'){const it=cmsL().find(q=>q.id===ds.k);if(it){it.st=it.st||{};it.st[ds.i]=3}}else if(ds.a==='chkdone'){chkList()[+ds.k].last=t}else if(ds.a==='recdone'){(x_.rec[ds.k]=x_.rec[ds.k]||{}).last=t}else{lSet(LST(ds.k)[+ds.i])}}
 else if(n==='cday'){calS().sel=ds.d}
 else if(n==='cmo'){const c=calS();c.m+=+ds.n;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}
 else if(n==='tmr'){timerToggle()}
