@@ -230,7 +230,7 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .lvrw{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12px;color:var(--mute)}.lvrw input{width:100%}.lvr{display:block;font-size:12.5px;margin-top:6px}.lvc .qlink{margin-top:6px}
 .lchip{cursor:default}.lchip .lq{flex-basis:100%;margin-left:30px;display:flex;gap:6px;flex-wrap:wrap}
 .dmb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dmb input{width:110px}.dmb .gl{display:flex;gap:4px}.mini.on{background:var(--red);border-color:var(--red);color:#fff}
-.rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}
+.rqrow{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}.rqrow>.xs{flex:1 1 340px;min-width:0}.rqrow>.xs:first-child{flex-grow:1.6}.rqcol{flex:1 1 340px;min-width:0;display:flex;flex-direction:column}.rqcol>.xs+.xs{margin-top:0}
 .rqrow .rvwrap{flex-wrap:wrap;justify-content:center}.rqrow .rvl{flex:1 1 240px}
 .vwrap{display:flex;gap:28px;align-items:flex-start}.vwrap>.vbody{flex:1;min-width:0}.vwrap.vw-end{align-items:flex-end}
 .vibe.v-arch2{transform:rotate(-2deg);box-shadow:-7px 7px 0 var(--pink)}
@@ -409,7 +409,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.20';
+const APP_VERSION='2026.11.30.21';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1647,8 +1647,8 @@ const row=r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?G.map(grp).join(''):hid.length?'':'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}${hid.length?`<p class="mut rsnzl">Not today: ${hid.map(r=>esc(r.t)).join(', ')} <button class="qlink" data-x="remback">Bring back</button></p>`:''}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
-/* reminders and the quote share one row when there is room; when there isn't, the quote wraps below (reminders stay first) */
-const tToday=()=>tpill()+missedSec()+lvMini()+`<div class="rqrow">${reminders()}${qodSec()}</div>`+ovx('g')+quickExp();
+/* reminders share one row with the quote and Quick expense (stacked) when there is room; when there isn't, they wrap below (reminders stay first) */
+const tToday=()=>tpill()+missedSec()+lvMini()+`<div class="rqrow">${reminders()}<div class="rqcol">${qodSec()}${quickExp()}</div></div>`+ovx('g');
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))return;const q=it.rp?c.y+'-'+pad(c.m+1)+it.d.slice(7):it.d;if(lAt(it,q))(ev[q]=ev[q]||[]).push({t:it.t,k,done:lDone(it,q)})}));
