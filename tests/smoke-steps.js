@@ -93,6 +93,20 @@ module.exports = async function steps(mode, creds) {
     return cmsSt(cmsL().find(z => z.id === 'smokepost'), t) === 3 || 'FAIL not marked posted';
   });
 
+  await step('reminders: "Not today" hides one until tomorrow, "Bring back" shows it', async () => {
+    const has = () => [...secOf(/^Reminders/).querySelectorAll('.it')].some(i => i.textContent.includes('Monthly recap'));
+    if (!has()) return 'FAIL no Monthly recap reminder to hide';
+    [...secOf(/^Reminders/).querySelectorAll('.it')].find(i => i.textContent.includes('Monthly recap')).querySelector('[data-x="remsnz"]').click(); await wait(100);
+    if (has()) return 'FAIL still shown';
+    if (!(X().snz && X().snz.d === t)) return 'FAIL not saved for today';
+    const back = secOf(/^Reminders/).querySelector('[data-x="remback"]'); if (!back) return 'FAIL no Bring back';
+    const keep = X().snz; X().snz = { d: '2026-11-29', k: keep.k }; render(); await wait(50);
+    if (!has()) return 'FAIL a hide from yesterday still hides it';
+    X().snz = keep; render(); await wait(50);
+    secOf(/^Reminders/).querySelector('[data-x="remback"]').click(); await wait(100);
+    return has() || 'FAIL Bring back did not show it';
+  });
+
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
     const r = secOf(/^Reminders/); return !/pilates today/i.test(r.textContent) || 'FAIL a pilates challenge is in Reminders';
   });
