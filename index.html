@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ss:#c8553d;--vs:#7a2e5c;--bg:#f9f3e9;--card:#fffaf2;--ink:#4a1220;--burg:#6b1a2c;--red:#b0202e;--pink:#f0b4c2;--pink2:#f8dbe2;--line:#e8d9c7;--mute:#8a6a63;
+:root{--ss:#6b3fa8;--vs:#2f9e7a;--bg:#f9f3e9;--card:#fffaf2;--ink:#4a1220;--burg:#6b1a2c;--red:#b0202e;--pink:#f0b4c2;--pink2:#f8dbe2;--line:#e8d9c7;--mute:#8a6a63;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ss:#ff9b7a;--vs:#e9a2cb;--bg:#2a0f17;--card:#38151f;--ink:#f6e6dc;--burg:#f0b4c2;--red:#ff7d8a;--pink:#b5586d;--pink2:#4a1a27;--line:#5a2a38;--mute:#c9a39f}}
-:root[data-theme="dark"]{--ss:#ff9b7a;--vs:#e9a2cb;--bg:#2a0f17;--card:#38151f;--ink:#f6e6dc;--burg:#f0b4c2;--red:#ff7d8a;--pink:#b5586d;--pink2:#4a1a27;--line:#5a2a38;--mute:#c9a39f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ss:#b9a0ee;--vs:#86dcbd;--bg:#2a0f17;--card:#38151f;--ink:#f6e6dc;--burg:#f0b4c2;--red:#ff7d8a;--pink:#b5586d;--pink2:#4a1a27;--line:#5a2a38;--mute:#c9a39f}}
+:root[data-theme="dark"]{--ss:#b9a0ee;--vs:#86dcbd;--bg:#2a0f17;--card:#38151f;--ink:#f6e6dc;--burg:#f0b4c2;--red:#ff7d8a;--pink:#b5586d;--pink2:#4a1a27;--line:#5a2a38;--mute:#c9a39f}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,system-ui,sans-serif;font-weight:300;line-height:1.5}
@@ -150,13 +150,14 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .dbback{font:inherit;font-size:12px;padding:2px 9px;margin-left:2px;border-radius:999px;border:1px solid var(--pink);background:var(--card);color:var(--burg);cursor:pointer}.dbs{display:none}.dbpick i{font-style:normal}
 .rtcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rtc{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.rtc.on{background:var(--burg);border-color:var(--burg);color:var(--card)}
 
-.wgcol{margin-top:14px}.wgcol h4{display:flex;align-items:center;gap:8px}.wgcol h4::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ss)}.wg-vs h4::before{background:var(--vs)}
+.wgcol{margin-top:14px}.wgcol h4{display:flex;align-items:center;gap:8px}.wgcol h4::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ss)}.wg-vs h4::before{background:var(--vs)}.wg-ed h4::before{background:var(--burg)}.wgnew{margin-top:8px}.wbht{display:block;margin-top:12px}.wbh{margin-top:8px}.wbh>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0 6px 10px;border-left:3px solid var(--ss);font-size:13.5px}.wbh>.wbh-vs{border-left-color:var(--vs)}.wbh>.wbh-ed{border-left-color:var(--burg)}.wbh b{font-weight:500}.wbh span{color:var(--mute)}@media(max-width:700px){.wbh>div{grid-template-columns:1fr 1fr}.wbh b{grid-column:1/-1}}
 .wg{padding:6px 0 10px;border-bottom:1px solid var(--line)}.wg .it{padding:4px 0}.wg .it b{font-weight:500}.wg .it em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}.wg.soon .it em{color:var(--burg)}.wg.late .it em{color:var(--red)}
-.wgbar{padding-left:34px}.wgbar .bar{position:relative;height:6px;border-radius:3px;overflow:visible}.wgbar .bar i{display:block;height:100%;border-radius:3px;background:var(--ss)}.wg-vs .wgbar .bar i{background:var(--vs)}
+.wgbar{padding-left:34px}.wgbar .bar{position:relative;height:6px;border-radius:3px;overflow:visible}.wgbar .bar i{display:block;height:100%;border-radius:3px;background:var(--ss)}.wg-vs .wgbar .bar i{background:var(--vs)}.wg-ed .wgbar .bar i{background:var(--burg)}
 .wgexp{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--ink);opacity:.45;border-radius:1px}
 .wgbar em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:4px}.wgp{color:var(--burg)}.wgp.bh{color:var(--red)}
 .wgst{margin:6px 0 0 34px}.wgsteps{padding-left:34px;margin-top:4px}.wgsteps .it{font-size:14px}
 .wgadd{flex-wrap:wrap;margin-top:10px}.addrow.wgadd>input[data-xe]{flex:1 1 100%}.wgby{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.addrow.wgadd [data-wgt]{flex:0 1 90px;min-width:76px}.addrow.wgadd [data-wgu]{flex:1 1 90px;min-width:76px}
+.qtabs{margin:2px 0 10px;flex-wrap:wrap}.qtabs .stab{white-space:nowrap}.qtabs .qn{font-size:11px;opacity:.6}@media(max-width:700px){.qtabs{gap:0}.qtabs .stab{padding:8px 9px;font-size:15px}}.qpg{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 4px;font-size:13px;color:var(--mute)}.qpg .mini:disabled{opacity:.35;cursor:default}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dnav input{width:auto;padding:4px 10px}.mini:disabled{opacity:.35;cursor:default}
 .dm{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.dm>span{flex:1;min-width:0}.dm b{font-weight:500}.dm em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.dm.open em{color:var(--red)}.dm.done b{color:var(--red)}
 .xs.miss{border-left:3px solid var(--red)}.xs.miss .it em{display:block;font-style:normal;font-size:12px;color:var(--red)}.xs.miss .it.on{background:var(--pink2)}.dok{color:var(--red);margin:14px 0 0}
@@ -235,13 +236,14 @@ body:not([data-view="week"]) .mast .sub,body:not([data-view="week"]) .mast .nav{
 .vwrap{display:flex;gap:28px;align-items:flex-start}.vwrap>.vbody{flex:1;min-width:0}.vwrap.vw-end{align-items:flex-end}
 .vibe.v-arch2{transform:rotate(-2deg);box-shadow:-7px 7px 0 var(--pink)}
 .vibe.v-circle{width:clamp(96px,14vw,132px);aspect-ratio:1;border-radius:50%;transform:none;box-shadow:5px 5px 0 var(--pink)}
+.vibe.v-pebble{width:clamp(100px,13vw,130px);aspect-ratio:1;border-radius:58% 42% 50% 50%/48% 56% 44% 52%;transform:rotate(4deg);box-shadow:5px 5px 0 var(--pink)}
 .vibe.v-stamp{width:clamp(96px,13vw,124px);aspect-ratio:1;border-radius:22px 22px 22px 4px;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--pink)}
 .vibe.v-oval{width:clamp(150px,22vw,230px);aspect-ratio:16/10;border-radius:50%;transform:rotate(1.5deg);box-shadow:6px 6px 0 var(--pink)}
 .vclus{position:relative;flex:none;margin:14px 8px 10px 48px}.vclus>.vibe{margin:0}
 .vibe.v-dot{position:absolute;left:-48px;top:-16px;z-index:1;width:clamp(64px,7vw,88px);aspect-ratio:1;border-radius:50%;transform:rotate(-4deg);box-shadow:4px 4px 0 var(--pink)}
 .vph.v-dot{font-size:20px;opacity:.85}
 .vph{display:grid;place-items:center;padding:0;background:var(--pink2);border-style:dashed!important;box-shadow:none!important;cursor:pointer;color:var(--burg);font:inherit;font-size:13px;opacity:.7}.vph:hover,.vph:focus-visible{opacity:1}
-@media(max-width:700px){.vph{display:none}.stack-m>.vclus{width:min(240px,80%);margin:22px auto 6px}.vclus>.vibe.v-oval{width:100%}.vclus>.vibe.v-dot{left:-24px;top:-14px;width:min(80px,30%)}.vclus.solo>.vibe.v-dot{position:static;margin:0 auto;width:min(150px,50%)}.stack-m>.vibe.v-circle,.stack-m>.vibe.v-stamp{width:min(150px,50%)}.stack-m>.vibe.v-oval{width:min(240px,80%)}}
+@media(max-width:700px){.vph{display:none}.stack-m>.vclus{width:min(240px,80%);margin:22px auto 6px}.vclus>.vibe.v-oval{width:100%}.vclus>.vibe.v-dot{left:-24px;top:-14px;width:min(80px,30%)}.vclus.solo>.vibe.v-dot{position:static;margin:0 auto;width:min(150px,50%)}.stack-m>.vibe.v-circle,.stack-m>.vibe.v-stamp,.stack-m>.vibe.v-pebble{width:min(150px,50%)}.stack-m>.vibe.v-oval{width:min(240px,80%)}}
 .vibe{margin:6px 8px 10px 0;flex:none;width:clamp(120px,24vw,190px);aspect-ratio:4/5;border-radius:999px 999px 18px 18px;overflow:hidden;border:1.5px solid var(--burg);box-shadow:7px 7px 0 var(--pink);transform:rotate(2.5deg)}.vibe img{width:100%;height:100%;object-fit:cover;display:block}
 .cdr{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.cdr b{font-weight:400;color:var(--mute);text-align:right}.it.late em{color:var(--red)}
 .xs h3 .mini{vertical-align:middle;margin:0 8px}
@@ -412,7 +414,7 @@ body.locked .wrap,body.locked #bgtile{display:none!important}
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.11.30.6';
+const APP_VERSION='2026.11.30.7';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -929,7 +931,7 @@ const w=wk(mondayOf(new Date())),mq=w.d[w.meal]||{};
 return sec('Movement',`<div class="cols"><div>${pil}</div><div><label class="fl">Daily step goal <select data-xc="goal">${opts}</select>${pre?'':`<input type="number" data-xc="goalc" value="${g}" min="1000" step="500" aria-label="Custom step goal">`}</label><label class="fl">${past?'Steps on '+dShort(t):'Steps today'} <input type="number" data-xc="dsteps" data-d="${t}" value="${x.steps||''}" placeholder="0" min="0"></label><div class="bar"><i style="width:${Math.min(100,(x.steps||0)/g*100)}%"></i></div></div></div>`+strip([[a.pil,'pilates this month'],[avgS(a),'avg steps / month'],[y.pil,'pilates this year'],[avgS(y),'avg steps / year']]),'','data-jump="movement"')
 +pilatesGoalSec()
 +sec('Food',vwrap(`<a class="linkcard" href="${NOTION}" target="_blank" rel="noopener">Open the Weekly Meal Planner ↗</a><p class="mut">Meal planning day this week: ${DAYS[w.meal]} (set it in Overview)</p>${chk('mtick','Meals planned for the week',mq.meal)}${lunchPlanUI()}`,'food'),'','data-jump="lunchplan"')
-+sec('Checkups',chkList().map(chkRow).join('')+`<div class="addrow"><input data-xe="chkadd" placeholder="Add a checkup (dentist, eyes…)" aria-label="Checkup"><input type="number" min="1" max="60" value="12" aria-label="Every how many months"><span class="mut">months</span></div>`)
++sec('Checkups',chkList().map((c,i)=>[c,i]).sort((a,b)=>{const z=c=>{const d=chkDue(c);return d&&keyOf(d)===today()?1:0};return z(b[0])-z(a[0])}).map(([c,i])=>chkRow(c,i)).join('')+`<div class="addrow"><input data-xe="chkadd" placeholder="Add a checkup (dentist, eyes…)" aria-label="Checkup"><input type="number" min="1" max="60" value="12" aria-label="Every how many months"><span class="mut">months</span></div>`)
 +sec('Nervous system','<p class="mut">Coming soon</p>','off')}
 function tFound(){const x=X(),rl=x.reg?Math.ceil((new Date(x.reg+'T00:00')-new Date(today()+'T00:00'))/864e5):null,wm=x.washes.some(d=>d.startsWith(MP())),wl=[...x.washes].sort().reverse().slice(0,4).map(fm).join(' · ');
 return sec('Money','<p class="mut">Add each expense in denars. Totals are calculated for you.</p>'+moneyUI('exp','Amount in MKD (0 = nothing spent)'),'','data-jump="money"')
@@ -945,6 +947,9 @@ const recAdd=ap=>`<div class="addrow"><input data-xe="recadd" data-ap="${ap?1:''
 const recOn=id=>{const r=X().rec[id]||{};return !r.off&&!(r.skip||[]).includes(MP())};
 function recNew(row,v,ap){const L=recAll();if(L.some(r=>r[1].toLowerCase()===v.toLowerCase()&&recOn(r[0]))){row.querySelector('[data-xe]').select();return false}
  const ev=Math.max(0,Math.round(+(row.querySelector('[data-recev]')||{}).value||0)),x=X();(x.recx=x.recx||[]).push({id:'r'+Date.now().toString(36),l:v,...(ev?{ev}:{}),...(ap?{ap:1}:{})});return true}
+/* days until a care item is due (a booked appointment: until the booking); null = no date. Due today goes first in its list. */
+function recDueN([id,,ev]){const r=X().rec[id]||{},t=today(),dn=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);if(isAp(id)&&r.appt)return dn(r.appt);const e=r.every??ev;if(!r.last||!e)return null;const d=new Date(r.last+'T00:00');d.setDate(d.getDate()+e);return dn(keyOf(d))}
+const todayFirst=(a,b)=>(recDueN(b)===0)-(recDueN(a)===0);
 function recGone(ap){const L=recAll().filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
 function recRow([id,l,ev]){const r=X().rec[id]||{},e=r.every??ev,last=r.last||'',ap=isAp(id),t=today(),toN=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);let st='not logged yet',cls='',due=null;
  if(last){if(e){const d=new Date(last+'T00:00');d.setDate(d.getDate()+e);due=toN(keyOf(d));st=due<0?`${-due} days overdue`:due===0?'due today':`due in ${due} days`;cls=due<=0?'late':''}else st='set an interval'}
@@ -954,9 +959,9 @@ function phase(){const p=X().per,L=Math.max(20,Math.min(45,+p.len||28)),n=Math.r
 function routine(t,title){const k=tday(),past=k<today(),items=X().rt[t],m=(X().d[k]||{})[t]||{},hid=((X().d[k]||{}).rth||{})[t]||[];return `<div data-jump="rt:${t}"><h4>${title}${past?' · '+dShort(k):''}</h4>${items.map((it,i)=>hid.includes(it)?'':`<div class="it ${m[it]?'on':''}"><button class="tk" data-x="rtk" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it)}</span><button class="mini" data-x="redit" data-t="${t}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="rdel" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Remove">✕</button></div>`).join('')}${hid.length?`<p class="mut">${past?"Not on this day":"Not today"}: ${hid.map(esc).join(', ')} <button class="qlink" data-x="rtback" data-t="${t}" data-d="${k}">Bring back</button></p>`:''}<div class="addrow"><input data-xe="radd" data-t="${t}" placeholder="Add a ritual…" aria-label="Add a ritual"></div></div>`}
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP()),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
 return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
-+sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(false)+recAdd(false))
-+sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
-+quotesSec()+sec('Cycle',`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`)}
++sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(false)+recAdd(false))
++sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
++quotesSec()+sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'))}
 /* --- Monthly bills (x.bills, x.bm), subscriptions (x.subs, x.sm) and monthly expenses (x.mexs, x.xm: mortgage, nails…): three separate lists
    with the same mechanics. Never merged. Only bills are split with Jimmy. ---
    Templates live in core: {id, n name, a default MKD or null, due day 1-31, note, since 'YYYY-MM', from 'YYYY-MM-DD'}. A yearly subscription
@@ -1126,16 +1131,21 @@ function subsSec(M,r){const t=today(),ids=kSort(r),st=kTotals('sub',M),mo=+MP().
   +strip([[mkd(st.tot),'subscriptions total'],[mkd(st.paid),'renewed']])
   +`<h4>Your subscriptions</h4>${tpl||'<p class="mut">No subscriptions yet.</p>'}<div class="addrow"><input data-xe="subadd" data-sn placeholder="New subscription…" aria-label="Subscription name"><input type="number" data-xe="subadd" data-samt min="0" step="any" inputmode="decimal" placeholder="MKD" aria-label="Amount in MKD" style="width:110px"><select data-sfreq aria-label="How often it renews"><option value="o" selected>Only ${monthName(M)}</option><option value="m">Monthly</option><option value="y">Yearly</option></select><select data-smon aria-label="Renewal month" hidden>${MON.map((m,i)=>`<option value="${i+1}"${i+1===mo?' selected':''}>${m}</option>`).join('')}</select><input type="number" data-xe="subadd" data-sday min="1" max="31" placeholder="day" aria-label="Day of the month, 1 to 31" style="width:90px"><input data-xe="subadd" data-snote placeholder="note (optional)" aria-label="Note" style="flex:0 1 180px"><button class="pill" data-x="subaddb">Add</button></div><p class="mut">New ones are for the month on screen only unless you pick Monthly or Yearly (✎ changes it later). A monthly subscription shows every month, a yearly one only in its renewal month. ✕ deletes, for the month on screen only or forever.</p>`,'','data-jump="subs"')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-sfreq]'))return;const m=el.parentElement.querySelector('[data-smon]');if(m)m.hidden=el.value!=='y'});
-/* Quotes I live by: a list in core. Pinned quotes first, archived ones in a collapsed list at the bottom. */
-let QOPEN=false;
+/* Quotes I live by: a list in core (new ones at the end, so a higher index = more recent). Tabs: All (not archived), Pinned, Other, Archived;
+   pinned first, then the most recent; 6 per page. QTAB / QPG are only what's on screen. */
+let QOPEN=false,QTAB='all',QPG=0;const QPER=6;
 const PINMK='<svg class="pmk" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.6 1.4 14.6 5.4 12.9 6.1 10.4 8.6 10.9 12 9.9 13 6.9 10 2.8 14.1 1.9 13.2 6 9.1 3 6.1 4 5.1 7.4 5.6 9.9 3.1z"/></svg>';
-function quotesSec(){const L=(X().quotes=X().quotes||[]),all=L.map((q,i)=>({...q,i})),act=all.filter(q=>!q.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||a.i-b.i),arch=all.filter(q=>q.arch);
+function quotesSec(){const L=(X().quotes=X().quotes||[]),all=L.map((q,i)=>({...q,i})).sort((a,b)=>(b.pin&&!b.arch?1:0)-(a.pin&&!a.arch?1:0)||b.i-a.i);
+ const T={all:all.filter(q=>!q.arch),pin:all.filter(q=>!q.arch&&q.pin),oth:all.filter(q=>!q.arch&&!q.pin),arc:all.filter(q=>q.arch)};
+ if(!T[QTAB])QTAB='all';const S=T[QTAB],pages=Math.max(1,Math.ceil(S.length/QPER));if(QPG>=pages)QPG=pages-1;if(QPG<0)QPG=0;const P=S.slice(QPG*QPER,QPG*QPER+QPER);
  const qb=q=>`<blockquote><p>${q.pin&&!q.arch?PINMK+'<span class="sr">Pinned. </span>':''}“${esc(q.t)}”</p>${q.a?`<cite>— ${esc(q.a)}</cite>`:''}</blockquote>`;
- const row=q=>`<div class="qt" data-jump="q:${q.i}">${qb(q)}<div class="qb"><button class="mini wide" data-x="qpin" data-i="${q.i}" aria-pressed="${!!q.pin}">${q.pin?'Unpin':'Pin'}</button><button class="mini" data-x="qedit" data-i="${q.i}" aria-label="Edit quote">✎</button><button class="mini wide" data-x="qarch" data-i="${q.i}">Archive</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
- const arow=q=>`<div class="qt arch">${qb(q)}<div class="qb"><button class="mini wide" data-x="qrest" data-i="${q.i}">Restore</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
- return sec('Quotes I live by',(act.length?`<div>${act.map(row).join('')}</div>`:`<p class="mut">${arch.length?'Every quote is archived. Restore one below, or add a new one.':'Words that steady you. Pin your favourites to keep them on top.'}</p>`)
-  +`<div class="addrow"><input data-xe="qadd" data-qt placeholder="A quote you live by…" aria-label="Quote"><input data-xe="qadd" data-qa placeholder="Author (optional)" aria-label="Author" style="flex:0 1 200px;min-width:120px"><button class="pill" data-x="qaddb">Add</button></div>`
-  +(arch.length?`<details class="qarch"${QOPEN?' open':''}><summary>Archive (${arch.length})</summary>${arch.map(arow).join('')}</details>`:''),'','data-jump="quotes"')}
+ const row=q=>q.arch?`<div class="qt arch" data-jump="q:${q.i}">${qb(q)}<div class="qb"><button class="mini wide" data-x="qrest" data-i="${q.i}">Restore</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`
+  :`<div class="qt" data-jump="q:${q.i}">${qb(q)}<div class="qb"><button class="mini wide" data-x="qpin" data-i="${q.i}" aria-pressed="${!!q.pin}">${q.pin?'Unpin':'Pin'}</button><button class="mini" data-x="qedit" data-i="${q.i}" aria-label="Edit quote">✎</button><button class="mini wide" data-x="qarch" data-i="${q.i}">Archive</button><button class="mini" data-x="qdel" data-i="${q.i}" aria-label="Remove quote">✕</button></div></div>`;
+ const tabs=`<div class="seg qtabs" role="tablist">${[['all','All'],['pin','Pinned'],['oth','Other'],['arc','Archived']].map(([k,l])=>`<button class="stab ${QTAB===k?'on':''}" role="tab" aria-selected="${QTAB===k}" data-x="qtab" data-v="${k}">${l} <span class="qn">${T[k].length}</span></button>`).join('')}</div>`;
+ const empty={all:'Words that steady you. Pin your favourites to keep them on top.',pin:'Nothing pinned yet. Pin a quote to keep it first.',oth:'Every quote is pinned.',arc:'Nothing archived.'}[QTAB];
+ const pg=pages>1?`<div class="qpg"><button class="mini" data-x="qpg" data-n="-1" aria-label="Previous page"${QPG?'':' disabled'}>←</button><span>Page ${QPG+1} of ${pages}</span><button class="mini" data-x="qpg" data-n="1" aria-label="Next page"${QPG<pages-1?'':' disabled'}>→</button></div>`:'';
+ return sec('Quotes I live by',(L.length?tabs:'')+(P.length?`<div>${P.map(row).join('')}</div>`:`<p class="mut">${empty}</p>`)+pg
+  +(QTAB==='arc'?'':`<div class="addrow"><input data-xe="qadd" data-qt placeholder="A quote you live by…" aria-label="Quote"><input data-xe="qadd" data-qa placeholder="Author (optional)" aria-label="Author" style="flex:0 1 200px;min-width:120px"><button class="pill" data-x="qaddb">Add</button></div>`),'','data-jump="quotes"')}
 /* Quote of the day: the active quotes in their list order (pinned first), one per day in turn, so it stays all day and the next day differs */
 function qodSec(){const L=(X().quotes||[]).map((q,i)=>({...q,i})).filter(q=>!q.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||a.i-b.i),lk=l=>`<button class="qlink" data-x="jump" data-j="quotes" data-t="belonging" data-s="self">${l}</button>`;
  if(!L.length)return sec('Quote of the day',`<p class="mut">Add the words you live by and one will greet you here each day.</p>${lk('Add my first quote')}`);
@@ -1389,7 +1399,11 @@ return sec(`Week · ${fm(ks[0])} – ${fm(ks[6])}`,`<div class="wscroll"><div cl
 /* Work goals (Expansion, where Recaps used to be): the next goals for each business, each with a deadline (days left), its progress and a pace marker.
    x.wg = [{id, b:'ss'|'vs', t, from:'YYYY-MM-DD' (when added), by:'YYYY-MM-DD' (deadline, optional), tgt, unit, cur (a number goal),
    st:[{t, dn:1}] (steps), done:'YYYY-MM-DD'}]. Progress = cur/tgt, or steps done; the pace marker is where an even pace from "from" to "by" would be today. */
-let WGOPEN='';
+let WGOPEN='',WGADD='';
+const WGB={ss:'Spark & Spice',vs:'Vinstreet',ed:'Education'};
+/* once: the old Businesses & learning next steps (lists biz_ss, biz_vs, edu) become work goals */
+function wgMig(){const x=X();if(x.wgmig)return;x.wgmig=1;const L=x.wg=x.wg||[],t=today();
+ [['biz_ss','ss'],['biz_vs','vs'],['edu','ed']].forEach(([k,b])=>{(x.lists[k]||[]).forEach((it,i)=>{const g={id:'w'+Date.now().toString(36)+b+i,b,t:it.t,from:t};if(it.d&&/^\d{4}-\d{2}-\d{2}$/.test(it.d)&&!it.rp)g.by=it.d;if(lDone(it))g.done=t;L.push(g)});delete x.lists[k]});setTimeout(save)}
 const wgL=()=>{const x=X();return x.wg=x.wg||[]};
 const wgDays=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
 function wgStat(g){const t=today(),st=g.st||[],sd=st.filter(s=>s.dn).length;let p=0,txt='';
@@ -1405,15 +1419,16 @@ function wgRow(g){const s=wgStat(g),open=WGOPEN===g.id,st=g.st||[];
   +(g.tgt>0||st.length||g.done?`<div class="wgbar"><div class="bar"><i style="width:${s.p}%"></i>${s.exp!==null&&!g.done?`<b class="wgexp" style="left:${s.exp}%" title="An even pace would be here today"></b>`:''}</div><em>${s.txt?s.txt+' · ':''}${Math.round(s.p)}%${s.pace?` · <span class="wgp${s.pace==='behind'?' bh':''}">${s.pace}</span>`:''}</em></div>`:'')
   +(g.done?'':`<button class="qlink wgst" data-x="wgopen" data-id="${g.id}" aria-expanded="${open}">${open?'Hide the steps':st.length?`Steps (${st.filter(q=>q.dn).length} of ${st.length})`:'+ Break it into steps'}</button>`)
   +(open&&!g.done?`<div class="wgsteps">${st.map((q,i)=>`<div class="it ${q.dn?'on':''}"><button class="tk" data-x="wgstk" data-id="${g.id}" data-i="${i}" aria-label="Step done"><i class="box">✓</i></button><span>${esc(q.t)}</span><button class="mini" data-x="wgstdel" data-id="${g.id}" data-i="${i}" aria-label="Remove step">✕</button></div>`).join('')}<div class="addrow"><input data-xe="wgstep" data-id="${g.id}" placeholder="A step… (Enter to add)" aria-label="New step"></div></div>`:'')+'</div>'}
-function wgSec(){const L=wgL(),t=today();
- const col=(b,l)=>{const A=L.filter(g=>g.b===b),on=A.filter(g=>!g.done).sort((a,c)=>(a.by||'9999')<(c.by||'9999')?-1:(a.by||'9999')>(c.by||'9999')?1:0),dn=A.filter(g=>g.done).sort((a,c)=>a.done<c.done?1:-1);
+function wgSec(){wgMig();const L=wgL(),t=today();
+ const col=(b,l)=>{const A=L.filter(g=>g.b===b),on=A.filter(g=>!g.done).sort((a,c)=>(c.by===t)-(a.by===t)||((a.by||'9999')<(c.by||'9999')?-1:(a.by||'9999')>(c.by||'9999')?1:0)),dn=A.filter(g=>g.done).sort((a,c)=>a.done<c.done?1:-1);
   return `<div class="wgcol wg-${b}"><h4>${l}</h4>${on.map(wgRow).join('')||'<p class="mut">No goal yet. What’s next?</p>'}${dn.length?`<details class="qarch"><summary>Reached (${dn.length})</summary>${dn.map(wgRow).join('')}</details>`:''}`
-   +`<div class="addrow wgadd"><input data-xe="wgadd" data-b="${b}" placeholder="Next goal for ${l}…" aria-label="New goal for ${l}"><label class="wgby">by <input type="date" data-wgby min="${t}" aria-label="Deadline (optional)"></label><input type="number" min="0" step="any" inputmode="decimal" data-wgt placeholder="target" aria-label="Target, a number (optional)"><input data-wgu placeholder="unit" aria-label="Unit (optional)"><button class="pill" data-x="wgaddb" data-b="${b}">Add</button></div></div>`};
- return sec('Work goals',`<p class="mut">The next goals for each business. A deadline shows the days left; a target (10 clients, 50,000 MKD) or steps show the progress. The thin mark on the bar is where an even pace would be today.</p>${col('ss',CMSB.ss)}${col('vs',CMSB.vs)}`,'','data-jump="wgoals"')}
+   +(WGADD===b?`<div class="addrow wgadd"><input data-xe="wgadd" data-b="${b}" placeholder="Next goal for ${l}…" aria-label="New goal for ${l}"><label class="wgby">by <input type="date" data-wgby min="${t}" aria-label="Deadline (optional)"></label><input type="number" min="0" step="any" inputmode="decimal" data-wgt placeholder="target" aria-label="Target, a number (optional)"><input data-wgu placeholder="unit" aria-label="Unit (optional)"><button class="pill solid" data-x="wgaddb" data-b="${b}">Add</button><button class="pill" data-x="wgform" data-b="">Cancel</button></div>`:`<button class="qlink wgnew" data-x="wgform" data-b="${b}">+ Add a goal</button>`)+'</div>'};
+ return sec('Work goals',Object.entries(WGB).map(([b,l])=>col(b,l)).join(''),'','data-jump="wgoals"')}
 function wgNew(row,v,b){const q=s=>row.querySelector(s),by=(q('[data-wgby]')||{}).value||'',tg=gNum((q('[data-wgt]')||{}).value),u=((q('[data-wgu]')||{}).value||'').trim();
  const g={id:'w'+Date.now().toString(36),b,t:v,from:today()};if(by&&okDay(by))g.by=by;if(tg>0){g.tgt=tg;g.cur=0;if(u)g.unit=u}wgL().push(g);return true}
 function wgClick(n,ds,b){const L=wgL(),g=ds.id?L.find(q=>q.id===ds.id):null;
- if(n==='wgaddb'){const row=b.closest('.addrow'),i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return false}wgNew(row,v,ds.b);return}
+ if(n==='wgform'){WGADD=ds.b||'';render();const i=WGADD&&document.querySelector(`[data-xe="wgadd"][data-b="${WGADD}"]`);if(i)i.focus();return false}
+ if(n==='wgaddb'){const row=b.closest('.addrow'),i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return false}wgNew(row,v,ds.b);WGADD='';return}
  if(!g)return false;
  if(n==='wgdone'){if(g.done)delete g.done;else g.done=today();if(WGOPEN===g.id)WGOPEN=''}
  else if(n==='wgopen'){WGOPEN=WGOPEN===g.id?'':g.id;render();if(WGOPEN){const i=document.querySelector(`[data-xe="wgstep"][data-id="${g.id}"]`);if(i)i.focus()}return false}
@@ -1421,12 +1436,12 @@ function wgClick(n,ds,b){const L=wgL(),g=ds.id?L.find(q=>q.id===ds.id):null;
  else if(n==='wgstdel'){const q=(g.st||[])[+ds.i];if(!q)return false;askDel(q.t,()=>{g.st.splice(+ds.i,1);if(!g.st.length)delete g.st});return false}
  else if(n==='wgdel'){askDel(g.t,()=>{const i=L.indexOf(g);if(i>=0)L.splice(i,1)});return false}
  else if(n==='wgprog'){editOpen(`Add progress · ${g.t}${g.unit?' ('+g.unit+')':''}`,'',v=>{const a=gNum(v);if(a===null||!a)return false;g.cur=Math.round(((+g.cur||0)+a)*100)/100});return false}
- else if(n==='wgedit'){editOpen('Work goal · deadline (optional)',g.t,(v,d,ex)=>{g.t=v;if(d&&okDay(d))g.by=d;else delete g.by;g.b=ex.b==='vs'?'vs':'ss';const tg=gNum(ex.tgt),cu=gNum(ex.cur);
+ else if(n==='wgedit'){editOpen('Work goal · deadline (optional)',g.t,(v,d,ex)=>{g.t=v;if(d&&okDay(d))g.by=d;else delete g.by;g.b=WGB[ex.b]?ex.b:'ss';const tg=gNum(ex.tgt),cu=gNum(ex.cur);
    if(tg>0){g.tgt=tg;g.cur=cu!==null?cu:(+g.cur||0);const u=(ex.unit||'').trim();if(u)g.unit=u;else delete g.unit}else{delete g.tgt;delete g.cur;delete g.unit}},g.by||'',
-   [{k:'b',l:'Business',type:'select',opts:Object.entries(CMSB),v:g.b},{k:'tgt',l:'Target, a number (optional)',type:'number',min:0,v:g.tgt??''},{k:'unit',l:'Unit',v:g.unit||'',ph:'clients, MKD, posts…'},{k:'cur',l:'Progress so far',type:'number',v:g.tgt>0?(g.cur??0):'',ph:'with a target'}]);return false}
+   [{k:'b',l:'For',type:'select',opts:Object.entries(WGB),v:g.b},{k:'tgt',l:'Target, a number (optional)',type:'number',min:0,v:g.tgt??''},{k:'unit',l:'Unit',v:g.unit||'',ph:'clients, MKD, posts…'},{k:'cur',l:'Progress so far',type:'number',v:g.tgt>0?(g.cur??0):'',ph:'with a target'}]);return false}
 }
 function tWork(){const x=X(),t=today(),d=x.d[t]||{},ws=keyOf(wkStart(new Date())),mo=MP(),biz=x.biz||'Spark & Spice',bo=['Spark & Spice','Vinstreet','Education'].map(o=>`<option ${o===biz?'selected':''}>${o}</option>`).join(''),wmin=d.work||0;
-return '<div class="g2"><div>'+sec('Work today',`<div class="timer" data-jump="work"><b id="tmr">${fmtT(secNow())}</b><div class="bar"><i id="tbar" style="width:${Math.min(100,secNow()/144)}%"></i></div><p class="mut">Target 4 hours · ${Math.round(wmin)} min logged${x.timer?' · timer running':''}</p>${x.tpz&&!x.timer&&TP_ON()?'<p class="mut" role="status">Timer paused when you left. Tap Start to continue.</p>':''}<div class="addrow"><select data-xc="biz" aria-label="Working on">${bo}</select><button class="pill solid" data-x="tmr">${x.timer?'Pause':'Start'}</button></div><div class="addrow"><input type="number" min="1" data-xe="log" placeholder="Log minutes manually" aria-label="Minutes"><button class="pill" data-x="log">Add</button></div></div>${JNOTE&&JNOTE!==t?oldNote(JNOTE):''}<div ${!JNOTE||JNOTE===t?'data-jump="note"':''}>${isPast()?`<label class="fl">Hours worked on ${dShort(tday())} <input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${tday()}" value="${(x.d[tday()]||{}).work?+((x.d[tday()].work)/60).toFixed(2):''}" placeholder="hours"></label>`:''}<h4>${isPast()?'Note · '+dShort(tday()):'Today’s note'}</h4><textarea data-xi="note" placeholder="How did ${isPast()?'that day':'today'}’s work feel?">${esc((x.d[tday()]||{}).note||'')}</textarea></div><div class="addrow"><button class="pill" data-x="spice">Spice it up</button></div>${d.vlog?`<div class="vlog">${esc(d.vlog)}</div>`:''}`+strip([[(agg(mo).wmin/60).toFixed(1)+' h','this month'],[(agg(YP()).wmin/60).toFixed(1)+' h','this year'],[agg(mo).wrk,'4h days / month']]))+'</div><div>'+wgSec()+tBiz()+'</div></div>'+cmsSec()}
+return '<div class="g2"><div>'+sec('Work today',`<div class="timer" data-jump="work"><b id="tmr">${fmtT(secNow())}</b><div class="bar"><i id="tbar" style="width:${Math.min(100,secNow()/144)}%"></i></div><p class="mut">Target 4 hours · ${Math.round(wmin)} min logged${x.timer?' · timer running':''}</p>${x.tpz&&!x.timer&&TP_ON()?'<p class="mut" role="status">Timer paused when you left. Tap Start to continue.</p>':''}<div class="addrow"><select data-xc="biz" aria-label="Working on">${bo}</select><button class="pill solid" data-x="tmr">${x.timer?'Pause':'Start'}</button></div><div class="addrow"><input type="number" min="1" data-xe="log" placeholder="Log minutes manually" aria-label="Minutes"><button class="pill" data-x="log">Add</button></div></div>${JNOTE&&JNOTE!==t?oldNote(JNOTE):''}<div ${!JNOTE||JNOTE===t?'data-jump="note"':''}>${isPast()?`<label class="fl">Hours worked on ${dShort(tday())} <input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${tday()}" value="${(x.d[tday()]||{}).work?+((x.d[tday()].work)/60).toFixed(2):''}" placeholder="hours"></label>`:''}<h4>${isPast()?'Note · '+dShort(tday()):'Today’s note'}</h4><textarea data-xi="note" placeholder="How did ${isPast()?'that day':'today'}’s work feel?">${esc((x.d[tday()]||{}).note||'')}</textarea></div><div class="addrow"><button class="pill" data-x="spice">Spice it up</button></div>${d.vlog?`<div class="vlog">${esc(d.vlog)}</div>`:''}`+strip([[(agg(mo).wmin/60).toFixed(1)+' h','this month'],[(agg(YP()).wmin/60).toFixed(1)+' h','this year'],[agg(mo).wrk,'4h days / month']])+wbhHtml())+'</div><div>'+wgSec()+'</div></div>'+cmsSec()}
 /* Goals (x.goals): {h: day | week | month | year | 2027, t, tgt target, unit, cur progress so far, log [{d, a}], hrs, done}.
    A goal with a target is measurable: a bar, "3 / 10 clients · 30%", and "+ Add" logs progress (a minus number corrects).
    hrs = a target in hours of logged work, counted for you. The old 2027 list (lists.g27) moves in here once. */
@@ -1542,8 +1557,9 @@ function cmsClick(n,ds,b){const v=cmsV(),L=cmsL(),it=ds.id?L.find(q=>q.id===ds.i
    k||it.d||'',[{k:'f',l:'Format',type:'select',opts:CMSF.map(([f,ic,l])=>[f,ic+' '+l]),v:it.f},{k:'b',l:'Business',type:'select',opts:Object.entries(CMSB),v:it.b},
     {k:'rp',l:'Repeat',type:'select',opts:CMSR,v:it.rp||''},{k:'n',l:'Notes or caption',v:it.n||'',ph:'Optional'},{k:'u',l:'Link (https://…)',type:'url',v:it.u||'',ph:'Canva, a draft, a reference'}]);return false}
 }
-function tBiz(){const x=X(),mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1)+' h';
-return sec('Businesses & learning',`<div class="cols3">${[['Spark & Spice','biz_ss','Next step…'],['Vinstreet','biz_vs','Next step…'],['Education','edu','Course, book or skill…']].map(([n,k,ph])=>`<div><h4>${n}</h4>${strip([[hrs(mo,n),'this month'],[hrs(YP(),n),'this year']])}${listUI(k,ph)}</div>`).join('')}</div>`)}
+/* hours per business (Work today, behind a toggle: x.wbh) */
+function wbhHtml(){const x=X(),on=!!x.wbh,mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1);
+ return `<button class="qlink wbht" data-x="wbh" aria-expanded="${on}">${on?'Hide':'Show'} hours per business</button>${on?`<div class="wbh">${Object.entries(WGB).map(([b,n])=>`<div class="wbh-${b}"><b>${n}</b><span>${hrs(mo,n)} h this month</span><span>${hrs(YP(),n)} h this year</span></div>`).join('')}</div>`:''}`}
 function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true,rep:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true,rep:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true,rep:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true,rep:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
 /* --- Shell --- */
 const curSub=s=>{const L=SUBS[s.tab]||[];return L.some(q=>q[0]===s.sub)?s.sub:(L[0]||[''])[0]};
@@ -1572,7 +1588,7 @@ chkList().forEach((c,i)=>{const due=chkDue(c);if(due){const d=dd(keyOf(due));if(
 ANN.forEach(A=>(X()[A[0]]||[]).forEach((b,i)=>{const d=nextA(b);if(d>=0&&d<=7)R.push({d,t:annT(A,b.n),go:['belonging','rel'],j:A[2]+':'+i})}));
 chals().forEach(c=>{const W=CK[c.k]||CK.pil,q=cStat(c);if(q.ok&&q.st==='on'&&W[4](t)&&!W[3](t))R.push({d:0,w:`challenge · ${q.done.length} of ${q.goal} so far`,t:`${c.n}: ${W[0].toLowerCase()} today`,go:['overview','progress'],j:'chal:'+c.id})});
 billReminders(t).forEach(r=>R.push(r));
-R.sort((a,b)=>a.d-b.d);
+R.sort((a,b)=>(b.d===0)-(a.d===0)||a.d-b.d);
 return sec('Reminders',`<div class="rvwrap stack-m"><div class="rvl">${R.length?R.map(r=>`<div class="it row-m ${r.d<0?'late':''} ${r.cls||''}"><span>${esc(r.t)}${(r.w??whenTxt(r.d))?`<em>${esc(r.w??whenTxt(r.d))}</em>`:''}</span>${r.a?`<button class="mini wide" data-x="rem" data-a="${r.a[0]}" data-k="${r.a[1]}" data-i="${r.a[2]??''}">${r.lbl||'Done'}</button>`:''}${r.x?`<button class="mini wide" data-x="${r.x}">Open</button>`:r.j?`<button class="mini wide" data-x="jump" data-j="${esc(r.j)}" data-t="${r.go[0]}" data-s="${r.go[1]}"${r.mm?` data-mm="${r.mm}" data-mk="bill"`:''}>Open</button>`:`<button class="mini wide" data-x="go" data-t="${r.go[0]}" data-s="${r.go[1]}">Open</button>`}</div>`).join(''):'<p class="mut">Nothing due. Dated plans, car dates and care routines you have logged will show up here when they are close.</p>'}</div>${vibeHtml('reminders')}</div>`)}
 /* while the work timer runs: a pill at the top of Today (its time ticks in place every second) and a dot on the Rhythm tab */
 function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill row-m" role="group" aria-label="Work timer running"><span><i class="tdot" aria-hidden="true"></i>Working · <b id="tpt">${fmtT(secNow())}</b> · ${esc(tm.biz||X().biz||'Spark & Spice')}</span><button class="mini wide" data-x="tmr">Pause</button><button class="mini wide" data-x="jump" data-j="work" data-t="rhythm" data-s="work">Open</button></div>`}
@@ -1788,7 +1804,7 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 let VIBE_URL='';function vibeDefault(){if(!VIBE_URL)try{const bin=atob(VIBE_REM.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);VIBE_URL=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}catch(e){VIBE_URL=VIBE_REM}return VIBE_URL}
 /* A picture beside a section (x.vib.<slot> = {path}), each spot with its own shape. Reminders has a built-in picture; the others show an empty
    frame on a computer that opens Settings › Appearance at Pictures (on a phone nothing shows until a picture is chosen). */
-const VIBS=[['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp']];
+const VIBS=[['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp'],['cycle','Cycle','pebble']];
 const vibRef=slot=>{const r=(X().vib||{})[slot];return r&&typeof r==='object'?(r.path||r.img):r};
 function vibeHtml(slot){const sh=(VIBS.find(v=>v[0]===slot)||[])[2]||'arch',p=vibRef(slot),has=isData(p)||isPath(p);
  if(!has&&slot!=='reminders')return `<button type="button" class="vibe v-${sh} vph stack-img" data-x="vibset" aria-label="Add a picture here (opens Settings)"><span>${sh==='dot'?'＋':'＋ Add a picture'}</span></button>`;
@@ -1852,6 +1868,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 if(n==='go'){if(ds.t==='meaning')return;JNOTE=null;MV.exp=MV.gas=null;BILLM=null;x_.sel={tab:ds.t,sub:ds.s||''};save();render();const nv=$('tabs');if(nv){const y=nv.getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo(0,y)}return}
 if(n==='jump'){jumpTo(ds);return}
 if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
+if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
 if(n.startsWith('wg')){if(wgClick(n,ds,b)!==false){save();render()}return}
 if(n.startsWith('cms')){if(cmsClick(n,ds,b)!==false){save();render()}return}
 if(n==='jnclose'){JNOTE=null;render();return}
@@ -1948,7 +1965,9 @@ else if(n==='tmr'){timerToggle()}
 else if(n==='log'){const i=b.parentElement.querySelector('input'),m=Math.round(+i.value);if(m>0)addWork(t,m);else return}
 else if(n==='spice'){spice(t,b);return}
 else if(n==='gen'){gen(ds.k,b);return}
-else if(n==='qaddb'){if(!quoteAdd(b.parentElement))return;save();render();const q=document.querySelector('[data-qt]');if(q)q.focus();return}
+else if(n==='qaddb'){if(!quoteAdd(b.parentElement))return;QTAB='all';QPG=0;save();render();const q=document.querySelector('[data-qt]');if(q)q.focus();return}
+else if(n==='qtab'){QTAB=ds.v;QPG=0;render();return}
+else if(n==='qpg'){QPG+=+ds.n;render();const q=document.querySelector('[data-jump="quotes"]');if(q&&q.getBoundingClientRect().top<0)q.scrollIntoView({block:'start'});return}
 else if(n==='qpin'){const q=x_.quotes[+ds.i];q.pin=!q.pin}
 else if(n==='qarch'){x_.quotes[+ds.i].arch=true}
 else if(n==='qrest'){x_.quotes[+ds.i].arch=false}
@@ -1989,7 +2008,7 @@ else return;save();render()});
 document.addEventListener('keydown',e=>{const el=e.target,ds=el.dataset||{};
 if(e.key==='Enter'&&ds.xe){const n=ds.xe,x_=X(),v=el.value.trim(),t=today();if(!v)return;const row=el.parentElement,dt=(row.querySelector('input[type=date]')||{}).value;
 if(n==='recadd'){if(!recNew(row,v,!!ds.ap))return;save();render();return}
-if(n==='wgadd'){wgNew(row.closest('.addrow'),v,ds.b);save();render();return}
+if(n==='wgadd'){wgNew(row.closest('.addrow'),v,ds.b);WGADD='';save();render();return}
 if(n==='wgstep'){const g=wgL().find(q=>q.id===ds.id);if(g){(g.st=g.st||[]).push({t:v});save();render();const i=document.querySelector(`[data-xe="wgstep"][data-id="${g.id}"]`);if(i)i.focus()}return}
 if(n==='cmsadd'||n==='cmsbank'){cmsAdd(row,v,n==='cmsbank');save();render();const i=document.querySelector(`[data-xe="${n}"]`);if(i)i.focus();return}
 if(n==='ladd'){const dv=rowDate(row),rp=(row.querySelector('[data-rp]')||{}).value||'',mo=(row.querySelector('[data-dmode]')||{}).value==='m';if(dv===null||(rp&&!dv)){row.querySelector(mo?'[data-mon]':'input[type=date]').focus();return}LST(ds.k).push({t:v,d:dv,...(rp?{rp}:{})})}
@@ -1998,7 +2017,7 @@ else if(n==='radd'){const L=x_.rt[ds.t];if(!L.includes(v))L.push(v)}
 else if(n==='log'){const m=Math.round(+v);if(m>0)addWork(t,m);else return}
 else if(n==='chkadd'){chkList().push({id:'c'+Date.now(),t:v,m:Math.max(1,+(row.querySelector('input[type=number]')||{}).value||12),last:''})}
 else if(n==='bday'){if(!dt)return;const K=ds.l||'bdays',o=(row.querySelector('[data-ao]')||{}).value==='o';(x_[K]=x_[K]||[]).push({n:v,d:dt,...(o?{o:1}:{})})}
-else if(n==='qadd'){if(!quoteAdd(row))return}
+else if(n==='qadd'){if(!quoteAdd(row))return;QTAB='all';QPG=0}
 else if(n==='billadd'){if(!billAdd(row))return}
 else if(n==='mexadd'){if(!billAdd(row,'mex'))return}
 else if(n==='lpadd'){if(!lunchAdd(row))return}

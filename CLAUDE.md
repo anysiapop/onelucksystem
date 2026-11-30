@@ -6,7 +6,9 @@ Several devices or tabs can be open at once, so a save never just overwrites a r
 
 A small, quiet date chip at the top left of every page (`dayBar()`, `#daybar`; a thin pink line along the top while an earlier day is chosen) picks the day the daily things show and change: `tday()` (`TDAY`, in memory only; today unless an earlier day is chosen). Anything logged per day (routines, steps, pilates, work hours, the work note, the Today card) reads and writes `tday()`, not `today()`, and its controls carry `data-d`.
 
-Work goals (Expansion, where Recaps used to be) live in `x.wg`: per business (`b`), a deadline `by`, progress from a target (`tgt`, `cur`, `unit`) or steps (`st`), `done` when reached.
+Work goals (Expansion, where Recaps and "Businesses & learning" used to be) live in `x.wg`: per column (`b`: `ss` Spark & Spice, royal purple `--ss`; `vs` Vinstreet, mint green `--vs`; `ed` Education, see `WGB`), a deadline `by`, progress from a target (`tgt`, `cur`, `unit`) or steps (`st`), `done` when reached. The add fields stay hidden until "+ Add a goal". The old lists `biz_ss`, `biz_vs` and `edu` were turned into goals once (`x.wgmig`). Hours per business show in Work today only when toggled on (`x.wbh`).
+
+Anything due today goes to the top of its list (reminders, care, appointments, checkups, work goals). Quotes show in tabs (All, Pinned, Other, Archived), pinned first, then the newest, 6 per page.
 
 The content calendar (Expansion › Content calendar) keeps Instagram ideas for Spark & Spice and Vinstreet in `x.cms` (one-time by default, or regular with `rp`; status per day in `st`; no `d` = ideas bank). Its ✕ follows rule 6: a regular idea asks "only this day" (`sk`) or forever.
 
