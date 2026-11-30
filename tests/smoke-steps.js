@@ -199,6 +199,18 @@ module.exports = async function steps(mode, creds) {
     return reportModel(MP()).blocks.some(b => b.h === 'The Year Wheel' && /Second Getaway/.test(b.text)) || 'FAIL the wheel month is not in the report';
   });
 
+  await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
+    await go('overview', 'goals');
+    const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
+    if (!(gi >= 0 && mi > gi)) return 'FAIL Main goals is not below the year goals';
+    const m = secs[mi], items = [...m.querySelectorAll('.mgl li')].map(l => l.firstElementChild.textContent);
+    if (items[0] !== 'Straight, slow, content' || items.length !== 6) return 'FAIL the six main goals are not there: ' + items.join(' | ');
+    if (m.querySelector('.box,[type=checkbox],[data-x="gtick"]')) return 'FAIL main goals have a tick';
+    const i = m.querySelector('[data-xe="mgadd"]'); i.value = 'Smoke main goal'; m.querySelector('[data-x="mgadd"]').click(); await wait(100);
+    if (X().mg.at(-1) !== 'Smoke main goal') return 'FAIL not added';
+    return reportModel(MP()).blocks.some(b => b.h === 'Main goals' && b.items.includes('Enjoy life')) || 'FAIL Main goals not in the report';
+  });
+
   await step('quotes: 6 per page with a pager', async () => {
     const L = X().quotes = X().quotes || []; for (let i = 0; i < 8; i++) L.push({ t: 'Smoke quote ' + i });
     await go('belonging', 'self');
