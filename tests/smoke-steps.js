@@ -158,6 +158,23 @@ module.exports = async function steps(mode, creds) {
     return has() || 'FAIL Bring back did not show it';
   });
 
+  await step('reminders: missed things stay every day until done (a post, a birthday, a month-only plan)', async () => {
+    const x = X(), it = { id: 'smkpost', b: 'ss', t: 'Smoke carousel', f: (x.cms || [])[0] ? (x.cms[0].f || 'c') : 'c', d: '2026-11-28' };
+    (x.cms = x.cms || []).push(it); (x.bdays = x.bdays || []).push({ n: 'Smoke Friend', d: '2000-11-27' }); LST('fun_a').push({ t: 'Smoke month plan', d: '2026-11' });
+    await go('overview', 'today');
+    const rows = () => qa('.rgrp .it').map(r => r.textContent), has = re => rows().some(r => re.test(r));
+    const today = () => qa('.rgrp').find(g => /^Today/.test(g.querySelector('.rgh').textContent));
+    if (!today() || !/Post: Smoke carousel/.test(today().textContent)) return 'FAIL the missed post is not in Today';
+    if (!/Smoke Friend’s birthday/.test(today().textContent)) return 'FAIL the missed birthday is not in Today';
+    if (!has(/Smoke month plan/)) return 'FAIL the month-only plan is not shown at the end of its month';
+    q('[data-x="rem"][data-a="cmspost"][data-k="smkpost"]').click(); await wait(100);
+    if (has(/Post: Smoke carousel/) || (it.st || {})['2026-11-28'] !== 3) return 'FAIL Posted did not clear it';
+    [...qa('[data-x="rem"][data-a="anndn"]')].find(b => /Smoke Friend/.test(b.dataset.k)).click(); await wait(100);
+    const ok = !has(/Smoke Friend/);
+    x.cms.splice(x.cms.indexOf(it), 1); x.bdays.pop(); LST('fun_a').pop(); render();
+    return ok || 'FAIL Done did not clear the birthday';
+  });
+
   await step('reminders: "This week" is always open; only Later folds, and stays open once opened', async () => {
     const r = () => secOf(/^Reminders/);
     if (r().querySelector('details[data-rg="This week"]')) return 'FAIL This week is folded';
