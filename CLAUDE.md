@@ -6,6 +6,8 @@ Several devices or tabs can be open at once, so a save never just overwrites a r
 
 Overview › Week has its arrows inside the Week card, just above the grid (`.wknav`, ids `prev` / `now` / `next`; "This week" only when another week is on show), not in the header.
 
+The work timer (`x.timer`) runs until the page is closed (`pagehide`, `timerLeave`; Settings › Work timer, on unless `x.tpOff`): another tab or app does not stop it. The page that started it (`TAB_ID`, kept in sessionStorage so a reload of the same tab keeps it) writes a heartbeat every 15 s, hidden or not (`timerBeat`); a heartbeat older than 30 minutes (`STALE`: closed without notice, crashed, device asleep, app shut) stops it at that heartbeat, never counting the gap. The app's own update reload (`UPD_GO`) is not a close, so the timer carries on in the new page.
+
 A round ↑ at the bottom right (`#totop`) appears after about a screen of scrolling and takes you back to the top; it moves up above the planner pill on Enjoyment and above the update banner.
 
 A small, quiet date chip at the top left of every page (`dayBar()`, `#daybar`; a thin pink line along the top while an earlier day is chosen) picks the day the daily things show and change: `tday()` (`TDAY`, in memory only; today unless an earlier day is chosen). Anything logged per day (routines, steps, pilates, work hours, the work note, the Today card) reads and writes `tday()`, not `today()`, and its controls carry `data-d`. On the Today card (`glanceHtml`) everything is done right on the card, without leaving the page: Pilates and Fish oil tick on a tap, morning and night routine items tick one by one (the circle ticks or clears the whole routine, `rtall`), and steps and work hours are typed there.

@@ -85,6 +85,21 @@ module.exports = async function steps(mode, creds) {
     return !!(kMonth('bill', b.dataset.m)[b.dataset.id] || {}).paid !== was || 'FAIL paid did not change';
   });
 
+  await step('work timer: another tab does not stop it, closing the page does, a 30-minute gap stops it at the last heartbeat', async () => {
+    const x = X(); if (x.timer) timerToggle(); delete x.tpOff; timerToggle(); const tm = x.timer; if (!tm) return 'FAIL timer did not start';
+    const hide = v => { if (v) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); else delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')) };
+    hide(true); await wait(50); const kept = !!x.timer; hide(false); await wait(50);
+    if (!kept) return 'FAIL switching tabs stopped the timer';
+    tm.s = Date.now() - 10 * 60000; const w0 = (x.d[tm.k] || {}).work || 0;
+    dispatchEvent(new Event('pagehide')); await wait(50);
+    if (x.timer) return 'FAIL closing the page did not stop it';
+    const added = ((x.d[tm.k] || {}).work || 0) - w0; if (added < 9.5 || added > 10.5) return 'FAIL closing added ' + added + ' min, not 10';
+    timerToggle(); const t2 = x.timer, w1 = (x.d[t2.k] || {}).work || 0; t2.s = Date.now() - 50 * 60000; t2.hb = Date.now() - 40 * 60000;
+    timerCheck(); if (x.timer) return 'FAIL a 40-minute gap did not stop it';
+    const a2 = ((x.d[t2.k] || {}).work || 0) - w1; delete x.tpz; render();
+    return (a2 > 9.5 && a2 < 10.5) || 'FAIL the gap was counted: ' + a2 + ' min';
+  });
+
   await step('work goals: add one with the Add button', async () => {
     await go('rhythm', 'work');
     q('[data-x="wgaddb"]').click(); await wait(100);

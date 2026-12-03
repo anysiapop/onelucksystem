@@ -456,7 +456,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.02.1';
+const APP_VERSION='2026.12.03.1';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -665,7 +665,7 @@ const Sync={timer:0,first:0,busy:null,again:false,tries:0,retryT:0,ready:false,k
   return{rows:out,complete:this.allLoaded()}},
  reset(){clearTimeout(this.timer);clearTimeout(this.retryT);this.first=0;this.ready=false;this.again=false;this.tries=0;this.blocked=false;this.years.clear();this.failed.clear();this.periods=null;this.allListed=false;this.allP=null;this.archSize=null;this.status('')}};
 
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerLeave();Sync.push()}else{Sync.keep=false;UPD.check();if(USER&&Sync.ready)Sync.push()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){timerBeat();Sync.push()}else{Sync.keep=false;UPD.check();if(USER&&Sync.ready)Sync.push()}});
 setInterval(()=>{if(document.visibilityState==='visible'&&USER&&Sync.ready&&!Sync.busy&&!Sync.loading)Sync.push()},60000);
 addEventListener('pagehide',()=>{Sync.keep=true;timerLeave();Sync.push()});
 addEventListener('pageshow',()=>{Sync.keep=false});
@@ -1213,14 +1213,17 @@ const fmtT=s=>{s=Math.floor(s);return[Math.floor(s/3600),Math.floor(s/60)%60,s%6
 const secNow=()=>((X().d[today()]||{}).work||0)*60+(X().timer?(Date.now()-X().timer.s)/1000:0);
 function addWork(k,m,bz){const d=D(k);bz=bz||X().biz||'Spark & Spice';d.work=(d.work||0)+m;d.wb=d.wb||{};d.wb[bz]=(d.wb[bz]||0)+m;const b=bw(k);if(b)b.work=true}
 function timerToggle(){const x=X();if(x.timer){addWork(x.timer.k,(Date.now()-x.timer.s)/60000,x.timer.biz);x.timer=null}else{const n=Date.now();x.timer={s:n,k:today(),biz:x.biz||'Spark & Spice',hb:n,dev:TAB_ID};delete x.tpz;const b=bw(today());if(b)b.work=true}}
-/* Pause when I leave the page (Settings > Work timer, on unless x.tpOff). The page that started the timer stops it when it is hidden or closed,
-   and writes a heartbeat every 15 s while it runs. A timer whose last heartbeat is older than 45 s (page closed, crashed or the device slept)
-   is stopped at that heartbeat, never at the time you came back. */
-const TAB_ID=Math.random().toString(36).slice(2),TP_ON=()=>!X().tpOff,STALE=45000;
+/* Stop when I close the page (Settings > Work timer, on unless x.tpOff). Another tab or app does not stop it: only closing the page does (pagehide).
+   The page that started the timer writes a heartbeat every 15 s, hidden or not (a hidden tab is slowed to about once a minute).
+   A heartbeat older than 30 minutes means the page was closed without notice, crashed, or the device slept or shut the app:
+   the timer is then stopped at that heartbeat, never at the time you came back. */
+const TAB_ID=(()=>{const r=Math.random().toString(36).slice(2);try{const t=sessionStorage.getItem('tab-id');if(t)return t;sessionStorage.setItem('tab-id',r)}catch(e){}return r})(),TP_ON=()=>!X().tpOff,STALE=30*60000;
 function timerStop(at){const x=S.x,tm=x.timer;addWork(tm.k,Math.max(0,at-tm.s)/60000,tm.biz);x.timer=null;x.tpz=1;save()}
-function timerLeave(){const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON()||tm.dev!==TAB_ID)return;timerStop(Date.now());render()}
+let UPD_GO=false; /* the app's own update reload: not a close, so the timer keeps running in the new page */
+function timerBeat(){const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON()||tm.dev!==TAB_ID)return;if(timerCheck()){render();return}tm.hb=Date.now();save()}
+function timerLeave(){const x=S.x,tm=x&&x.timer;if(UPD_GO||!USER||!tm||!TP_ON()||tm.dev!==TAB_ID)return;timerStop(Date.now());render()}
 function timerCheck(){const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON())return false;const last=Math.max(tm.s,tm.hb||0);if(Date.now()-last<=STALE)return false;timerStop(last);return true}
-setInterval(()=>{const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON()||document.visibilityState!=='visible')return;if(timerCheck()){render();return}if(tm.dev===TAB_ID){tm.hb=Date.now();save()}},15000);
+setInterval(()=>{const x=S.x,tm=x&&x.timer;if(!USER||!tm||!TP_ON())return;if(timerCheck()){render();return}if(tm.dev===TAB_ID){tm.hb=Date.now();save()}},15000);
 const hoursIn=h=>{const x=X(),ws=keyOf(wkStart(new Date()));if(h==='day')return((x.d[today()]||{}).work||0)/60;if(h==='week')return Object.keys(x.d).filter(k=>keyOf(wkStart(new Date(k+'T00:00')))===ws).reduce((a,k)=>a+(x.d[k].work||0),0)/60;return agg(h==='month'?MP():YP()).wmin/60};
 const paceOf=h=>{const n=new Date();if(h==='day')return Math.min(1,Math.max(0,(n.getHours()-8)/10));if(h==='week')return Math.min(5,(n.getDay()+6)%7+1)/5;if(h==='month'){const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();let a=0,b=0;for(let d=1;d<=dim;d++){const g=new Date(n.getFullYear(),n.getMonth(),d).getDay();if(g>=1&&g<=5){b++;if(d<=n.getDate())a++}}return a/b}return Math.min(1,(n-new Date(n.getFullYear(),0,0))/864e5/365)};
 
@@ -1542,7 +1545,7 @@ function wgClick(n,ds,b){const L=wgL(),g=ds.id?L.find(q=>q.id===ds.id):null;
    [{k:'b',l:'For',type:'select',opts:Object.entries(WGB),v:g.b},{k:'tgt',l:'Target, a number (optional)',type:'number',min:0,v:g.tgt??''},{k:'unit',l:'Unit',v:g.unit||'',ph:'clients, MKD, posts…'},{k:'cur',l:'Progress so far',type:'number',v:g.tgt>0?(g.cur??0):'',ph:'with a target'},{k:'est',l:'Estimate, days of work (optional; once its steps have estimates, those count)',type:'number',min:0,v:g.est??'',ph:'5'},{k:'act',l:'Actually took, days (once reached)',type:'number',min:0,v:g.act??'',ph:g.done?'':'when reached'}]);return false}
 }
 function tWork(){const x=X(),t=today(),d=x.d[t]||{},ws=keyOf(wkStart(new Date())),mo=MP(),biz=x.biz||'Spark & Spice',bo=['Spark & Spice','Vinstreet','Education'].map(o=>`<option ${o===biz?'selected':''}>${o}</option>`).join(''),wmin=d.work||0;
-return '<div class="g2"><div>'+sec('Work today',`<div class="timer" data-jump="work"><b id="tmr">${fmtT(secNow())}</b><div class="bar"><i id="tbar" style="width:${Math.min(100,secNow()/144)}%"></i></div><p class="mut">Target 4 hours · ${Math.round(wmin)} min logged${x.timer?' · timer running':''}</p>${x.tpz&&!x.timer&&TP_ON()?'<p class="mut" role="status">Timer paused when you left. Tap Start to continue.</p>':''}<div class="addrow"><select data-xc="biz" aria-label="Working on">${bo}</select><button class="pill solid" data-x="tmr">${x.timer?'Pause':'Start'}</button></div><div class="addrow"><input type="number" min="1" data-xe="log" placeholder="Log minutes manually" aria-label="Minutes"><button class="pill" data-x="log">Add</button></div></div>${JNOTE&&JNOTE!==t?oldNote(JNOTE):''}<div ${!JNOTE||JNOTE===t?'data-jump="note"':''}>${isPast()?`<label class="fl">Hours worked on ${dShort(tday())} <input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${tday()}" value="${(x.d[tday()]||{}).work?+((x.d[tday()].work)/60).toFixed(2):''}" placeholder="hours"></label>`:''}<h4>${isPast()?'Note · '+dShort(tday()):'Today’s note'}</h4><textarea data-xi="note" placeholder="How did ${isPast()?'that day':'today'}’s work feel?">${esc((x.d[tday()]||{}).note||'')}</textarea></div><div class="addrow"><button class="pill" data-x="spice">Spice it up</button></div>${d.vlog?`<div class="vlog">${esc(d.vlog)}</div>`:''}`+strip([[(agg(mo).wmin/60).toFixed(1)+' h','this month'],[(agg(YP()).wmin/60).toFixed(1)+' h','this year'],[agg(mo).wrk,'4h days / month']])+wbhHtml())+'</div><div>'+wgSec()+'</div></div>'+cmsSec()}
+return '<div class="g2"><div>'+sec('Work today',`<div class="timer" data-jump="work"><b id="tmr">${fmtT(secNow())}</b><div class="bar"><i id="tbar" style="width:${Math.min(100,secNow()/144)}%"></i></div><p class="mut">Target 4 hours · ${Math.round(wmin)} min logged${x.timer?' · timer running':''}</p>${x.tpz&&!x.timer&&TP_ON()?'<p class="mut" role="status">The timer stopped when you closed the page. Tap Start to continue.</p>':''}<div class="addrow"><select data-xc="biz" aria-label="Working on">${bo}</select><button class="pill solid" data-x="tmr">${x.timer?'Pause':'Start'}</button></div><div class="addrow"><input type="number" min="1" data-xe="log" placeholder="Log minutes manually" aria-label="Minutes"><button class="pill" data-x="log">Add</button></div></div>${JNOTE&&JNOTE!==t?oldNote(JNOTE):''}<div ${!JNOTE||JNOTE===t?'data-jump="note"':''}>${isPast()?`<label class="fl">Hours worked on ${dShort(tday())} <input type="number" min="0" step="0.25" inputmode="decimal" data-xc="dwork" data-d="${tday()}" value="${(x.d[tday()]||{}).work?+((x.d[tday()].work)/60).toFixed(2):''}" placeholder="hours"></label>`:''}<h4>${isPast()?'Note · '+dShort(tday()):'Today’s note'}</h4><textarea data-xi="note" placeholder="How did ${isPast()?'that day':'today'}’s work feel?">${esc((x.d[tday()]||{}).note||'')}</textarea></div><div class="addrow"><button class="pill" data-x="spice">Spice it up</button></div>${d.vlog?`<div class="vlog">${esc(d.vlog)}</div>`:''}`+strip([[(agg(mo).wmin/60).toFixed(1)+' h','this month'],[(agg(YP()).wmin/60).toFixed(1)+' h','this year'],[agg(mo).wrk,'4h days / month']])+wbhHtml())+'</div><div>'+wgSec()+'</div></div>'+cmsSec()}
 /* Goals (x.goals): {h: day | week | month | year | 2027, t, tgt target, unit, cur progress so far, log [{d, a}], hrs, done}.
    A goal with a target is measurable: a bar, "3 / 10 clients · 30%", and "+ Add" logs progress (a minus number corrects).
    hrs = a target in hours of logged work, counted for you. The old 2027 list (lists.g27) moves in here once. */
@@ -1990,7 +1993,7 @@ const look=`<h4>Tab background</h4><label class="fl">Tab <select data-xs="page" 
  /* one section at a time; new settings get their own entry in SETS */
  const SETS={look:['Appearance',()=>look+picsHtml()],timer:['Work timer',timerSetHtml],report:['Report & backup',()=>`<div id="sbk">${backupHtml()}</div>`],account:['Account',accountHtml]},k=SETS[SETT]?SETT:'look';
  return `<div class="shead"><h3 id="sq">Settings</h3><button class="mini" data-xs="close" aria-label="Close settings">✕</button></div><div class="sset"><nav class="snav" aria-label="Settings sections">${Object.entries(SETS).map(([id,[l]])=>`<button type="button" class="${id===k?'on':''}" data-xs="stab" data-v="${id}"${id===k?' aria-current="true"':''}>${l}</button>`).join('')}</nav><div class="spane">${SETS[k][1]()}</div></div><div class="addrow"><button class="pill solid" data-xs="close">Done</button></div>`}
-function timerSetHtml(){return `<h4>Work timer</h4><label class="fl ck"><input type="checkbox" data-xs="tpause" ${TP_ON()?'checked':''}> Pause the timer when I leave the page</label><p class="mut">When on, leaving the page (another tab or app, locking the phone, closing it) stops the timer and keeps the minutes so far.</p>`}
+function timerSetHtml(){return `<h4>Work timer</h4><label class="fl ck"><input type="checkbox" data-xs="tpause" ${TP_ON()?'checked':''}> Stop the timer when I close the page</label><p class="mut">When on, closing the page or the browser stops the timer and keeps the minutes so far. Switching to another tab or app doesn’t stop it. If the device sleeps or the app is shut for 30 minutes or more, it stops at the moment you left.</p>`}
 function dataSize(){try{return new Blob([JSON.stringify(S)]).size}catch(e){return 0}}
 function accountHtml(){if(!USER)return '';setTimeout(()=>{IMG.loadStats();Sync.sizes().then(r=>{const el=document.getElementById('rowstat');if(!el||!r)return;const tot=r.rows.reduce((a,x)=>a+x[1],0);
  el.textContent=` Saved data: about ${fmtB(tot)} in ${r.rows.length} rows (${r.rows.map(([p,b])=>(p===ARCH?'your original, kept as “'+ARCH+'”':p)+' '+fmtB(b)).join(' · ')})${r.complete?'':'; some years could not be loaded right now'}.`}).catch(()=>{})});
@@ -2310,7 +2313,7 @@ const UPD={last:0,remote:null,ok:0,t:0,
  auto(){return sessionStorage.getItem('upd-tried')!==this.remote},
  show(){const b=$('updbar');b.hidden=false;b.textContent=this.auto()&&this.quiet()?'Updating to the new version…':'A new version is ready. Tap to refresh'},
  start(){this.show();if(this.t)return;this.t=setInterval(()=>{if(document.visibilityState!=='visible')return;if(this.auto()&&this.quiet()){if(++this.ok>=2)this.go()}else this.ok=0;this.show()},2000)},
- async go(){clearInterval(this.t);$('updbar').textContent='Updating…';try{sessionStorage.setItem('upd-tried',this.remote)}catch(e){}
+ async go(){clearInterval(this.t);$('updbar').textContent='Updating…';UPD_GO=true;timerBeat();try{sessionStorage.setItem('upd-tried',this.remote)}catch(e){}
   if(USER)try{await Promise.race([Sync.push(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(this.remote))}};
 $('updbar').addEventListener('click',()=>UPD.go());
