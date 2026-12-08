@@ -345,6 +345,9 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .mut{color:var(--mute);font-size:14px;margin:6px 0}.fl{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .xs input,.xs select,.xs textarea,.chbox input,.chbox select,.chbox textarea,.plin input,.plin select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:7px 14px;max-width:100%}
 .xs textarea{width:100%;min-height:90px;border-radius:14px;resize:vertical}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.echips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.echips button{font:inherit;font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.echips button.on{background:var(--burg);border-color:var(--burg);color:var(--card)}
+.entit.fin .box{background:var(--red);border-color:var(--red);color:#fff}.estars{display:flex;gap:2px;margin-top:2px}.est{font-size:19px;line-height:1;padding:2px 3px;border:0;background:none;color:var(--mute);opacity:.4;cursor:pointer}.est.on{color:var(--red);opacity:1}.est:hover{opacity:.8}
+.entj{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--pink2);border-radius:2px 2px 14px 2px;padding:10px 12px;margin:0 0 10px;font-size:14px}.entj>span:first-child{flex:1 1 100%}
 .addrow input:not([type]),.addrow input[type=text]{flex:1;min-width:140px}.it{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
 .it span{flex:1;min-width:0;overflow-wrap:anywhere}.it em{color:var(--mute);font-size:12px;margin-left:8px;font-style:normal}.it.on span{text-decoration:line-through;color:var(--mute)}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin:18px 0 6px}.st b{display:block;font:italic 400 26px 'Bodoni Moda',serif;color:var(--red)}.st span{font-size:12px;color:var(--mute)}
@@ -457,7 +460,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.08.2';
+const APP_VERSION='2026.12.08.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1710,8 +1713,8 @@ function cmsClick(n,ds,b){const v=cmsV(),L=cmsL(),it=ds.id?L.find(q=>q.id===ds.i
 function wbhHtml(){const x=X(),on=!!x.wbh,mo=MP(),hrs=(p,bz)=>(Object.keys(x.d).filter(k=>k.startsWith(p)).reduce((a,k)=>a+((x.d[k].wb||{})[bz]||0),0)/60).toFixed(1);
  return `<button class="qlink wbht" data-x="wbh" aria-expanded="${on}">${on?'Hide':'Show'} hours per business</button>${on?`<div class="wbh">${Object.entries(WGB).map(([b,n])=>`<div class="wbh-${b}"><b>${n}</b><span>${hrs(mo,n)} h this month</span><span>${hrs(YP(),n)} h this year</span></div>`).join('')}</div>`:''}`}
 /* Enjoyment › Plan an activity: a sheet that slides up from the bottom. The pill riding on its top edge opens and closes it
-   (also Escape, or a tap on the dimmed page). Pick an activity, who's joining, a day and a time of day; "Add to Fun" puts it in
-   Fun › Activities (fun_a) with a date or a month only, so it shows in the calendar and Reminders like any other plan.
+   (also Escape, or a tap on the dimmed page). Pick an activity, who's joining, a day and a time of day; "Add to Experiences" puts it in
+   Experiences › Fun activities (fun_a) with a date or a month only, so it shows in the calendar and Reminders like any other plan.
    Your own activities and people are kept in x.pla / x.plp ({e: emoji, l: label}); their emoji is picked from the words (plEmo)
    unless you choose one. PL = what is picked right now (this visit only). */
 const PLA=[['☕','Coffee'],['🥐','Breakfast'],['🥗','Lunch'],['🍽️','Dinner'],['🌹','Dates'],['🍷','Drinks'],['🧺','Picnic'],['🏖️','Beach'],['🚶','Promenade'],['🚲','Bikes'],['🛼','Rollerblades'],['🏄','SUP ride'],['🎲','Game night'],['🏠','Guests over']];
@@ -1738,7 +1741,7 @@ function plBody(){const T=plTitle();
   +`<p class="plk">Time of day</p><div class="plchips">${PLTOD.map(([e,l])=>`<span class="plc ${PL.tod===l?'on':''}"><button type="button" data-x="apltod" data-v="${l}" aria-pressed="${PL.tod===l}">${e} ${l}</button></span>`).join('')}</div>`
   +`<div class="plrule"></div><p class="plk">Your event</p><div class="plcard">${T?`<p class="plt">${esc(T.t)}</p>${T.meta.length?`<p class="plm">${esc(T.meta.join(' · '))}</p>`:''}`:'<p class="plempty">Choose something above to see your event ↑</p>'}`
   +`<div class="pldate"><span class="plk">When</span><select data-pldm aria-label="Exact date or month only"><option value="d"${PL.dm==='d'?' selected':''}>Date</option><option value="m"${PL.dm==='m'?' selected':''}>Month only</option></select>${PL.dm==='d'?`<input type="date" data-pld value="${PL.dv}" aria-label="Date">`:`<input type="month" data-plm value="${PL.mv}" aria-label="Month">`}</div>`
-  +`<div class="plbtns row-m"><button type="button" class="pill" data-x="aplreset">Reset</button><button type="button" class="pill solid" data-x="apladd"${T?'':' disabled'}>Add to Fun</button></div></div>`
+  +`<div class="plbtns row-m"><button type="button" class="pill" data-x="aplreset">Reset</button><button type="button" class="pill solid" data-x="apladd"${T?'':' disabled'}>Add to Experiences</button></div></div>`
   +(PL.msg?`<p class="plok" role="status">${PL.msg}</p>`:'')}
 function plRender(){const b=$('plbody');if(!b)return;const f=document.activeElement,fk=f&&b.contains(f)?(f.dataset.pln?'[data-pln="'+f.dataset.pln+'"]':null):null;b.innerHTML=plBody();if(fk){const n=b.querySelector(fk);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
 function plOpen(on){const s=$('plsh');PL.open=on;s.classList.toggle('open',on);$('pltab').setAttribute('aria-expanded',on);$('pltab').innerHTML=on?'Close the planner <i aria-hidden="true">↓</i>':'<i aria-hidden="true">✦</i> Plan an activity';if(on){PL.msg='';plRender()}}
@@ -1761,9 +1764,29 @@ function aplClick(n,ds){const x=X();
   askDel(z.e+' '+z.l,()=>{L.splice(L.indexOf(z),1);if(k==='a'&&PL.a===z.l)PL.a=null;PL.p=PL.p.filter(l=>l!==z.l)});return}
  else if(n==='aplreset'){PL={...PL,a:null,p:[],day:'',tod:'',dv:'',mv:'',msg:''}}
  else if(n==='apladd'){const T=plTitle();if(!T)return;const d=PL.dm==='m'?PL.mv:PL.dv;if(PL.dm==='m'&&d&&!isMo(d))return;
-  LST('fun_a').push({t:T.full,d:d||''});PL={...PL,a:null,p:[],day:'',tod:'',dv:'',mv:'',msg:`✓ Added to Fun › Activities${d?' for '+fmD(d):''}`};save();render();return}
+  LST('fun_a').push({t:T.full,d:d||''});PL={...PL,a:null,p:[],day:'',tod:'',dv:'',mv:'',msg:`✓ Added to Experiences › Fun activities${d?' for '+fmD(d):''}`};save();render();return}
  PL.msg='';plRender()}
-function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true,rep:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true,rep:true})}`)+sec('Fun',`<h4>Events</h4>${listUI('fun_e','An event…',{date:true,rep:true})}<h4>Activities</h4>${listUI('fun_a','An activity…',{date:true,rep:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}<h4>Entertainment</h4>${listUI('lei_e','A film, show, book…')}`)+'</div>'}
+/* Entertainment (x.ent): movies, shows and books to watch or read, {id,t,k:'m'|'s'|'b',a:added,w:day finished,r:rating 0-5}.
+   Ticking one moves it to Finished (on tday()) and asks for a rating right there; the stars can be changed later. The old Entertainment list (lists.lei_e) was moved in once (x.entmig) */
+const ENTK={m:['Movie','Movies','🎬','watched'],s:['Show','Shows','📺','watched'],b:['Book','Books','📖','read']};
+let ENTV='q',ENTF='all',ENTJ=null;
+const entL=()=>{const x=X();return Array.isArray(x.ent)?x.ent:(x.ent=[])},entId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),entG=id=>entL().find(e=>e.id===id);
+function entMig(){const x=X();if(x.entmig||!Sync.ready)return;x.entmig=1;const L=entL();((x.lists||{}).lei_e||[]).forEach(it=>{if(!it||!it.t||L.some(e=>e.t===it.t))return;const w=it.done?(typeof it.done==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(it.done)?it.done:today()):'';L.push({id:entId(),t:it.t,k:/\b(book|novel)\b/i.test(it.t)?'b':/\b(show|series|season)\b/i.test(it.t)?'s':'m',a:today(),w,r:0})});setTimeout(save)}
+const entStars=e=>`<span class="estars" role="group" aria-label="${esc('Rating for '+e.t)}">${[1,2,3,4,5].map(n=>`<button class="est${n<=(e.r||0)?' on':''}" data-x="entr" data-id="${e.id}" data-n="${n}" aria-label="${n} of 5${n===(e.r||0)?', tap to clear':''}" aria-pressed="${n<=(e.r||0)}">★</button>`).join('')}</span>`;
+function entRow(e){const K=ENTK[e.k]||ENTK.m,f=!!e.w;return `<div class="it entit${f?' fin':''}"><button class="tk" data-x="enttk" data-id="${e.id}" aria-label="${esc((f?'Not '+K[3]+' yet: ':'Mark as '+K[3]+': ')+e.t)}"><i class="box">✓</i></button><span><span aria-hidden="true">${K[2]}</span> ${esc(e.t)}<em>${K[0]}${f?' · '+K[3]+'&nbsp;'+fmD(e.w):''}</em>${f?entStars(e):''}</span><button class="mini" data-x="ented" data-id="${e.id}" aria-label="${esc('Edit '+e.t)}">✎</button><button class="mini" data-x="entdel" data-id="${e.id}" aria-label="${esc('Delete '+e.t)}">✕</button></div>`}
+function entSec(){entMig();const L=entL(),q=L.filter(e=>!e.w),f=L.filter(e=>e.w).sort((a,b)=>a.w<b.w?1:a.w>b.w?-1:0),fk=e=>ENTF==='all'||e.k===ENTF;
+ const tabs=`<div class="seg qtabs" role="tablist">${[['q','To watch & read',q.length],['f','Finished',f.length]].map(([k,l,n])=>`<button class="stab ${ENTV===k?'on':''}" role="tab" aria-selected="${ENTV===k}" data-x="entv" data-v="${k}">${l} <span class="qn">${n}</span></button>`).join('')}</div>`;
+ const chips=`<div class="echips">${[['all','All'],...Object.entries(ENTK).map(([k,v])=>[k,v[2]+' '+v[1]])].map(([k,l])=>`<button class="${ENTF===k?'on':''}" data-x="entf" data-v="${k}" aria-pressed="${ENTF===k}">${l}</button>`).join('')}</div>`;
+ let body;
+ if(ENTV==='f'){const sh=f.filter(fk),rt=sh.filter(e=>e.r),cnt=Object.entries(ENTK).map(([k,v])=>[f.filter(e=>e.k===k).length,v]).filter(([n])=>n).map(([n,v])=>n+' '+(n===1?v[0]:v[1]).toLowerCase()).join(' · ');
+  body=(cnt?`<p class="nsk">${cnt}${rt.length?' · average '+(rt.reduce((s,e)=>s+e.r,0)/rt.length).toFixed(1)+' ★':''}</p>`:'')+(sh.length?sh.map(entRow).join(''):`<p class="mut">${f.length?'Nothing finished of this kind yet.':'Nothing finished yet. Tick a title on the list once you have watched or read it.'}</p>`)}
+ else{const j=ENTJ&&entG(ENTJ),sh=q.filter(fk),dk=ENTF==='all'?'m':ENTF;
+  body=(j&&j.w?`<div class="entj"><span>✓ ${ENTK[j.k][3][0].toUpperCase()+ENTK[j.k][3].slice(1)} <b>${esc(j.t)}</b>. How was it?</span>${entStars(j)}<button class="qlink" data-x="entjx">Later</button></div>`:'')
+  +(sh.length?sh.map(entRow).join(''):`<p class="mut">${q.length?'Nothing of this kind on the list.':'Nothing on the list yet.'}</p>`)
+  +`<div class="addrow"><input data-xe="entadd" placeholder="A movie, show or book…" aria-label="Entertainment: new title"><select data-entk aria-label="Movie, show or book">${Object.entries(ENTK).map(([k,v])=>`<option value="${k}"${k===dk?' selected':''}>${v[0]}</option>`).join('')}</select><button class="pill" data-x="entadd">Add</button></div>`}
+ return sec('Entertainment',tabs+chips+body,'','data-jump="ent"')}
+function entAdd(row){const i=row.querySelector('[data-xe="entadd"]'),v=i.value.trim();if(!v){i.focus();return}const k=(row.querySelector('[data-entk]')||{}).value;entL().push({id:entId(),t:v,k:ENTK[k]?k:'m',a:today(),w:'',r:0});save();render();const f=document.querySelector('[data-xe="entadd"]');if(f)f.focus()}
+function tEnjoy(){return '<div class="g2">'+sec('Adventure',`<h4>Trips</h4>${listUI('adv_t','Plan a trip…',{date:true,rep:true})}<h4>Weekend getaways</h4>${listUI('adv_g','A smaller getaway…',{date:true,rep:true})}`)+sec('Experiences',`<h4>Engagements</h4>${listUI('fun_e','An engagement…',{date:true,rep:true})}<h4>Fun activities</h4>${listUI('fun_a','A fun activity…',{date:true,rep:true})}`)+sec('Leisure',`<h4>Hobbies</h4>${listUI('lei_h','A hobby…')}`)+entSec()+'</div>'}
 /* --- Shell --- */
 const curSub=s=>{const L=SUBS[s.tab]||[];return L.some(q=>q[0]===s.sub)?s.sub:(L[0]||[''])[0]};
 function renderX(){const s=X().sel,sub=curSub(s);$('daybar').innerHTML=dayBar();document.body.classList.toggle('pastday',isPast());document.body.dataset.tab=s.tab;$('pane-overview').hidden=s.tab!=='overview';$('xpane').hidden=s.tab==='overview';
@@ -1774,7 +1797,7 @@ $('ov-week').hidden=true;$('ov-prog').hidden=!(s.tab==='overview'&&sub==='progre
 $('ovx').innerHTML=s.tab==='overview'?(sub==='today'?tToday():sub==='cal'?tCal():sub==='week'?tWeek():sub==='goals'?tGoals():sub==='progress'?ovx('p'):''):'';
 $('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.tab==='belonging'?(sub==='self'?tSelf():tRel()):s.tab==='rhythm'?(sub==='work'?tWork():tEnjoy()):'';plVis(s.tab==='rhythm'&&sub!=='work')}
 /* --- Reminders & calendar --- */
-const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Event',fun_a:'Activity',carcheck:'Car',bday:'Birthday'};
+const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Engagement',fun_a:'Fun activity',carcheck:'Car',bday:'Birthday'};
 const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'tomorrow':`in ${d} days`;
 /* which folded reminder groups are open (this visit only), so a tap inside one does not close it */
 const RGOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rg)RGOPEN[d.dataset.rg]=d.open},true);
@@ -1944,7 +1967,7 @@ return{title:`${MON[M-1]} ${Y}`,blocks:[
 {h:'Subscriptions',type:'list',items:kLines('sub',pre)},
 {h:'Car',type:'list',items:[...gs.map(e=>`${fm(e.d)} · gas ${mkd(e.a)}`),...x.washes.filter(d=>d.startsWith(pre)).map(d=>`${fm(d)} · car wash`),...(x.tires||[]).filter(d=>d.startsWith(pre)).map(d=>`${fm(d)} · tire pressure checked`)]},
 {h:'Work goals reached',type:'list',items:wgR},...(wgO.length?[{h:'Work goals still open',type:'list',items:wgO}]:[]),{h:'Content calendar',type:'list',items:cmsLines},
-{h:'Plans and dates',type:'list',items:dated},{h:'Weekly care, appointments and checkups',type:'list',items:care.concat(appts,chkList().filter(c=>c.last&&c.last.startsWith(pre)).map(c=>`${c.t} · done ${fm(c.last)}${c.note?' · results: '+c.note:''}`))},{h:'Notes and vlogs',type:'list',items:notes},
+{h:'Plans and dates',type:'list',items:dated},{h:'Watched and read',type:'list',items:entL().filter(e=>e.w&&e.w.startsWith(pre)).sort((p,q)=>p.w<q.w?-1:1).map(e=>`${fm(e.w)} · ${(ENTK[e.k]||ENTK.m)[0]}: ${e.t}${e.r?' · rated '+e.r+'/5':''}`)},{h:'Weekly care, appointments and checkups',type:'list',items:care.concat(appts,chkList().filter(c=>c.last&&c.last.startsWith(pre)).map(c=>`${c.t} · done ${fm(c.last)}${c.note?' · results: '+c.note:''}`))},{h:'Notes and vlogs',type:'list',items:notes},
 ...((x.rc||{})['m:'+pre]?[{h:'Recap',type:'text',text:x.rc['m:'+pre]}]:[]),...((x.plan||{})[pre]?[{h:'Plan for the month',type:'text',text:x.plan[pre]}]:[]),
 {h:'The Year Wheel',type:'text',text:(m=>`${m[1]} (${m[0]}). ${m[3]} Getting ready for next month: ${m[4]}`)(YW[+pre.slice(5,7)-1])},{h:'Goals for the year',type:'list',items:gM},{h:'Main goals',type:'list',items:(x.mg||[]).slice()},
 {h:'Honest log',type:'list',items:lazy},{h:'Challenges this month',type:'list',items:chRun},{h:'Challenges won so far',type:'list',items:unl},{h:'Levels reached so far',type:'list',items:LV.slice(0,g.li+1).map(l=>l[1])}]}}
@@ -2136,6 +2159,14 @@ if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i
 if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
 if(n.startsWith('apl')){aplClick(n,ds);return}
 if(n==='mged'){const L=x_.mg||[],i=+ds.i;if(L[i]==null)return;editOpen('Main goal',L[i],v=>{v=(v||'').trim();if(v)L[i]=v});return}
+if(n==='entv'){ENTV=ds.v==='f'?'f':'q';render();return}
+if(n==='entf'){ENTF=ENTK[ds.v]?ds.v:'all';render();return}
+if(n==='entadd'){entAdd(b.parentElement);return}
+if(n==='enttk'){const e=entG(ds.id);if(!e)return;if(e.w){e.w='';if(ENTJ===e.id)ENTJ=null}else{e.w=tday();ENTJ=e.id}save();render();return}
+if(n==='entr'){const e=entG(ds.id);if(!e)return;const v=+ds.n;e.r=e.r===v?0:v;if(ENTJ===e.id)ENTJ=null;save();render();return}
+if(n==='entjx'){ENTJ=null;render();return}
+if(n==='ented'){const e=entG(ds.id);if(!e)return;editOpen('Edit',e.t,(v,d,ex)=>{e.t=v;if(ENTK[ex.k])e.k=ex.k;if(e.w&&/^\d{4}-\d{2}-\d{2}$/.test(ex.w||''))e.w=ex.w},undefined,[{l:'Type',k:'k',type:'select',opts:Object.entries(ENTK).map(([k,v])=>[k,v[0]]),v:e.k},...(e.w?[{l:(ENTK[e.k]||ENTK.m)[3][0].toUpperCase()+(ENTK[e.k]||ENTK.m)[3].slice(1)+' on',k:'w',type:'date',v:e.w}]:[])]);return}
+if(n==='entdel'){const e=entG(ds.id);if(!e)return;askDel(e.t,()=>{const L=entL(),i=L.indexOf(e);if(i>=0)L.splice(i,1);if(ENTJ===e.id)ENTJ=null});return}
 if(n==='mgdel'){const L=x_.mg||[],i=+ds.i;if(L[i]==null)return;askDel(L[i],()=>{L.splice(i,1)});return}
 if(n==='mgadd'){const i=b.parentElement.querySelector('[data-xe="mgadd"]'),v=i.value.trim();if(!v){i.focus();return}(x_.mg=x_.mg||[]).push(v);save();render();const f=document.querySelector('[data-xe="mgadd"]');if(f)f.focus();return}
 if(n==='yw'){YWSEL=+ds.i;render();if(ds.w&&innerWidth<=700){const p=document.querySelector('.ywp');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}return}
@@ -2284,6 +2315,7 @@ document.addEventListener('keydown',e=>{const el=e.target,ds=el.dataset||{};
 if(e.key==='Enter'&&ds.xe){const n=ds.xe,x_=X(),v=el.value.trim(),t=today();if(!v)return;const row=el.parentElement,dt=(row.querySelector('input[type=date]')||{}).value;
 if(n==='recadd'){if(!recNew(row,v,!!ds.ap))return;save();render();return}
 if(n==='wgstep'){const g=wgL().find(q=>q.id===ds.id),ti=row.querySelector('[data-xe="wgstep"]:not([data-se])'),tv=ti?ti.value.trim():'';if(!tv){if(ti)ti.focus();return}if(g){const q={t:tv},es=gNum((row.querySelector('[data-se]')||{}).value);if(es>0)q.est=es;(g.st=g.st||[]).push(q);save();render();const i=document.querySelector(`[data-xe="wgstep"][data-id="${g.id}"]:not([data-se])`);if(i)i.focus()}return}
+if(n==='entadd'){entAdd(row);return}
 if(n==='mgadd'){(x_.mg=x_.mg||[]).push(v);save();render();const f=document.querySelector('[data-xe="mgadd"]');if(f)f.focus();return}
 if(n==='cmsadd'||n==='cmsbank'){cmsAdd(row,v,n==='cmsbank');save();render();const i=document.querySelector(`[data-xe="${n}"]`);if(i)i.focus();return}
 if(n==='ladd'){const dv=rowDate(row),rp=(row.querySelector('[data-rp]')||{}).value||'',mo=(row.querySelector('[data-dmode]')||{}).value==='m';if(dv===null||(rp&&!dv)){row.querySelector(mo?'[data-mon]':'input[type=date]').focus();return}LST(ds.k).push({t:v,d:dv,...(rp?{rp}:{})})}

@@ -33,7 +33,7 @@ module.exports = async function steps(mode, creds) {
       return `${n} sections`;
     });
   }
-  await step(`${mode}: Enjoyment › Plan an activity slides up, adds to Fun with a month, and closes`, async () => {
+  await step(`${mode}: Enjoyment › Plan an activity slides up, adds to Experiences with a month, and closes`, async () => {
     await go('rhythm', 'work'); if (!$('plsh').hidden) return 'FAIL the planner shows outside Enjoyment';
     await go('rhythm', 'enjoy'); if ($('plsh').hidden) return 'FAIL no Plan an activity button on Enjoyment';
     if (PL.open) $('pltab').click();
@@ -46,11 +46,36 @@ module.exports = async function steps(mode, creds) {
     const sel = q('[data-pldm]'); sel.value = 'm'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     const mi = q('[data-plm]'); mi.value = '2027-01'; mi.dispatchEvent(new Event('change', { bubbles: true }));
     const n0 = LST('fun_a').length; c('[data-x="apladd"]'); await wait(150);
-    const it = LST('fun_a')[n0]; if (!it || it.d !== '2027-01' || !/Beach with Jimmy · Saturday · evening/.test(it.t)) return 'FAIL not added to Fun: ' + JSON.stringify(it);
+    const it = LST('fun_a')[n0]; if (!it || it.d !== '2027-01' || !/Beach with Jimmy · Saturday · evening/.test(it.t)) return 'FAIL not added to Fun activities: ' + JSON.stringify(it);
     if (mode === 'desktop') { const i = q('[data-pln="a"]'); i.value = 'Wine tasting'; i.dispatchEvent(new Event('input', { bubbles: true }));
       if (q('.plemo').textContent !== '🍷') return 'FAIL no emoji from the words: ' + q('.plemo').textContent; }
     c('#pltab'); await wait(100);
     return !$('plsh').classList.contains('open') || 'FAIL the button did not close it';
+  });
+  await step(`${mode}: Enjoyment › Experiences renamed; Entertainment list: add, tick, rate, Finished tab, delete`, async () => {
+    await go('rhythm', 'enjoy');
+    const hs = qa('section h3').map(h => h.textContent.trim()), h4 = qa('section h4').map(h => h.textContent.trim());
+    if (!hs.includes('Experiences') || hs.includes('Fun') || !h4.includes('Engagements') || !h4.includes('Fun activities')) return 'FAIL names: ' + hs.join(',') + ' / ' + h4.join(',');
+    if (!secOf(/^Entertainment$/)) return 'FAIL no Entertainment section';
+    ENTV = 'q'; ENTF = 'all'; render(); await wait(100);
+    const n0 = entL().length, row = q('[data-xe="entadd"]').parentElement;
+    row.querySelector('[data-xe="entadd"]').value = 'Smoke Test Novel'; row.querySelector('[data-entk]').value = 'b'; q('[data-x="entadd"]').click(); await wait(150);
+    const e = entL()[n0]; if (!e || e.t !== 'Smoke Test Novel' || e.k !== 'b' || e.w) return 'FAIL not added: ' + JSON.stringify(e);
+    const tk = () => q(`[data-x="enttk"][data-id="${e.id}"]`);
+    tk().click(); await wait(150);
+    if (e.w !== tday() || !q('.entj')) return 'FAIL tick did not finish it or ask for a rating';
+    q('.entj [data-x="entr"][data-n="4"]').click(); await wait(150);
+    if (e.r !== 4 || q('.entj')) return 'FAIL rating: ' + e.r;
+    if (tk()) return 'FAIL still on the to-watch list';
+    q('[data-x="entv"][data-v="f"]').click(); await wait(150);
+    if (!tk() || qa(`[data-x="entr"][data-id="${e.id}"].on`).length !== 4) return 'FAIL not in Finished with 4 stars';
+    q('[data-x="entf"][data-v="m"]').click(); await wait(150); if (tk()) return 'FAIL the Movies filter shows a book';
+    q('[data-x="entf"][data-v="all"]').click(); await wait(150);
+    if (!reportModel(e.w.slice(0, 7)).blocks.some(b => b.h === 'Watched and read' && b.items.some(i => /Smoke Test Novel · rated 4\/5/.test(i)))) return 'FAIL not in the report';
+    if (mode === 'phone') { const w = document.documentElement.scrollWidth; if (w > innerWidth + 1) return `FAIL page is ${w}px wide`; }
+    q(`[data-x="entdel"][data-id="${e.id}"]`).click(); await wait(100); q('#cbtns button').click(); await wait(150);
+    ENTV = 'q'; render();
+    return !entG(e.id) || 'FAIL not deleted';
   });
   await step(`${mode}: back to top shows after scrolling and takes you up`, async () => {
     await go('rhythm', 'work'); scrollTo(0, 0); await wait(150);
