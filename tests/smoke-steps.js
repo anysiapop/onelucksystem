@@ -215,6 +215,26 @@ module.exports = async function steps(mode, creds) {
     return (X().d[t] || {}).work === 270 || 'FAIL work hours not saved (' + (X().d[t] || {}).work + ')';
   });
 
+  await step('steps: a weekly average logged for Sunday, not daily (Monday: no Steps chip; Movement logs last week)', async () => {
+    await go('overview', 'today');
+    if (qa('.chip b').some(b => /Steps/.test(b.textContent))) return 'FAIL a Steps chip shows on a Monday';
+    if (musts('2026-11-30').some(m => m.f === 'stp') || !musts('2026-12-06').some(m => m.f === 'stp')) return 'FAIL steps should be a must on Sundays only';
+    await go('stability', 'health');
+    const i = q('[data-xc="wsteps"]'); if (!i || i.dataset.d !== '2026-11-29') return 'FAIL Movement does not ask for last week (' + (i && i.dataset.d) + ')';
+    i.value = '9000'; i.dispatchEvent(new Event('change', { bubbles: true })); await wait(100);
+    if ((X().d['2026-11-29'] || {}).wst !== 9000) return 'FAIL the weekly average was not saved';
+    await go('overview', 'week'); q('#prev').click(); await wait(100);
+    const ok = /9\.0k avg/.test(q('.wgrid').textContent); q('#now') && q('#now').click(); await wait(50);
+    return ok || 'FAIL the Week grid does not show the weekly average';
+  });
+
+  await step('opening the app: always on Overview › Today, not where you left off', async () => {
+    X().sel = { tab: 'rhythm', sub: 'work' }; HOME = true; render(); await wait(50);
+    const s = X().sel, ok = s.tab === 'overview' && s.sub === 'today' && !HOME;
+    await go('rhythm', 'work'); const stays = X().sel.tab === 'rhythm'; await go('overview', 'today');
+    return (ok && stays) || `FAIL opened on ${s.tab} › ${s.sub}, or it kept forcing Today`;
+  });
+
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
     const r = secOf(/^Reminders/); return !/pilates today/i.test(r.textContent) || 'FAIL a pilates challenge is in Reminders';
   });

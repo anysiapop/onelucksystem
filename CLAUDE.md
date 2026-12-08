@@ -6,6 +6,10 @@ Several devices or tabs can be open at once, so a save never just overwrites a r
 
 Overview › Week has its arrows inside the Week card, just above the grid (`.wknav`, ids `prev` / `now` / `next`; "This week" only when another week is on show), not in the header.
 
+The app always opens on Overview › Today, not where you left off (`HOME`: every render until the account has loaded sets `x.sel` there, unless you go somewhere yourself first).
+
+Steps are weekly: the week's daily average from the health app, logged on Sunday and kept on that Sunday as `d.wst` (`wSun`, `wstOf`; days logged before keep their daily `d.steps`, and still count). The goal (`x.goal`) is a daily average. The Steps chip on the Today card and the steps must (`musts`) show on Sundays only; Health › Movement asks for the week of the latest Sunday on or before the chosen day; the Week grid shows it on Sunday and in the Week column; reaching the goal is +30 XP on that Sunday; the step challenge counts weeks. Reminders ask on Sunday and keep asking for any Sunday since `WST0` (6 Dec 2026) without it (Open sets the day chip to that Sunday and goes to Movement).
+
 The work timer (`x.timer`) runs until the page is closed (`pagehide`, `timerLeave`; Settings › Work timer, on unless `x.tpOff`): another tab or app does not stop it. The page that started it (`TAB_ID`, kept in sessionStorage so a reload of the same tab keeps it) writes a heartbeat every 15 s, hidden or not (`timerBeat`); a heartbeat older than 30 minutes (`STALE`: closed without notice, crashed, device asleep, app shut) stops it at that heartbeat, never counting the gap. The app's own update reload (`UPD_GO`) is not a close, so the timer carries on in the new page.
 
 A round ↑ at the bottom right (`#totop`) appears after about a screen of scrolling and takes you back to the top; it moves up above the planner pill on Enjoyment and above the update banner.
