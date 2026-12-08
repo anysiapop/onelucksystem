@@ -6,7 +6,9 @@ Several devices or tabs can be open at once, so a save never just overwrites a r
 
 Overview › Week has its arrows inside the Week card, just above the grid (`.wknav`, ids `prev` / `now` / `next`; "This week" only when another week is on show), not in the header.
 
-The app always opens on Overview › Today, not where you left off (`HOME`: every render until the account has loaded sets `x.sel` there, unless you go somewhere yourself first).
+The app always opens on Overview › Today, not where you left off (`HOME`: every render sets `x.sel` there, even after another device's saved page is merged in, until you go somewhere yourself: a tab, `jumpTo` or a reminder's Open set `HOME=false`).
+
+A day with no spending logged is a no-spend day (`nsDay`, `nsCount`): from the first day anything was logged (`ns0`), days before today with no entries count, as do days with only 0 entries. Reminders ask about yesterday when nothing was logged: "No spend" logs a 0 entry, "Add spending" opens the quick expense on Today set to yesterday (`QXD`, "Today instead" clears it). The no-spend challenge, the day details and the report ("No-spend days") use the same rule.
 
 Steps are weekly: the week's daily average from the health app, logged on Sunday and kept on that Sunday as `d.wst` (`wSun`, `wstOf`; days logged before keep their daily `d.steps`, and still count). The goal (`x.goal`) is a daily average. The Steps chip on the Today card and the steps must (`musts`) show on Sundays only; Health › Movement asks for the week of the latest Sunday on or before the chosen day; the Week grid shows it on Sunday and in the Week column; reaching the goal is +30 XP on that Sunday; the step challenge counts weeks. Reminders ask on Sunday and keep asking for any Sunday since `WST0` (6 Dec 2026) without it (Open sets the day chip to that Sunday and goes to Movement).
 

@@ -4,7 +4,7 @@ module.exports = async function steps(mode, creds) {
   const R = [], wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true } catch (e) {} await wait(100) } return false };
   const step = async (name, fn) => { try { const r = await fn(); R.push({ name, ok: r !== false && !(typeof r === 'string' && r.startsWith('FAIL')), info: typeof r === 'string' ? r.replace(/^FAIL:? ?/, '') : '' }) } catch (e) { R.push({ name, ok: false, info: e.message }) } };
-  const go = async (tab, sub) => { X().sel = { tab, sub }; render(); await wait(150) };
+  const go = async (tab, sub) => { HOME = false; X().sel = { tab, sub }; render(); await wait(150) };
   const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
   const secOf = re => qa('section').find(s => re.test(((s.querySelector('h3') || {}).textContent || '').trim()));
 
@@ -230,9 +230,28 @@ module.exports = async function steps(mode, creds) {
 
   await step('opening the app: always on Overview › Today, not where you left off', async () => {
     X().sel = { tab: 'rhythm', sub: 'work' }; HOME = true; render(); await wait(50);
-    const s = X().sel, ok = s.tab === 'overview' && s.sub === 'today' && !HOME;
-    await go('rhythm', 'work'); const stays = X().sel.tab === 'rhythm'; await go('overview', 'today');
+    const s = X().sel, ok = s.tab === 'overview' && s.sub === 'today' && HOME;
+    q('button[data-x="go"][data-t="rhythm"]').click(); await wait(100); const stays = X().sel.tab === 'rhythm' && !HOME; await go('overview', 'today');
     return (ok && stays) || `FAIL opened on ${s.tab} › ${s.sub}, or it kept forcing Today`;
+  });
+
+  await step('no-spend: a day with nothing logged counts; Reminders ask about yesterday (Add spending / No spend)', async () => {
+    const x = X(), y = '2026-11-29', keep = x.exp.filter(e => e.d === y); x.exp = x.exp.filter(e => e.d !== y);
+    if (!x.exp.length) x.exp.push({ d: '2026-11-01', a: 100 });
+    await go('overview', 'today');
+    if (!nsDay(y)) return 'FAIL yesterday with nothing logged is not a no-spend day';
+    const row = () => qa('.rgrp .it').find(r => /Yesterday’s spending/.test(r.textContent));
+    if (!row()) return 'FAIL Reminders do not ask about yesterday';
+    row().querySelector('[data-x="expy"]').click(); await wait(100);
+    if (!/Adding for/.test(q('[data-jump="qexp"]').textContent)) return 'FAIL the quick expense is not set to yesterday';
+    const a = q('[data-jump="qexp"] [data-ea]'); a.value = '250'; q('[data-jump="qexp"] [data-x="expadd"]').click(); await wait(100);
+    const e = x.exp.find(z => z.d === y); if (!e || e.a !== 250) return 'FAIL not added for yesterday: ' + JSON.stringify(e);
+    if (row() || nsDay(y) || QXD) return 'FAIL still asking, still no-spend, or still set to yesterday';
+    x.exp = x.exp.filter(z => z.d !== y); render(); await wait(50);
+    row().querySelector('[data-x="rem"][data-a="nsy"]').click(); await wait(100);
+    const ok = x.exp.some(z => z.d === y && z.a === 0) && !row() && nsDay(y);
+    x.exp = x.exp.filter(z => z.d !== y).concat(keep); render();
+    return ok || 'FAIL "No spend" did not confirm it';
   });
 
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
