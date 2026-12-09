@@ -382,6 +382,35 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { const L = cmsL(), k = L.indexOf(it); if (k >= 0) L.splice(k, 1); Object.assign(cmsV(), JSON.parse(v0)); save(); render() }
   });
+  await step(`${mode}: Content calendar: drag a post to another day, reorder a day, a regular idea moves one day only, Undo`, async () => {
+    const x = X(), D = n => keyOf(addDays(new Date(t + 'T00:00'), n)), c0 = JSON.stringify(x.cms || []), v = cmsV(), v0 = JSON.stringify(v);
+    const A = D(3), B = D(4);
+    x.cms = [...(x.cms || []), { id: 'sd1', b: 'ss', f: 'reel', t: 'Smoke drag one', d: A, st: { [A]: 1 } }, { id: 'sd2', b: 'vs', f: 'post', t: 'Smoke drag two', d: A }, { id: 'sd3', b: 'ss', f: 'story', t: 'Smoke weekly', d: A, rp: 'w' }];
+    v.y = +A.slice(0, 4); v.m = +A.slice(5, 7) - 1; v.sel = A; v.b = 'all';
+    const W = ms => new Promise(r => setTimeout(r, ms));
+    const drag = async (src, dst, top) => { src.scrollIntoView({ block: 'center' }); await W(50); const p = src.getBoundingClientRect(), x0 = p.left + p.width / 2, y0 = p.top + p.height / 2;
+      const P = (ty, X_, Y_, el) => (el || document.elementFromPoint(X_, Y_) || document.body).dispatchEvent(new PointerEvent(ty, { bubbles: true, cancelable: true, clientX: X_, clientY: Y_, pointerId: 5, pointerType: 'touch', button: 0, isPrimary: true }));
+      P('pointerdown', x0, y0, src); P('pointermove', x0, y0 + 12);
+      for (let i = 0; i < 60; i++) { const b = dst().getBoundingClientRect(); if (b.top > 60 && b.bottom < innerHeight - 60) break; P('pointermove', x0, b.top > innerHeight / 2 ? innerHeight - 10 : 10); await W(40) }
+      const b = dst().getBoundingClientRect(), X1 = b.left + b.width / 2, Y1 = top ? b.top + 3 : b.top + b.height / 2; P('pointermove', X1, Y1); await W(60); P('pointerup', X1, Y1); await W(150) };
+    try {
+      await go('rhythm', 'work');
+      await drag(q('.cmday [data-cmdrag="sd1"]'), () => q(`[data-cmdrop="${B}"]`));
+      const i1 = cmsL().find(z => z.id === 'sd1'); if (i1.d !== B || (i1.st || {})[B] !== 1) return 'FAIL one-time post not moved with its status: ' + JSON.stringify(i1);
+      if (!/Moved “Smoke drag one”/.test((q('.cmmsg') || {}).textContent || '')) return 'FAIL no moved message';
+      q('[data-x="cmsundo"]').click(); await W(150); if (cmsL().find(z => z.id === 'sd1').d !== A) return 'FAIL Undo did not put it back';
+      cmsV().sel = A; render(); await W(100);
+      await drag(q('.cmday [data-cmdrag="sd3"]'), () => q('.cmday .cmrow[data-cmid="sd1"]'), true);
+      if (cmsDay(A).filter(z => /^sd/.test(z.id)).map(z => z.id).join() !== 'sd3,sd1,sd2') return 'FAIL reorder: ' + cmsDay(A).map(z => z.id).join();
+      cmsV().sel = A; render(); await W(100);
+      await drag(q('.cmday [data-cmdrag="sd3"]'), () => q(`[data-cmdrop="${B}"]`));
+      const w = cmsL().find(z => z.id === 'sd3'), cp = cmsL().find(z => z.t === 'Smoke weekly' && z.id !== 'sd3');
+      if (!(w.sk || []).includes(A) || w.d !== A || !w.rp || !cp || cp.d !== B || cp.rp) return 'FAIL regular idea: ' + JSON.stringify([w, cp]);
+      if (!cmsOn(w, D(10))) return 'FAIL the regular idea stopped repeating';
+      if (mode === 'phone') { const ww = document.documentElement.scrollWidth; if (ww > innerWidth + 1) return `FAIL page is ${ww}px wide`; }
+      return true;
+    } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }
+  });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
     const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
