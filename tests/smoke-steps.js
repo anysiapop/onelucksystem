@@ -374,7 +374,7 @@ module.exports = async function steps(mode, creds) {
       if (UPD.typing()) return 'FAIL still counts as typing after adding';
       const c = calS(), c0 = JSON.stringify(c); c.y = v.y; c.m = v.m; c.sel = D;
       await go('overview', 'cal');
-      if (!q(`[data-x="cday"][data-d="${D}"] .dt.ev`)) return 'FAIL no dot on the calendar day';
+      if (!qa(`[data-x="cday"][data-d="${D}"] .cci`).some(e => /Smoke one-time reel/.test(e.textContent))) return 'FAIL the post is not inside the calendar day';
       const r = qa('.cdr').find(e => /Smoke one-time reel/.test(e.textContent)); if (!r) return 'FAIL not in the day details';
       v.sel = t; r.click(); await wait(200);
       Object.assign(c, JSON.parse(c0));
@@ -421,6 +421,20 @@ module.exports = async function steps(mode, creds) {
       if (mode === 'phone') { const ww = document.documentElement.scrollWidth; if (ww > innerWidth + 1) return `FAIL page is ${ww}px wide`; }
       return true;
     } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }
+  });
+  await step('Overview › Calendar: each day shows what is on it inside the cell (text, sign, done struck through), up to 3 then +n', async () => {
+    const x = X(), L = LST('fun_e'), n0 = L.length, D = '2026-11-24';
+    try {
+      L.push({ t: 'Smoke cell one', d: D }, { t: 'Smoke cell two', d: D }, { t: 'Smoke cell three', d: D }, { t: 'Smoke cell four', d: D });
+      const c = calS(); c.y = 2026; c.m = 10; await go('overview', 'cal');
+      const cell = q(`[data-x="cday"][data-d="${D}"]`); if (!cell) return 'FAIL no cell';
+      const its = [...cell.querySelectorAll('.cci')].map(e => e.textContent);
+      const all = (cell.getAttribute('aria-label').split(': ')[1] || '').split(', ').length;
+      if (its.length !== 3 || all < 4) return 'FAIL items inside the cell: ' + its.join('|');
+      const more = cell.querySelector('.ccmore:not(.m3)'); if (!more || more.textContent !== '+' + (all - 3)) return 'FAIL no +n';
+      if (!/Smoke cell four/.test(cell.getAttribute('aria-label'))) return 'FAIL label does not list everything';
+      return true;
+    } finally { L.splice(n0); save(); render() }
   });
   await step('Year: the Seasons under the Year Wheel, the one on now marked, text edited with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
