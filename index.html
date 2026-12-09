@@ -128,13 +128,14 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
  .cmday{padding:12px}.cmhead .calh{width:100%;justify-content:space-between}.cmhead .calh>span{min-width:0}}
 .cc{min-height:96px;min-width:0;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:6px 6px 8px;text-align:left}
 .ccn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}.cc.today .ccn{color:var(--red);font-weight:600}
-.cci{display:block;font-size:11.5px;line-height:1.35;padding:2px 5px;border-radius:6px;background:var(--card);border-left:3px solid var(--burg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cci{display:block;font-size:11.5px;line-height:1.35;padding:2px 5px;border-radius:6px;background:var(--card);border-left:3px solid var(--burg);overflow-wrap:anywhere}
+.cci.miss{opacity:.45}.cci.ccsub{margin-left:8px}.cci.k-pil{border-left-color:#d98097}
+.ccg{width:100%;text-align:left;font:inherit;font-size:11.5px;color:var(--ink);border-top:0;border-right:0;border-bottom:0;cursor:pointer;font-weight:500}.ccg:hover{background:var(--pink2)}.ccg i{opacity:1}
 .cci i{font-style:normal;margin-right:4px;opacity:.75}.cci.done{opacity:.5;text-decoration:line-through}
 .cci.k-bday{border-left-color:var(--red)}.cci.k-appt{border-left-color:#6e3f6a}.cci.k-chk{border-left-color:#5f7a4e}.cci.k-cms{border-left-color:var(--ss)}.cci.k-cms.b-vs{border-left-color:var(--vs)}.cci.k-bill,.cci.k-sub,.cci.k-mex{border-left-color:#b98d46}
-.ccmore{font-size:11px;color:var(--mute);padding-left:4px}.ccmore.m3{display:none}
 .cclg{display:flex;flex-wrap:wrap;gap:4px 14px}.cclg span{white-space:nowrap}
 @media(max-width:700px){.cal{gap:3px}.cc{min-height:64px;padding:4px 2px 5px;border-radius:9px;gap:2px}.ccn{justify-content:center;font-size:12px}
- .cci{font-size:9px;line-height:1.25;padding:1px 2px;border-left-width:2px;border-radius:4px}.cci i{margin-right:1px}.cci.c3{display:none}.ccmore{font-size:9.5px;text-align:center;padding:0}.ccmore.m3{display:block}}
+ .cci{font-size:9px;line-height:1.25;padding:1px 2px;border-left-width:2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cci i{margin-right:1px}.cci.ccsub{margin-left:3px}.ccg{font-size:9px}}
 .cc.out{visibility:hidden}.cc.today{outline:1.5px solid var(--red)}.cc.sel{background:var(--pink2)}.cc:focus-visible{outline:2px solid var(--red)}
 .dots{display:flex;gap:3px;height:6px}.dt{width:6px;height:6px;border-radius:50%;display:inline-block}.dt.full{background:var(--red)}.dt.part{background:var(--pink)}.dt.ev{background:var(--burg)}
 #etxa{display:block;width:100%;min-height:120px;resize:vertical;font:inherit;line-height:1.6;background:var(--bg);color:var(--ink);border:1px solid var(--burg);border-radius:16px;padding:10px 14px}#etxa[hidden]{display:none}
@@ -482,7 +483,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.9';
+const APP_VERSION='2026.12.09.10';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1953,9 +1954,13 @@ function tpill(){const tm=X().timer;if(!tm)return '';return `<div class="tpill r
 /* reminders share one row with the quote and Quick expense (stacked) when there is room; when there isn't, they wrap below (reminders stay first) */
 const tToday=()=>tpill()+missedSec()+lvMini()+`<div class="rqrow">${reminders()}<div class="rqcol">${qodSec()}${quickExp()}</div></div>`+ovx('g');
 /* Overview › Calendar cells show what's on each day inside them (like the content calendar): a short line per item with a small sign and a colour
-   per kind, done ones faded and struck through, up to 3 (2 on phones) then "+n". The day's mark (full day / some progress) sits next to its number. */
-const CCP={bday:0,appt:1,plan:2,chk:3,cms:4,bill:5,sub:6,mex:7};
-const ccIc=e=>e.k==='bday'?({bd:'🎂',nd:'✿',ce:'✦'}[e.ak]||'✦'):e.k==='appt'?'◷':e.k==='chk'?'✚':e.k==='cms'?cmsFm(e.f)[1]:e.k==='plan'?(/^rel_/.test(e.lk)?'♥':/^adv_/.test(e.lk)?'✈':e.lk==='carcheck'?'⚙':'✦'):'¤';
+   per kind, done ones faded and struck through, all of them (the cell grows); 3 or more of one kind (bills, subscriptions and expenses count as one: "to pay", with the total)
+   fold into one line that opens and closes on a tap (CCX, this visit only). Pilates shows on its days (Mon, Wed, Fri: done, skipped or missed) and any day it was done. The day's mark (full day / some progress) sits next to its number. */
+const CCP={bday:0,appt:1,pil:2,plan:3,chk:4,cms:5,bill:6,sub:7,mex:8};
+const ccG=k=>['bill','sub','mex'].includes(k)?'pay':k,CCN={bday:'celebrations',appt:'appointments',pil:'pilates',plan:'plans',chk:'checkups',cms:'posts',pay:'to pay'};
+const CCX=new Set();
+const ccIc=e=>e.k==='pil'?'∿':e.k==='bday'?({bd:'🎂',nd:'✿',ce:'✦'}[e.ak]||'✦'):e.k==='appt'?'◷':e.k==='chk'?'✚':e.k==='cms'?cmsFm(e.f)[1]:e.k==='plan'?(/^rel_/.test(e.lk)?'♥':/^adv_/.test(e.lk)?'✈':e.lk==='carcheck'?'⚙':'✦'):'¤';
+document.addEventListener('keydown',e=>{const c=e.target;if((e.key==='Enter'||e.key===' ')&&c.classList&&c.classList.contains('cc')&&c.getAttribute('role')==='button'){e.preventDefault();c.click()}});
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))return;const q=it.rp?c.y+'-'+pad(c.m+1)+it.d.slice(7):it.d;if(lAt(it,q))(ev[q]=ev[q]||[]).push({t:it.t,k:'plan',lk:k,done:lDone(it,q)})}));
@@ -1966,14 +1971,19 @@ for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d));cmsL().forEach(it=>{i
 recAll().forEach(([id,l])=>{const r=X().rec[id]||{};if(isAp(id)&&r.appt&&recOn(id))(ev[r.appt]=ev[r.appt]||[]).push({t:l+' appointment'+apAt(r,' · '),k:'appt',done:false})});
 ANN.forEach(A=>(X()[A[0]]||[]).forEach(b=>{if(b.o&&b.d.slice(0,4)!==String(c.y))return;const k=c.y+'-'+b.d.slice(5);(ev[k]=ev[k]||[]).push({t:annT(A,b.n),k:'bday',ak:A[2],done:false})}));
 chkList().forEach(q=>{const due=chkDue(q),dk=due?keyOf(due):'';if(q.last&&q.last.startsWith(CM))(ev[q.last]=ev[q.last]||[]).push({t:q.t,k:'chk',done:true});else if(dk.startsWith(CM))(ev[dk]=ev[dk]||[]).push({t:q.t,k:'chk',done:false})});
-{const M=c.y+'-'+pad(c.m+1),r=billMonth(M);Object.values(r).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:'bill',done:!!e.paid})})}
-{const M=c.y+'-'+pad(c.m+1);['sub','mex'].forEach(q=>Object.values(kMonth(q,M)).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:q,done:!!e.paid})}))}
+{const M=c.y+'-'+pad(c.m+1),r=billMonth(M);Object.values(r).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:'bill',a:e.a,done:!!e.paid})})}
+{const M=c.y+'-'+pad(c.m+1);['sub','mex'].forEach(q=>Object.values(kMonth(q,M)).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:q,a:e.a,done:!!e.paid})}))}
+for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d)),pd=[1,3,5].includes(new Date(c.y,c.m,d).getDay()),dn=!!(bdy(k)||{}).pilates,sk=!!((X().d[k]||{}).no||{}).pil;
+ if(dn||(pd&&(k>=t||k>=REM0)))(ev[k]=ev[k]||[]).push({t:dn?'Pilates':sk?'Pilates · skipped':k<t?'Pilates · missed':'Pilates',k:'pil',done:dn,miss:!dn&&k<t})}
 let cells='';for(let i=0;i<lead;i++)cells+='<span class="cc out"></span>';
 for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d)),past=k<=t,sc=past?score(k):0,x=X().d[k]||{},mk=sc>=30?'full':sc>0||x.work?'part':'',L=(ev[k]||[]).slice().sort((a,b)=>CCP[a.k]-CCP[b.k]);
- cells+=`<button class="cc ${k===t?'today':''} ${k===c.sel?'sel':''}${L.length?' has':''}" data-x="cday" data-d="${k}" aria-label="${esc(d+' '+MON[c.m]+(mk?', '+(mk==='full'?'full day':'some progress'):'')+(L.length?': '+L.map(e=>e.t).join(', '):''))}"><span class="ccn">${d}${mk?`<i class="dt ${mk}"></i>`:''}</span>`
-  +L.slice(0,3).map((e,j)=>`<span class="cci k-${e.k}${e.b?' b-'+e.b:''}${e.done?' done':''}${j>1?' c3':''}"><i aria-hidden="true">${ccIc(e)}</i>${esc(e.t)}</span>`).join('')+(L.length>3?`<span class="ccmore">+${L.length-3}</span>`:L.length>2?'<span class="ccmore m3">+1</span>':'')+'</button>'}
+ const G=[];L.forEach(e=>{const g=ccG(e.k),h=G.find(z=>z.g===g);h?h.L.push(e):G.push({g,L:[e]})});
+ const one=(e,sub)=>`<span class="cci k-${e.k}${e.b?' b-'+e.b:''}${e.done?' done':''}${e.miss?' miss':''}${sub?' ccsub':''}"><i aria-hidden="true">${ccIc(e)}</i>${esc(e.t)}</span>`;
+ cells+=`<div role="button" tabindex="0" class="cc ${k===t?'today':''} ${k===c.sel?'sel':''}${L.length?' has':''}" data-x="cday" data-d="${k}" aria-label="${esc(d+' '+MON[c.m]+(mk?', '+(mk==='full'?'full day':'some progress'):'')+(L.length?': '+L.map(e=>e.t).join(', '):''))}"><span class="ccn">${d}${mk?`<i class="dt ${mk}"></i>`:''}</span>`
+  +G.map(({g,L:E})=>{if(E.length<3)return E.map(e=>one(e)).join('');const id=k+'|'+g,op=CCX.has(id),all=E.every(e=>e.done),sum=g==='pay'?E.reduce((a,e)=>a+(+e.a||0),0):0;
+   return `<button type="button" class="cci ccg k-${E[0].k}${all?' done':''}" data-x="ccx" data-g="${esc(id)}" aria-expanded="${op}" aria-label="${esc(E.length+' '+CCN[g]+(sum?', '+mkd(sum):'')+(op?', tap to fold':', tap to see them all'))}"><i aria-hidden="true">${op?'▾':'▸'}</i>${E.length} ${CCN[g]}${sum?` · ${mkd(sum)}`:''}</button>`+(op?E.map(e=>one(e,1)).join(''):'')}).join('')+'</div>'}
 const detail=dayDetail(c.sel,t);
-return sec(`<span class="calh"><button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button><span>${MON[c.m]} ${c.y}</span><button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button></span>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut cclg"><span><i class="dt full"></i> full day</span><span><i class="dt part"></i> some progress</span><span>🎂 birthday</span><span>◷ appointment</span><span>♥ ✈ ✦ plans</span><span>✚ checkup</span><span>▢ post</span><span>¤ to pay</span></p>${detail}`)}
+return sec(`<span class="calh"><button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button><span>${MON[c.m]} ${c.y}</span><button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button></span>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut cclg"><span><i class="dt full"></i> full day</span><span><i class="dt part"></i> some progress</span><span>🎂 birthday</span><span>◷ appointment</span><span>∿ pilates</span><span>♥ ✈ ✦ plans</span><span>✚ checkup</span><span>▢ post</span><span>¤ to pay</span></p>${detail}`)}
 /* Everything logged or planned on one day. Each row is a button that opens the tab and subtab where the item lives. */
 const LISTLOC=k=>k.startsWith('rel_')?['belonging','rel','Relationships']:/^(adv_|fun_|lei_)/.test(k)?['rhythm','enjoy','Enjoyment']:k==='carcheck'?['stability','foundation','Foundation › Car']:/^(biz_|edu)/.test(k)?['rhythm','work','Expansion']:k==='g27'?['overview','goals','Year']:['overview','today','Today'];
 const clip=v=>{v=String(v).replace(/\s+/g,' ').trim();return v.length>70?v.slice(0,68)+'…':v};
@@ -2315,6 +2325,7 @@ else if(n==='chnew'){chOpen(null);return}
 else if(n==='chedit'){chOpen(ds.i);return}
 else if(n==='vibset'){SETT='look';vibMsg='';openSettings();setTimeout(()=>{const h=$('spics');if(h)h.scrollIntoView({block:'start'})},50);return}
 else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
+else if(n==='ccx'){const g=ds.g;CCX.has(g)?CCX.delete(g):CCX.add(g);render();return}
 else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for',long:1});return}
 else if(n==='searm'){const q=(x_.sea||{})[ds.k];if(!q||!q.path)return;askDel('the '+(SEA.find(z=>z[0]===ds.k)||['',''])[1].toLowerCase()+' photo',()=>{const p=q.path;delete q.path;setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}

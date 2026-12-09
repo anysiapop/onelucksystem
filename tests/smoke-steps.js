@@ -422,19 +422,24 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }
   });
-  await step('Overview › Calendar: each day shows what is on it inside the cell (text, sign, done struck through), up to 3 then +n', async () => {
+  await step('Overview › Calendar: each day shows everything inside the cell, 3+ of one kind fold into a line that opens, pilates on its days', async () => {
     const x = X(), L = LST('fun_e'), n0 = L.length, D = '2026-11-24';
     try {
       L.push({ t: 'Smoke cell one', d: D }, { t: 'Smoke cell two', d: D }, { t: 'Smoke cell three', d: D }, { t: 'Smoke cell four', d: D });
-      const c = calS(); c.y = 2026; c.m = 10; await go('overview', 'cal');
-      const cell = q(`[data-x="cday"][data-d="${D}"]`); if (!cell) return 'FAIL no cell';
-      const its = [...cell.querySelectorAll('.cci')].map(e => e.textContent);
-      const all = (cell.getAttribute('aria-label').split(': ')[1] || '').split(', ').length;
-      if (its.length !== 3 || all < 4) return 'FAIL items inside the cell: ' + its.join('|');
-      const more = cell.querySelector('.ccmore:not(.m3)'); if (!more || more.textContent !== '+' + (all - 3)) return 'FAIL no +n';
-      if (!/Smoke cell four/.test(cell.getAttribute('aria-label'))) return 'FAIL label does not list everything';
+      const c = calS(); c.y = 2026; c.m = 10; CCX.clear(); await go('overview', 'cal');
+      const cell = () => q(`[data-x="cday"][data-d="${D}"]`); if (!cell()) return 'FAIL no cell';
+      if (cell().querySelector('.ccmore')) return 'FAIL the cell is still cut off with +n';
+      const g = cell().querySelector('.ccg[data-x="ccx"]'); if (!g || !/plans/.test(g.textContent) || +g.textContent.match(/\d+/)[0] < 4) return 'FAIL plans not grouped: ' + (g && g.textContent);
+      if (/Smoke cell four/.test(cell().textContent)) return 'FAIL the group is open before a tap';
+      g.click(); await wait(100);
+      if (!/Smoke cell four/.test(cell().textContent) || cell().querySelectorAll('.cci.ccsub').length < 4) return 'FAIL tapping the group did not show them all';
+      cell().querySelector('.ccg').click(); await wait(100);
+      if (/Smoke cell four/.test(cell().textContent)) return 'FAIL tapping again did not fold';
+      const fri = q('[data-x="cday"][data-d="2026-11-27"] .cci.k-pil'); if (!fri || !/Pilates/.test(fri.textContent)) return 'FAIL no pilates on Friday 27 Nov';
+      if (q('[data-x="cday"][data-d="2026-11-26"] .cci.k-pil') && !(bdy('2026-11-26') || {}).pilates) return 'FAIL pilates on a Thursday';
+      if (!q('[data-x="cday"][data-d="2026-11-30"] .cci.k-pil')) return 'FAIL no pilates on Monday 30 Nov';
       return true;
-    } finally { L.splice(n0); save(); render() }
+    } finally { L.splice(n0); CCX.clear(); save(); render() }
   });
   await step('Year: the Season under the Year Wheel follows the month on the wheel, now marked, text edited in a long field with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
