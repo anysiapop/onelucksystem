@@ -182,6 +182,19 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .ywseg{cursor:pointer;transform-origin:300px 300px;transition:transform .25s cubic-bezier(.4,0,.2,1),filter .25s ease}.ywseg path{stroke:#fbf4ea;stroke-width:2}.ywseg:hover{filter:brightness(1.07)}.ywseg.on{transform:scale(1.045)}.ywseg:focus{outline:none}.ywseg:focus-visible path{stroke:var(--ink);stroke-width:3}
 .ywseg text{font:500 19px Jost,sans-serif;letter-spacing:.14em;text-anchor:middle;dominant-baseline:central;pointer-events:none}.ywring{fill:none;stroke:var(--line);stroke-width:1}.ywdisc{fill:var(--card);stroke:var(--line);stroke-width:1}
 .ywce{font:500 12px Jost,sans-serif;letter-spacing:.3em;fill:var(--mute);text-anchor:middle}.ywcm{font:italic 400 36px 'Bodoni Moda',serif;fill:var(--burg);text-anchor:middle}.ywptr{fill:var(--red)}
+.seag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.sea{display:flex;flex-direction:column;border-top:3px solid var(--sc);background:var(--bg);border-radius:0 0 18px 2px;overflow:hidden}
+.sea.on{box-shadow:0 0 0 1.5px var(--sc)}
+.seapic{aspect-ratio:4/3;background:color-mix(in srgb,var(--sc) 14%,var(--card));display:grid;place-items:center;overflow:hidden}
+.seapic img{width:100%;height:100%;object-fit:cover;display:block}
+.seaph{font:italic 400 26px 'Bodoni Moda',serif;color:var(--sc);opacity:.75}
+.seab{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.xs h4.seat{margin:0 0 8px;font:italic 400 30px/1.05 'Bodoni Moda',serif;color:var(--sc)}
+.seanow{color:var(--red)}
+.seatx{margin:0 0 12px;font-size:14.5px;line-height:1.65;flex:1}
+.seaact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;font-size:13px}
+@media(max-width:1100px){.seag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.seag{grid-template-columns:1fr;gap:14px}.sea.on{order:-1}.seapic{aspect-ratio:16/10}}
 .ywp{flex:1;min-width:0;border-top:3px solid var(--yc);padding-top:22px}.ywk{margin:0 0 10px;font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}.ywk span{opacity:.65}
 .xs h4.ywt{margin:0 0 6px;font:italic 400 clamp(32px,3.8vw,48px)/1.05 'Bodoni Moda',serif;color:var(--burg)}.ywm{margin:0 0 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ywnow{display:flex;align-items:center;gap:8px;margin:-8px 0 18px;font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}.ywnow::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
@@ -465,7 +478,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.6';
+const APP_VERSION='2026.12.09.7';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1630,6 +1643,26 @@ function ywPanel(i,now){const m=YW[i],nx=(i+1)%12,pv=(i+11)%12;
   +`<div class="ywnav"><button class="qlink" data-x="yw" data-i="${pv}" aria-label="Previous month: ${YW[pv][0]}">← ${YWFR[pv]}</button>${i!==now?`<button class="qlink" data-x="yw" data-i="${now}">Back to ${YW[now][0]}</button>`:''}<button class="qlink" data-x="yw" data-i="${nx}" aria-label="Next month: ${YW[nx][0]}">${YWFR[nx]} →</button></div></div>`}
 function ywSec(){const now=+today().slice(5,7)-1,i=YWSEL??now;
  return sec('<small class="ywey">L’année · as you actually live it</small>The Year Wheel',`<p class="mut ywsub">Twelve months, each with its own job to do. Tap a month to see what it’s for and how to get ready for the next.</p><div class="yw stack-m">${ywPanel(i,now)}<div class="ywwh stack-img">${ywSvg(i,now)}</div></div>`,'ywsec','data-jump="yearwheel"')}
+/* Seasons (Overview › Year, under the Year Wheel): what each season is for, with a picture. x.sea = {w|sp|su|f: {t: text, path: image}};
+   the text starts from SEA0 until changed (✎), a photo is added, changed or removed on the card (IMG.upload, IMG.drop). Dec–Feb winter, Mar–May spring,
+   Jun–Aug summer, Sep–Nov fall. The season on now is marked and comes first on phones. The month's season is in the report. */
+const SEA=[['w','Winter','L’hiver',[11,0,1],'#34466b'],['sp','Spring','Le printemps',[2,3,4],'#5f7a4e'],['su','Summer','L’été',[5,6,7],'#b98d46'],['f','Fall','L’automne',[8,9,10],'#9e5634']];
+const SEA0={w:'Time for soups and teas, cozy books and TV shows. Candles, blankets, slow mornings and early nights.',
+ sp:'Open the windows and start fresh: spring cleaning, flowers on the table, walks in the sun and lighter meals.',
+ su:'Long light days: the sea, ice cream, dinners outside, linen and sandals, swims and late sunsets.',
+ f:'Back to a gentle rhythm: crisp walks, warm colours, new notebooks, baking, and the candles lit early again.'};
+let SEAUP={};
+const seaOf=m=>SEA.find(z=>z[3].includes(m)),seaGet=k=>({t:SEA0[k],...((X().sea||{})[k]||{})});
+function seaSec(){const now=seaOf(+today().slice(5,7)-1)[0],MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ return sec('<small class="ywey">Les saisons · what each one is for</small>The Seasons',`<div class="seag">${SEA.map(([k,n,fr,ms,c])=>{const q=seaGet(k),on=k===now;
+  return `<article class="sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="seapic">${q.path?`<img data-ipath="${esc(q.path)}" src="${IMG.src(q.path)||BLANK}" alt="${esc(n)}">`:`<span class="seaph" aria-hidden="true">${fr}</span>`}</div>`
+   +`<div class="seab"><p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?'<span class="seanow"> · now</span>':''}</p><h4 class="seat">${n}</h4><p class="seatx">${esc(q.t)}</p>`
+   +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</p>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}</div></article>`}).join('')}</div>`,'seasec','data-jump="seasons"')}
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-seaimg]'))return;const k=el.dataset.seaimg,f=el.files&&el.files[0];el.value='';if(!f||!SEA0[k])return;
+ if(f.size>MAX_UPLOAD){SEAUP[k]='That image is over 10 MB. Please choose a smaller one.';render();return}
+ SEAUP[k]='Uploading…';render();
+ IMG.upload(f,'season',k,900).then(p=>{const S_=X().sea=X().sea||{},q=S_[k]=S_[k]||{},old=q.path;q.path=p;delete SEAUP[k];save();render();if(old)IMG.drop([old])})
+  .catch(er=>{SEAUP[k]=(er&&er.message)||'Upload failed. Please try again.';render()})});
 /* Main goals (x.mg, plain strings): what every day and year is for. Nothing to tick; ✎ changes one, ✕ deletes it after asking. Filled once with the user's six (x.mgmig) */
 const MG0=['Straight, slow, content','Healthy & situated','Quality time with myself & my loved ones','3 yearly S&S projects','1500 denars monthly from Vinstreet','Enjoy life'];
 function mgMig(){const x=X();if(x.mgmig||!Sync.ready)return;x.mgmig=1;if(!Array.isArray(x.mg))x.mg=MG0.slice();setTimeout(save)}
@@ -1640,7 +1673,7 @@ function tGoals(){gMig();const Y=GY||YP(),gl=X().goals.map((g,i)=>({...g,i}));
  const card=(h,title,top,L)=>sec(title,top+(L.length?L.map(gOne).join(''):'<p class="mut">No goals yet.</p>')
   +`<div class="addrow"><input data-xe="goaladd" data-h="${h}" placeholder="A goal…" aria-label="${title}: new goal"><input type="number" min="0" step="any" inputmode="decimal" data-gt placeholder="target" aria-label="Target (optional)" style="flex:0 1 90px;min-width:80px"><input data-gu list="gunits" placeholder="unit" aria-label="Unit" style="flex:0 1 110px;min-width:90px"><button class="pill" data-x="goaladd" data-h="${h}">Add</button></div>`,'','data-jump="goals:'+h+'"');
  return `<datalist id="gunits"><option value="h of work"><option value="MKD"><option value="clients"><option value="sessions"><option value="books"><option value="km"></datalist>`
-  +ywSec()+card('year','Goals for the year',nav('y',Y,Y,YP()),gl.filter(g=>g.h==='year'&&gPer(g)===Y))
+  +ywSec()+seaSec()+card('year','Goals for the year',nav('y',Y,Y,YP()),gl.filter(g=>g.h==='year'&&gPer(g)===Y))
   +`<p class="mut gtip">Use the arrows to plan another year (2027 too). Give a goal a target and a unit (10 clients, 50,000 MKD) to make it measurable, then use + Add to log progress. With the unit “h of work” it follows your logged work by itself.</p>`+mgSec()}
 function goalsProgSec(){gMig();const L=X().goals.map((g,i)=>({...g,i})).filter(g=>g.h==='year'&&gNow(g)&&gStat(g).has&&!g.done);if(!L.length)return '';
  return sec('Goals in progress',L.map(g=>{const s=gStat(g);return `<button class="gp" data-x="jump" data-j="goal:${g.i}" data-t="overview" data-s="goals"><span>${esc(g.t)}<em>${GHL[g.h]||''} · ${gFmt(s.cur)} / ${gFmt(s.tgt)}${s.unit?' '+esc(s.unit):''}</em></span><b>${Math.round(s.p)}%</b><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join('')
@@ -2023,7 +2056,7 @@ return{title:`${MON[M-1]} ${Y}`,blocks:[
 {h:'Work goals reached',type:'list',items:wgR},...(wgO.length?[{h:'Work goals still open',type:'list',items:wgO}]:[]),{h:'Content calendar',type:'list',items:cmsLines},
 {h:'Plans and dates',type:'list',items:dated},{h:'Watched and read',type:'list',items:entL().filter(e=>e.w&&e.w.startsWith(pre)).sort((p,q)=>p.w<q.w?-1:1).map(e=>`${fm(e.w)} · ${(ENTK[e.k]||ENTK.m)[0]}: ${e.t}${e.r?' · rated '+e.r+'/5':''}`)},{h:'Weekly care, appointments and checkups',type:'list',items:care.concat(appts,chkList().filter(c=>c.last&&c.last.startsWith(pre)).map(c=>`${c.t} · done ${fm(c.last)}${c.note?' · results: '+c.note:''}`))},{h:'Notes and vlogs',type:'list',items:notes},
 ...((x.rc||{})['m:'+pre]?[{h:'Recap',type:'text',text:x.rc['m:'+pre]}]:[]),...((x.plan||{})[pre]?[{h:'Plan for the month',type:'text',text:x.plan[pre]}]:[]),
-{h:'The Year Wheel',type:'text',text:(m=>`${m[1]} (${m[0]}). ${m[3]} Getting ready for next month: ${m[4]}`)(YW[+pre.slice(5,7)-1])},{h:'Goals for the year',type:'list',items:gM},{h:'Main goals',type:'list',items:(x.mg||[]).slice()},
+{h:'The season',type:'text',text:(z=>z[1]+': '+seaGet(z[0]).t)(seaOf(M-1))},{h:'The Year Wheel',type:'text',text:(m=>`${m[1]} (${m[0]}). ${m[3]} Getting ready for next month: ${m[4]}`)(YW[+pre.slice(5,7)-1])},{h:'Goals for the year',type:'list',items:gM},{h:'Main goals',type:'list',items:(x.mg||[]).slice()},
 {h:'Honest log',type:'list',items:lazy},{h:'Challenges this month',type:'list',items:chRun},{h:'Challenges won so far',type:'list',items:unl},{h:'Levels reached so far',type:'list',items:LV.slice(0,g.li+1).map(l=>l[1])}]}}
 const rmd=m=>'# '+m.title+'\n\n'+m.blocks.map(b=>'## '+b.h+'\n\n'+(b.type==='kv'?b.rows.map(r=>`- ${r[0]}: ${r[1]}`).join('\n'):b.type==='table'?(b.rows.length?`| ${b.head.join(' | ')} |\n|${b.head.map(()=>'---').join('|')}|\n`+b.rows.map(r=>`| ${r.join(' | ')} |`).join('\n'):'_Nothing logged._'):b.type==='list'?(b.items.length?b.items.map(i=>'- '+i).join('\n'):'_Nothing._'):(b.text||'_Nothing._'))).join('\n\n')+'\n';
 const rhtml=m=>`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(m.title)} · The 1% Luck System</title><style>body{background:#f9f3e9;color:#4a1220;font:16px/1.6 Georgia,serif;max-width:860px;margin:40px auto;padding:0 24px}h1{font-style:italic;font-weight:400;font-size:46px;color:#6b1a2c;margin:0}h2{font-style:italic;font-weight:400;color:#6b1a2c;margin:38px 0 8px;font-size:26px}p.s{color:#8a6a63;margin:4px 0 0}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #e8d9c7}th{color:#8a6a63;font-weight:400}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.kv b{display:block;font-size:26px;font-style:italic;color:#b0202e;font-weight:400}.kv span{font-size:12px;color:#8a6a63}.t{white-space:pre-wrap}li{margin:3px 0}@media print{body{background:#fff}}</style></head><body><h1>${esc(m.title)}</h1><p class="s">The 1% Luck System · monthly report</p>`+m.blocks.map(b=>`<h2>${esc(b.h)}</h2>`+(b.type==='kv'?`<div class="kv">${b.rows.map(r=>`<div><b>${esc(r[1])}</b><span>${esc(r[0])}</span></div>`).join('')}</div>`:b.type==='table'?(b.rows.length?`<table><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing logged.</p>'):b.type==='list'?(b.items.length?`<ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<p>Nothing.</p>'):`<p class="t">${esc(b.text||'Nothing.')}</p>`)).join('')+'</body></html>';
@@ -2267,6 +2300,8 @@ else if(n==='chnew'){chOpen(null);return}
 else if(n==='chedit'){chOpen(ds.i);return}
 else if(n==='vibset'){SETT='look';vibMsg='';openSettings();setTimeout(()=>{const h=$('spics');if(h)h.scrollIntoView({block:'start'})},50);return}
 else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
+else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for'});return}
+else if(n==='searm'){const q=(x_.sea||{})[ds.k];if(!q||!q.path)return;askDel('the '+(SEA.find(z=>z[0]===ds.k)||['',''])[1].toLowerCase()+' photo',()=>{const p=q.path;delete q.path;setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}
 else if(n==='dset'){const k=ds.d,f=ds.f,d=D(k);if(f==='pil'||f==='fish'){const q=bdy(k,true),p=f==='pil'?'pilates':'fish';q[p]=!q[p];if(q[p]&&d.no)delete d.no[f];if(q[p]&&f==='pil')delete d.pwhy}

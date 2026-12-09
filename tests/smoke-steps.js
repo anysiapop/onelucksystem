@@ -422,6 +422,31 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }
   });
+  await step('Year: the Seasons under the Year Wheel, the one on now marked, text edited with ✎, a photo added and removed, in the report', async () => {
+    const x = X(), s0 = JSON.stringify(x.sea || null);
+    try {
+      await go('overview', 'goals');
+      const yw = q('[data-jump="yearwheel"]'), ss = q('[data-jump="seasons"]'); if (!ss) return 'FAIL no Seasons section';
+      if (!(yw.compareDocumentPosition(ss) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'FAIL Seasons is not under the Year Wheel';
+      if (qa('.sea').length !== 4) return 'FAIL expected 4 seasons';
+      if (!q('.sea.on[data-jump="sea:f"]')) return 'FAIL fall (30 Nov) is not marked as now';
+      if (!/soups and teas/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL winter text';
+      q('[data-x="seaed"][data-k="w"]').click(); await wait(100);
+      if ($('edlg').hidden || !/soups/.test($('etext').value)) return 'FAIL ✎ did not open with the text';
+      $('etext').value = 'Smoke winter: soups, teas and films'; $('esave').click(); await wait(150);
+      if ((x.sea || {}).w.t !== 'Smoke winter: soups, teas and films' || !/Smoke winter/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL text not saved';
+      const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([blob], 'winter.png', { type: 'image/png' }));
+      const inp = q('[data-seaimg="w"]'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!(await until(() => (x.sea.w || {}).path, 8000))) return 'FAIL photo not uploaded: ' + (SEAUP.w || '');
+      await wait(100); if (!q('[data-jump="sea:w"] .seapic img')) return 'FAIL photo not shown';
+      q('[data-x="searm"][data-k="w"]').click(); await wait(100); q('#cbtns button').click(); await wait(150);
+      if (x.sea.w.path) return 'FAIL photo not removed';
+      const r = reportModel('2026-11').blocks.find(b => b.h === 'The season'); if (!r || !/^Fall: /.test(r.text)) return 'FAIL report: ' + JSON.stringify(r);
+      const rw = reportModel('2026-12').blocks.find(b => b.h === 'The season'); if (!rw || !/Smoke winter/.test(rw.text)) return 'FAIL December report';
+      return true;
+    } finally { if (s0 === 'null') delete x.sea; else x.sea = JSON.parse(s0); save(); render() }
+  });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
     const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
