@@ -129,10 +129,35 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
 .cc{min-height:96px;min-width:0;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:6px 6px 8px;text-align:left}
 .ccn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}.cc.today .ccn{color:var(--red);font-weight:600}
 .cci{display:block;font-size:11.5px;line-height:1.35;padding:2px 5px;border-radius:6px;background:var(--card);border-left:3px solid var(--burg);overflow-wrap:anywhere}
-.cci.miss{opacity:.45}.cci.ccsub{margin-left:8px}.cci.k-pil{border-left-color:#d98097}
+.cci.miss{opacity:.45}.cci.ccsub{margin-left:8px}
 .ccg{width:100%;text-align:left;font:inherit;font-size:11.5px;color:var(--ink);border-top:0;border-right:0;border-bottom:0;cursor:pointer;font-weight:500}.ccg:hover{background:var(--pink2)}.ccg i{opacity:1}
 .cci i{font-style:normal;margin-right:4px;opacity:.75}.cci.done{opacity:.5;text-decoration:line-through}
-.cci.k-bday{border-left-color:var(--red)}.cci.k-appt{border-left-color:#6e3f6a}.cci.k-chk{border-left-color:#5f7a4e}.cci.k-cms{border-left-color:var(--ss)}.cci.k-cms.b-vs{border-left-color:var(--vs)}.cci.k-bill,.cci.k-sub,.cci.k-mex{border-left-color:#b98d46}
+:is(.cci,.cdx).k-bday{--kc:var(--red)}:is(.cci,.cdx).k-appt{--kc:#6e3f6a}:is(.cci,.cdx).k-chk{--kc:#5f7a4e}:is(.cci,.cdx).k-cms{--kc:var(--ss)}:is(.cci,.cdx).k-cms.b-vs{--kc:var(--vs)}
+:is(.cci,.cdx):is(.k-bill,.k-sub,.k-mex,.k-pay,.k-money){--kc:#b98d46}:is(.cci,.cdx).k-pil{--kc:#d98097}:is(.cci,.cdx).k-wg{--kc:var(--ss)}:is(.cci,.cdx).k-wg.b-vs{--kc:var(--vs)}:is(.cci,.cdx).k-wg.b-ed{--kc:#34466b}
+:is(.cci,.cdx).k-chal{--kc:#9e5634}:is(.cci,.cdx).k-todo{--kc:#4d342c}:is(.cci,.cdx).k-care{--kc:#c47448}:is(.cci,.cdx).k-steps{--kc:#34466b}:is(.cci,.cdx).k-work{--kc:#6e3f6a}:is(.cci,.cdx).k-note{--kc:var(--mute)}
+.cci{border-left-color:var(--kc,var(--burg))}
+.cc{position:relative}.ccper{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:var(--red)}.ccper.est{background:transparent;border:1.3px solid var(--red)}
+.ccns{font-style:normal;font-size:10px;color:var(--mute)}.cclg{font-size:12.5px}.cclg .ccper,.cdmk .ccper{position:static;display:inline-block;margin-right:4px}
+.cdd{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+.cdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:16px}
+.cdh small{width:100%;font:500 11px/1.4 Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+.cdh b{font:italic 400 32px/1.1 'Bodoni Moda',serif;color:var(--burg)}
+.cdmks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}.cdmk{display:inline-flex;align-items:center;gap:6px}
+.cdcols{display:grid;gap:22px}.cdcols.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.cdsec h5{margin:0 0 10px;font:500 11px/1.4 Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.cdx{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:9px 12px;border:0;border-left:3px solid var(--kc,var(--burg));border-radius:4px 12px 12px 4px;background:var(--bg);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.cdx:hover{background:var(--pink2)}.cdx:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.cdm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cdm small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.cdm b{font-weight:400;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.cdst{flex:none;font-style:normal;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--pink2);color:var(--burg)}
+.cdst.ok{background:color-mix(in srgb,#5f7a4e 16%,transparent);color:#4a6240}
+.cdx.late .cdst{background:var(--red);color:#fff}.cdx.late b{color:var(--red)}
+.cdx>i{flex:none;font-style:normal;color:var(--burg);transition:transform .2s}.cdx:hover>i{transform:translateX(3px)}
+.cdchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cdchip{border:1px solid var(--line);border-radius:999px;padding:5px 13px;background:var(--card);font:inherit;font-size:13px;color:var(--mute);cursor:pointer}
+.cdchip.on{background:var(--burg);border-color:var(--burg);color:#fff}.cdchip.rest{opacity:.6}.cdchip:hover{border-color:var(--burg)}
+@media(max-width:700px){.cdcols.two{grid-template-columns:1fr}.cdh b{font-size:28px}.ccper{top:4px;right:4px;width:6px;height:6px}}
 .cclg{display:flex;flex-wrap:wrap;gap:4px 14px}.cclg span{white-space:nowrap}
 @media(max-width:700px){.cal{gap:3px}.cc{min-height:64px;padding:4px 2px 5px;border-radius:9px;gap:2px}.ccn{justify-content:center;font-size:12px}
  .cci{font-size:9px;line-height:1.25;padding:1px 2px;border-left-width:2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cci i{margin-right:1px}.cci.ccsub{margin-left:3px}.ccg{font-size:9px}}
@@ -483,7 +508,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.10';
+const APP_VERSION='2026.12.09.11';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1956,11 +1981,40 @@ const tToday=()=>tpill()+missedSec()+lvMini()+`<div class="rqrow">${reminders()}
 /* Overview › Calendar cells show what's on each day inside them (like the content calendar): a short line per item with a small sign and a colour
    per kind, done ones faded and struck through, all of them (the cell grows); 3 or more of one kind (bills, subscriptions and expenses count as one: "to pay", with the total)
    fold into one line that opens and closes on a tap (CCX, this visit only). Pilates shows on its days (Mon, Wed, Fri: done, skipped or missed) and any day it was done. The day's mark (full day / some progress) sits next to its number. */
-const CCP={bday:0,appt:1,pil:2,plan:3,chk:4,cms:5,bill:6,sub:7,mex:8};
-const ccG=k=>['bill','sub','mex'].includes(k)?'pay':k,CCN={bday:'celebrations',appt:'appointments',pil:'pilates',plan:'plans',chk:'checkups',cms:'posts',pay:'to pay'};
+const CCP={bday:0,appt:1,wg:2,chal:3,pil:4,steps:5,plan:6,chk:7,care:8,todo:9,cms:10,bill:11,sub:12,mex:13};
+const ccG=k=>['bill','sub','mex'].includes(k)?'pay':k,CCN={bday:'celebrations',appt:'appointments',pil:'pilates',plan:'plans',chk:'checkups',cms:'posts',pay:'to pay',wg:'deadlines',chal:'challenges',steps:'steps',care:'care',todo:'to-dos'};
 const CCX=new Set();
-const ccIc=e=>e.k==='pil'?'∿':e.k==='bday'?({bd:'🎂',nd:'✿',ce:'✦'}[e.ak]||'✦'):e.k==='appt'?'◷':e.k==='chk'?'✚':e.k==='cms'?cmsFm(e.f)[1]:e.k==='plan'?(/^rel_/.test(e.lk)?'♥':/^adv_/.test(e.lk)?'✈':e.lk==='carcheck'?'⚙':'✦'):'¤';
+const ccIc=e=>e.k==='pil'?'∿':e.k==='wg'?'⚑':e.k==='chal'?'◎':e.k==='steps'?'↗':e.k==='care'?'❀':e.k==='todo'?'❖':e.k==='bday'?({bd:'🎂',nd:'✿',ce:'✦'}[e.ak]||'✦'):e.k==='appt'?'◷':e.k==='chk'?'✚':e.k==='cms'?cmsFm(e.f)[1]:e.k==='plan'?(/^rel_/.test(e.lk)?'♥':/^adv_/.test(e.lk)?'✈':e.lk==='carcheck'?'⚙':'✦'):'¤';
 document.addEventListener('keydown',e=>{const c=e.target;if((e.key==='Enter'||e.key===' ')&&c.classList&&c.classList.contains('cc')&&c.getAttribute('role')==='button'){e.preventDefault();c.click()}});
+/* calX(k): the other things with an exact date on day k, for the calendar cell and the day details: work goal deadlines, challenges
+   (first and last day), the meal planning day, the week's steps on Sundays (from WST0), car wash and tire pressure (on the day done, or
+   on the month's last day when not done), the monthly recap, what Jimmy owes for the month (last day), car registration, and care
+   (done on its day, or due: last + every). lg = something done that day (it goes under "What you did" in the details). Monthly
+   to-dos and the meal day show from REM0's month on, so older months stay quiet. */
+function calX(k,t){const x=X(),O=[],P=o=>O.push(o),D=new Date(k+'T00:00'),M=k.slice(0,7),last=k===M+'-'+pad(dimOf(M)),mOn=M>=REM0.slice(0,7),F='Stability › Foundation',
+  car={tab:'stability',sub:'foundation',w:F+' › Car'};
+ (x.wg||[]).forEach(g=>{if(g.by===k)P({t:g.t,k:'wg',b:g.b,l:'Deadline · '+(WGB[g.b]||''),done:!!g.done,miss:!g.done&&k<t,st:g.done?'reached':k<t?'overdue':'',j:'wg:'+g.id,tab:'rhythm',sub:'work',w:'Rhythm › Expansion'})});
+ chals().forEach(c=>{if(c.year)return;const o={k:'chal',j:'chal:'+c.id,tab:'overview',sub:'progress',w:'Overview › Progress'};if(c.from===k)P({...o,t:c.n,l:'Challenge starts'});
+  if(c.to===k){const q=cStat(c),won=q.st==='won';P({...o,t:c.n,l:'Challenge · last day',done:won,st:won?'won':''})}});
+ {const wd=(D.getDay()+6)%7;if(wd<5){const w=(S.weeks||{})[keyOf(mondayOf(D))]||{},md=w.meal??2;if(wd===md){const dn=!!((w.d||[])[md]||{}).meal;
+  if(dn||k>=REM0)P({t:'Plan the meals',k:'todo',l:'Meal planning day',done:dn,miss:!dn&&k<t,st:dn?'done':'',j:'lunchplan',tab:'stability',sub:'health',w:'Stability › Health'})}}}
+ if(isSun(k)&&k>=WST0){const v=(x.d[k]||{}).wst,o={k:'steps',l:'This week’s steps',j:'movement',tab:'stability',sub:'health',w:'Stability › Health'};
+  P(v?{...o,t:v.toLocaleString()+' steps a day',st:v>=x.goal?'goal reached':'',lg:1}:{...o,t:k<t?'Steps not logged':'Log the week’s steps',miss:k<t})}
+ if((x.washes||[]).includes(k))P({...car,t:'Car wash',k:'todo',l:'Monthly to-do',done:true,st:'done',lg:1,j:'wash'});
+ if((x.tires||[]).includes(k))P({...car,t:'Tire pressure',k:'todo',l:'Monthly to-do',done:true,st:'checked',lg:1,j:'tires'});
+ if(x.reg===k)P({...car,t:'Car registration expires',k:'todo',l:'Car',j:'reg'});
+ if(last&&mOn){
+  if(!(x.washes||[]).some(w=>w.startsWith(M)))P({...car,t:'Car wash',k:'todo',l:'Monthly to-do',miss:k<t,st:k<t?'missed':'',j:'wash'});
+  if(!(x.tires||[]).some(w=>w.startsWith(M)))P({...car,t:'Tire pressure check',k:'todo',l:'Monthly to-do',miss:k<t,st:k<t?'missed':'',j:'tires'});
+  const rd=(x.mplan||'')>=M;P({t:'Monthly recap + plan',k:'todo',l:'Monthly to-do',done:rd,miss:!rd&&k<t,st:rd?'done':'',j:'yearwheel',tab:'overview',sub:'goals',w:'Overview › Year'});
+  const a=jOpen().filter(q=>q.M===M).reduce((s,q)=>s+q.a,0);if(a>0)P({t:'Jimmy owes '+mkd(a),k:'todo',l:'Jimmy · this month',miss:k<t,st:k<t?'open':'',j:'jimmy:bill',tab:'stability',sub:'foundation',w:F+' › Bills'})}
+ recAll().forEach(([id,l,ev])=>{const r=x.rec[id]||{},o={j:'rec:'+id,tab:'belonging',sub:'self',w:'Belonging › Self',k:'care'};
+  if(r.last===k){P({...o,t:l,l:isAp(id)?'Appointment':'Care',done:true,st:'done',lg:1});return}
+  if(isAp(id)||!r.last||!recOn(id))return;const e=+(r.every??ev);if(!e)return;const d=new Date(r.last+'T00:00');d.setDate(d.getDate()+e);
+  if(keyOf(d)===k)P({...o,t:l,l:'Care',miss:k<t,st:k<t?'overdue':''})});
+ return O}
+/* the period on day k: 'log' in the cycle started on the logged start day, 'est' in the cycles after it (an estimate), '' otherwise; 5 days each */
+const perOf=k=>{const p=X().per;if(!p||!p.start)return '';const L=Math.max(20,Math.min(45,+p.len||28)),n=Math.round((Date.parse(k+'T00:00:00Z')-Date.parse(p.start+'T00:00:00Z'))/864e5);return n<0||n%L>=5?'':n<L?'log':'est'};
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))return;const q=it.rp?c.y+'-'+pad(c.m+1)+it.d.slice(7):it.d;if(lAt(it,q))(ev[q]=ev[q]||[]).push({t:it.t,k:'plan',lk:k,done:lDone(it,q)})}));
@@ -1975,15 +2029,16 @@ chkList().forEach(q=>{const due=chkDue(q),dk=due?keyOf(due):'';if(q.last&&q.last
 {const M=c.y+'-'+pad(c.m+1);['sub','mex'].forEach(q=>Object.values(kMonth(q,M)).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:q,a:e.a,done:!!e.paid})}))}
 for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d)),pd=[1,3,5].includes(new Date(c.y,c.m,d).getDay()),dn=!!(bdy(k)||{}).pilates,sk=!!((X().d[k]||{}).no||{}).pil;
  if(dn||(pd&&(k>=t||k>=REM0)))(ev[k]=ev[k]||[]).push({t:dn?'Pilates':sk?'Pilates · skipped':k<t?'Pilates · missed':'Pilates',k:'pil',done:dn,miss:!dn&&k<t})}
+for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d));calX(k,t).forEach(e=>(ev[k]=ev[k]||[]).push(e))}
 let cells='';for(let i=0;i<lead;i++)cells+='<span class="cc out"></span>';
 for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d)),past=k<=t,sc=past?score(k):0,x=X().d[k]||{},mk=sc>=30?'full':sc>0||x.work?'part':'',L=(ev[k]||[]).slice().sort((a,b)=>CCP[a.k]-CCP[b.k]);
- const G=[];L.forEach(e=>{const g=ccG(e.k),h=G.find(z=>z.g===g);h?h.L.push(e):G.push({g,L:[e]})});
+ const pr=perOf(k),ns=k<t&&nsDay(k),G=[];L.forEach(e=>{const g=ccG(e.k),h=G.find(z=>z.g===g);h?h.L.push(e):G.push({g,L:[e]})});
  const one=(e,sub)=>`<span class="cci k-${e.k}${e.b?' b-'+e.b:''}${e.done?' done':''}${e.miss?' miss':''}${sub?' ccsub':''}"><i aria-hidden="true">${ccIc(e)}</i>${esc(e.t)}</span>`;
- cells+=`<div role="button" tabindex="0" class="cc ${k===t?'today':''} ${k===c.sel?'sel':''}${L.length?' has':''}" data-x="cday" data-d="${k}" aria-label="${esc(d+' '+MON[c.m]+(mk?', '+(mk==='full'?'full day':'some progress'):'')+(L.length?': '+L.map(e=>e.t).join(', '):''))}"><span class="ccn">${d}${mk?`<i class="dt ${mk}"></i>`:''}</span>`
+ cells+=`<div role="button" tabindex="0" class="cc ${k===t?'today':''} ${k===c.sel?'sel':''}${L.length?' has':''}" data-x="cday" data-d="${k}" aria-label="${esc(d+' '+MON[c.m]+(mk?', '+(mk==='full'?'full day':'some progress'):'')+(pr?', period'+(pr==='est'?' (estimate)':''):'')+(ns?', no-spend day':'')+(L.length?': '+L.map(e=>e.t).join(', '):''))}"><span class="ccn">${d}${mk?`<i class="dt ${mk}"></i>`:''}${ns?'<i class="ccns" aria-hidden="true">∅</i>':''}</span>${pr?`<i class="ccper ${pr}" aria-hidden="true"></i>`:''}`
   +G.map(({g,L:E})=>{if(E.length<3)return E.map(e=>one(e)).join('');const id=k+'|'+g,op=CCX.has(id),all=E.every(e=>e.done),sum=g==='pay'?E.reduce((a,e)=>a+(+e.a||0),0):0;
    return `<button type="button" class="cci ccg k-${E[0].k}${all?' done':''}" data-x="ccx" data-g="${esc(id)}" aria-expanded="${op}" aria-label="${esc(E.length+' '+CCN[g]+(sum?', '+mkd(sum):'')+(op?', tap to fold':', tap to see them all'))}"><i aria-hidden="true">${op?'▾':'▸'}</i>${E.length} ${CCN[g]}${sum?` · ${mkd(sum)}`:''}</button>`+(op?E.map(e=>one(e,1)).join(''):'')}).join('')+'</div>'}
 const detail=dayDetail(c.sel,t);
-return sec(`<span class="calh"><button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button><span>${MON[c.m]} ${c.y}</span><button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button></span>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut cclg"><span><i class="dt full"></i> full day</span><span><i class="dt part"></i> some progress</span><span>🎂 birthday</span><span>◷ appointment</span><span>∿ pilates</span><span>♥ ✈ ✦ plans</span><span>✚ checkup</span><span>▢ post</span><span>¤ to pay</span></p>${detail}`)}
+return sec(`<span class="calh"><button class="mini" data-x="cmo" data-n="-1" aria-label="Previous month">←</button><span>${MON[c.m]} ${c.y}</span><button class="mini" data-x="cmo" data-n="1" aria-label="Next month">→</button></span>`,`${moStrip}<div class="cal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div><p class="mut cclg"><span><i class="dt full"></i> full day</span><span><i class="dt part"></i> some progress</span><span><i class="ccper log"></i> period</span><span><i class="ccper est"></i> period, estimate</span><span>∅ no-spend</span><span>🎂 celebration</span><span>◷ appointment</span><span>∿ pilates</span><span>⚑ deadline</span><span>◎ challenge</span><span>↗ steps</span><span>♥ ✈ ✦ plans</span><span>✚ checkup</span><span>❀ care</span><span>❖ to-do</span><span>▢ post</span><span>¤ to pay</span></p>${detail}`)}
 /* Everything logged or planned on one day. Each row is a button that opens the tab and subtab where the item lives. */
 const LISTLOC=k=>k.startsWith('rel_')?['belonging','rel','Relationships']:/^(adv_|fun_|lei_)/.test(k)?['rhythm','enjoy','Enjoyment']:k==='carcheck'?['stability','foundation','Foundation › Car']:/^(biz_|edu)/.test(k)?['rhythm','work','Expansion']:k==='g27'?['overview','goals','Year']:['overview','today','Today'];
 const clip=v=>{v=String(v).replace(/\s+/g,' ').trim();return v.length>70?v.slice(0,68)+'…':v};
@@ -1994,9 +2049,6 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  x.exp.forEach((e,i)=>{if(e.d===s)J(e.a?'Expense':'No-spend day',e.a?mkd(e.a)+(e.n?' · '+e.n:''):'nothing spent','exp:'+i,'stability','foundation',F+' › Money',M)});
  if(!x.exp.some(e=>e.d===s)&&nsDay(s))J('No-spend day','nothing logged','money','stability','foundation',F+' › Money',M);
  x.gas.forEach((e,i)=>{if(e.d===s)J('Gas',mkd(e.a),'gas:'+i,'stability','foundation',F+' › Car',{...M,mk:'gas'})});
- if(x.washes.includes(s))J('Car wash','done','wash','stability','foundation',F+' › Car');
- if((x.tires||[]).includes(s))J('Tire pressure','checked','tires','stability','foundation',F+' › Car');
- if(x.reg===s)J('Car registration','expires','reg','stability','foundation',F+' › Car');
  {const M=s.slice(0,7),r=billMonth(M);Object.entries(r).forEach(([id,e])=>{if(dueKey(M,e.due)===s)J('Bill due',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(e.paid?' · paid':' · not paid'),'bill:'+M+':'+id,'stability','foundation',F+' › Bills',{mm:M,mk:'bill',late:!e.paid&&s<t})})}
  Object.entries(x.bm||{}).forEach(([M,r])=>Object.entries(r||{}).forEach(([id,e])=>{if(e&&e.paid===s)J('Bill paid',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(M!==s.slice(0,7)?' · for '+MON[+M.slice(5)-1]:''),'bill:'+M+':'+id,'stability','foundation',F+' › Bills',{mm:M,mk:'bill'})}));
  {const M=s.slice(0,7);Object.entries(kMonth('sub',M)).forEach(([id,e])=>{if(dueKey(M,e.due)===s)J('Subscription renews',e.n+(e.a!=null&&e.a!==''?' · '+mkd(+e.a):'')+(e.paid?' · renewed':' · not renewed'),'sub:'+M+':'+id,'stability','foundation',F+' › Subscriptions',{mm:M,mk:'bill',late:!e.paid&&s<t})})}
@@ -2006,11 +2058,25 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  Object.entries(x.lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,s)){const[a,b,w]=LISTLOC(k);J(LBL[k]||'Plan',it.t+(lDone(it,s)?' ✓':''),'l:'+k+':'+i,a,b,w)}}));
  ANN.forEach(A=>(x[A[0]]||[]).forEach((b,i)=>{if(b.d&&(b.o?b.d===s:b.d.slice(5)===s.slice(5)))J(A[3],b.n,A[2]+':'+i,'belonging','rel','Relationships › '+A[1])}));
  chkList().forEach((c,i)=>{const due=chkDue(c);if(c.last===s)J('Checkup done',c.t,'chk:'+i,'stability','health',H+' › Checkups');else if(due&&keyOf(due)===s)J('Checkup due',c.t,'chk:'+i,'stability','health',H+' › Checkups',{late:s<t})});
- recAll().forEach(([id,l])=>{const r=x.rec[id]||{};if(r.last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF);else if(isAp(id)&&r.appt===s)J('Appointment',l+apAt(r),'rec:'+id,'belonging','self',SF)});
+ recAll().forEach(([id,l])=>{const r=x.rec[id]||{};if(isAp(id)&&r.appt===s&&r.last!==s)J('Appointment',l+apAt(r),'rec:'+id,'belonging','self',SF)});
+ calX(s,t).forEach(e=>J(e.l,e.t,e.j,e.tab,e.sub,e.w,{k:e.k,b:e.b,lg:e.lg,st:e.st,late:e.miss}));
  cmsL().forEach(it=>{if(!cmsOn(it,s))return;const q=cmsSt(it,s);J(cmsFm(it.f)[2],clip(it.t)+' · '+(CMSB[it.b]||'')+' · '+CMSS[q][1].toLowerCase(),'cmsday','rhythm','work',RX+' › Content calendar',{cms:s,late:s<t&&q<3})});
  if(sx.note)J('Note',clip(sx.note),'note','rhythm','work',RX,{note:s});if(sx.vlog)J('Vlog',clip(sx.vlog),'note','rhythm','work',RX,{note:s});
- const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note','cms'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}</b><i aria-hidden="true">›</i></button>`;
- return `<h4>${sd.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})}</h4>`+(out.length?out.map(btn).join(''):`<p class="mut">${s>t?'Nothing planned. Add dated plans in Relationships, Enjoyment or Car.':'Nothing logged on this day.'}</p>`)}
+ /* the details: a header (weekday, date, the day's marks), "On the day" (what is planned or due) and "What you did" (habit chips, then what
+    was logged). A paid row is left out when the same item's due row is on this day (the due row says paid). Each row opens where it lives. */
+ const dueJ=new Set(out.filter(r=>/ due$| renews$/.test(r.l)).map(r=>r.j)),R=out.filter(r=>!(/ paid$| renewed$/.test(r.l)&&dueJ.has(r.j)));
+ const HAB=['Pilates','Water','Fish oil','Morning','Night'],LG=/^(Steps|Work|Expense|No-spend day|Gas|Bill paid|Subscription renewed|Monthly expense paid|Checkup done|Note|Vlog)$/;
+ const hab=R.filter(r=>HAB.includes(r.l)),log=R.filter(r=>!HAB.includes(r.l)&&(r.ex.lg||LG.test(r.l))),plan=R.filter(r=>!HAB.includes(r.l)&&!log.includes(r));
+ const kd=r=>r.ex.k||(/^(bill|sub|mex):/.test(r.j)?'pay':/^rec:/.test(r.j)?'appt':/^chk:/.test(r.j)?'chk':r.j==='cmsday'?'cms':/^(bd|nd|ce):/.test(r.j)?'bday':/^(exp|gas):|^money$/.test(r.j)?'money':r.j==='work'?'work':r.j==='movement'?'steps':r.j==='note'?'note':'plan');
+ const DA=r=>`data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note','cms'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"`;
+ const row=r=>{let v=String(r.v),st=r.ex.st||'';const m=v.match(/ · (paid|not paid|renewed|not renewed|idea|drafted|scheduled|posted)$/i);if(m){st=m[1].toLowerCase();v=v.slice(0,m.index)}if(/ ✓$/.test(v)){v=v.slice(0,-2);st=st||'done'}
+  const ok=/^(paid|renewed|posted|done|checked|reached|won|goal reached)$/.test(st);
+  return `<button class="cdx k-${kd(r)}${r.ex.b?' b-'+r.ex.b:''}${r.ex.late?' late':''}" ${DA(r)}><span class="cdm"><small>${esc(r.l)}</small><b>${esc(v)}</b></span>${st?`<em class="cdst${ok?' ok':''}">${esc(st)}</em>`:''}<i aria-hidden="true">›</i></button>`};
+ const chip=r=>{const w=r.l==='Water',n=parseInt(r.v)||0,on=r.v==='done'||(w&&n>=4),rest=r.v==='rest day';return `<button class="cdchip${on?' on':''}${rest?' rest':''}" ${DA(r)}>${on?'✓ ':''}${esc(r.l)}${w?' · '+n+'/4':rest?' · rest day':''}</button>`};
+ const pr=perOf(s),sc=s<=t?score(s):0,mks=[sc>=30?'<span class="cdmk"><i class="dt full"></i>full day</span>':sc>0?'<span class="cdmk"><i class="dt part"></i>some progress</span>':'',pr?`<span class="cdmk"><i class="ccper ${pr}"></i>${pr==='log'?'period':'period · estimate'}</span>`:''].join('');
+ const colP=`<section class="cdsec"><h5>On the day</h5>${plan.length?plan.map(row).join(''):`<p class="mut">Nothing planned.</p>`}</section>`,
+  colL=hab.length||log.length?`<section class="cdsec"><h5>${s===t?'Today so far':'What you did'}</h5>${hab.length?`<div class="cdchips">${hab.map(chip).join('')}</div>`:''}${log.map(row).join('')}</section>`:'';
+ return `<div class="cdd"><header class="cdh"><small>${sd.toLocaleDateString('en',{weekday:'long'})}</small><b>${sd.getDate()} ${MON[sd.getMonth()]}</b>${mks?`<span class="cdmks">${mks}</span>`:''}</header><div class="cdcols${colL?' two':''}">${colP}${colL}</div></div>`}
 /* Jump: open the place, scroll to the item and flash it briefly. Week, money month and past-note views are set first. */
 /* when an add field (data-xe) was last typed in: unsent text there holds off update reloads and background re-renders for 2 minutes (UPD.typing) */
 let XE_T=0;document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.xe)XE_T=Date.now()},true);

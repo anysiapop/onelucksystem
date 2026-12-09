@@ -375,7 +375,7 @@ module.exports = async function steps(mode, creds) {
       const c = calS(), c0 = JSON.stringify(c); c.y = v.y; c.m = v.m; c.sel = D;
       await go('overview', 'cal');
       if (!qa(`[data-x="cday"][data-d="${D}"] .cci`).some(e => /Smoke one-time reel/.test(e.textContent))) return 'FAIL the post is not inside the calendar day';
-      const r = qa('.cdr').find(e => /Smoke one-time reel/.test(e.textContent)); if (!r) return 'FAIL not in the day details';
+      const r = qa('.cdx').find(e => /Smoke one-time reel/.test(e.textContent)); if (!r) return 'FAIL not in the day details';
       v.sel = t; r.click(); await wait(200);
       Object.assign(c, JSON.parse(c0));
       if (X().sel.sub !== 'work' || cmsV().sel !== D) return 'FAIL did not open that day in the content calendar';
@@ -440,6 +440,26 @@ module.exports = async function steps(mode, creds) {
       if (!q('[data-x="cday"][data-d="2026-11-30"] .cci.k-pil')) return 'FAIL no pilates on Monday 30 Nov';
       return true;
     } finally { L.splice(n0); CCX.clear(); save(); render() }
+  });
+  await step('Overview › Calendar: deadlines, challenges, meal day, monthly to-dos and the period in the cells; the day details in sections', async () => {
+    const x = X(), w0 = JSON.stringify(x.wg || []), c0 = JSON.stringify(x.chal || []), p0 = JSON.stringify(x.per || null);
+    try {
+      (x.wg = x.wg || []).push({ id: 'smkwg', b: 'vs', t: 'Smoke deadline', by: '2026-11-26' });
+      (x.chal = x.chal || []).push({ id: 'smkch', n: 'Smoke challenge', k: 'pil', from: '2026-11-24', to: '2026-11-28', goal: 0 });
+      x.per = { ...(x.per || {}), start: '2026-11-10', len: 28 };
+      const c = calS(); c.y = 2026; c.m = 10; c.sel = '2026-11-30'; CCX.clear(); await go('overview', 'cal');
+      const has = (d, sel, re) => qa(`[data-x="cday"][data-d="${d}"] ${sel}`).some(e => re.test(e.textContent));
+      if (!has('2026-11-26', '.cci.k-wg', /Smoke deadline/)) return 'FAIL no deadline on 26 Nov';
+      if (!has('2026-11-24', '.cci.k-chal', /Smoke challenge/) || !has('2026-11-28', '.cci.k-chal', /Smoke challenge/)) return 'FAIL challenge start or last day missing';
+      if (!has('2026-11-25', '.cci.k-todo', /Plan the meals/)) return 'FAIL no meal planning day on Wed 25 Nov';
+      if (!has('2026-11-30', '.cci', /Monthly recap/)) return 'FAIL no monthly to-dos on the last day';
+      if (!q('[data-x="cday"][data-d="2026-11-11"] .ccper.log') || q('[data-x="cday"][data-d="2026-11-20"] .ccper')) return 'FAIL period mark';
+      if (perOf('2026-12-09') !== 'est') return 'FAIL estimated period in December';
+      const h = qa('.cdd .cdsec h5').map(e => e.textContent).join('|'); if (!/On the day/.test(h)) return 'FAIL details sections: ' + h;
+      if (!qa('.cdd .cdx').some(e => /Monthly recap/.test(e.textContent))) return 'FAIL the to-do is not in the details';
+      if (!q('.cdd .cdh b') || !/30 November/.test(q('.cdd .cdh b').textContent)) return 'FAIL details header';
+      return true;
+    } finally { x.wg = JSON.parse(w0); x.chal = JSON.parse(c0); if (p0 === 'null') delete x.per; else x.per = JSON.parse(p0); save(); render() }
   });
   await step('Year: the Season under the Year Wheel follows the month on the wheel, now marked, text edited in a long field with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
