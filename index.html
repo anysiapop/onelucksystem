@@ -460,7 +460,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.1';
+const APP_VERSION='2026.12.09.2';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1311,7 +1311,8 @@ function pilatesGoalSec0(){const Y=pgy(),G=pGoal(Y)||{goal:0,miss:0},t=today(),o
   +set,'','data-jump="pgoal"')}
 /* Challenges: x.chal = [{id, n, k, from, to, goal}], plus one per pilates year goal (x.pgoal / PG_DEF), so changing a year goal in Health
    changes its challenge. k = what counts on a day (CK: label, one, many, met(day), possible(day)). goal = how many of the possible days;
-   0 = all of them (a perfect challenge). A won challenge hangs on the Wall of awards and adds XP to the Level (CXP).
+   0 = all of them (a perfect challenge). A miss never ends a challenge: once the goal is out of reach (out) it keeps running to its last day,
+   just not perfect any more, and only then is it over ('lost'). A won challenge hangs on the Wall of awards and adds XP to the Level (CXP).
    Day data is read with bdyR, which never creates empty weeks. */
 const bdyR=k=>{const dt=new Date(k+'T00:00'),g=dt.getDay();if(g<1||g>5)return X().d[k]||null;const w=S.weeks[keyOf(mondayOf(dt))];return w&&w.d[g-1]||null};
 const cWd=k=>{const g=new Date(k+'T00:00').getDay();return g>=1&&g<=5},cAny=()=>true;
@@ -1331,12 +1332,13 @@ function chals(){const x=X();
 function cStat(c){const t=today(),W=CK[c.k]||CK.pil,K=[];for(let d=new Date(c.from+'T00:00');keyOf(d)<=c.to;d=addDays(d,1)){const k=keyOf(d);if(W[4](k))K.push(k)}
  const ok=!Sync.ready||[...new Set(K.filter(k=>k<=t).map(k=>k.slice(0,4)))].every(y=>Sync.isLoaded(y));
  const done=K.filter(k=>k<=t&&W[3](k)),left=K.filter(k=>k>t||(k===t&&!W[3](k))).length,miss=K.filter(k=>k<t&&!W[3](k)),goal=Math.min(c.goal||K.length,K.length),need=Math.max(0,goal-done.length);
- const st=goal&&done.length>=goal?'won':need>left?'lost':c.from>t?'soon':'on';
- return{K,done,left,miss,goal,need,st,ok,won:st==='won'?done[goal-1]:'',perfect:!c.year&&goal===K.length}}
+ const out=need>left,st=goal&&done.length>=goal?'won':c.from>t?'soon':out&&(left===0||c.to<t)?'lost':'on';
+ return{K,done,left,miss,goal,need,st,out,ok,won:st==='won'?done[goal-1]:'',perfect:!c.year&&goal===K.length}}
 const cWhat=(c,s)=>{const W=CK[c.k]||CK.pil;return `${s.perfect?'All '+s.K.length:s.goal+' of '+s.K.length} ${s.K.length===1?W[1]:W[2]} · ${fm(c.from)} – ${fm(c.to)}`};
 function chalRow(c,s){const W=CK[c.k]||CK.pil,t=today(),a=(X().chaw||{})[c.id]||{};
  if(!s.ok)return `<div class="chal" data-jump="chal:${c.id}"><b>${esc(c.n)}</b><p class="mut">Loading…</p></div>`;
- const txt=s.st==='won'?`✦ Won on ${fm(s.won)} · +${CXP(c)} XP · on your Wall of awards`:s.st==='lost'?(s.perfect&&s.miss.length?`Not this time: missed ${fm(s.miss[0])}`:`Out of reach: ${s.need} more needed, ${s.left} left`):s.st==='soon'?`Starts ${fm(c.from)}`
+ const txt=s.st==='won'?`✦ Won on ${fm(s.won)} · +${CXP(c)} XP · on your Wall of awards`:s.st==='lost'?`Ended with ${s.done.length} of ${s.perfect?s.K.length:s.goal}${s.miss.length?` · ${s.miss.length} missed`:''}`:s.st==='soon'?`Starts ${fm(c.from)}`
+  :s.out?`${s.perfect?`Not perfect any more (missed ${fm(s.miss[0])}${s.miss.length>1?` and ${s.miss.length-1} more`:''})`:`The goal is out of reach (${s.need} more needed)`} · keep going, ${s.left} left${W[4](t)&&!W[3](t)?` · ${W[0].toLowerCase()} today`:''}`
   :`${s.need} to go, ${s.left} left${s.perfect?' · none missed so far':s.miss.length?` · ${s.miss.length} missed`:''}${W[4](t)&&!W[3](t)?` · ${W[0].toLowerCase()} today`:''}`;
  const btn=`<button class="mini" data-x="chedit" data-i="${c.id}" aria-label="Edit the challenge ${esc(c.n)}">✎</button>`+(c.year?`<button class="mini wide" data-x="jump" data-j="pgoal" data-t="stability" data-s="health">Numbers in Health</button>`:`<button class="mini" data-x="chdel" data-i="${c.id}" aria-label="Delete the challenge ${esc(c.n)}">✕</button>`);
  return `<div class="chal ${s.st}" data-jump="chal:${c.id}"><div class="row-m"><span><b>${esc(c.n)}</b><em>${cWhat(c,s)}</em></span>${btn}</div><div class="chn"><b>${s.done.length} / ${s.goal}</b><span class="${s.st==='lost'?'late':''}">${txt}</span></div><div class="bar"><i style="width:${s.goal?Math.min(100,s.done.length/s.goal*100):0}%"></i></div>`
@@ -1954,7 +1956,7 @@ const L0=wgL().filter(w=>WGB[w.b]),wgR=L0.filter(w=>w.done&&w.done.startsWith(pr
 const cmsP={},cmsI=[];for(let d=1;d<=dim;d++){const k=pre+'-'+pad(d);cmsL().forEach(it=>{if(!cmsOn(it,k))return;const c=cmsP[it.b]=cmsP[it.b]||{n:0,p:0};c.n++;if(cmsSt(it,k)===3){c.p++;cmsI.push(`${fm(k)} · ${cmsFm(it.f)[2]} · ${CMSB[it.b]||''}: ${it.t}`)}})}
 const cmsLines=Object.keys(CMSB).filter(b=>cmsP[b]).map(b=>`${CMSB[b]}: ${cmsP[b].n} planned, ${cmsP[b].p} posted`).concat(cmsI);
 const appts=recAll().filter(r=>((x.rec[r[0]]||{}).appt||'').startsWith(pre)).map(r=>`${r[1]} · appointment ${fm(x.rec[r[0]].appt)}${apAt(x.rec[r[0]])}`);
-const chRun=chals().filter(c=>c.from<=pre+'-31'&&c.to>=pre+'-01').map(c=>{const q=cStat(c);return q.ok?`${c.n}: ${q.done.length} / ${q.goal}${q.st==='won'?' · won':q.st==='lost'?' · out of reach':q.st==='soon'?' · starts '+fm(c.from):''}`:''}).filter(Boolean);
+const chRun=chals().filter(c=>c.from<=pre+'-31'&&c.to>=pre+'-01').map(c=>{const q=cStat(c);return q.ok?`${c.n}: ${q.done.length} / ${q.goal}${q.st==='won'?' · won':q.st==='lost'?' · ended':q.out?(q.perfect?' · not perfect, still going':' · out of reach, still going'):q.st==='soon'?' · starts '+fm(c.from):''}`:''}).filter(Boolean);
 const jPaidM=(x.jlog||[]).filter(j=>j.d.startsWith(pre)).reduce((s,j)=>s+j.a,0),meals=Object.keys(S.weeks).filter(k=>k.startsWith(pre)&&((S.weeks[k].d||[])[S.weeks[k].meal??2]||{}).meal).length;
 const gM=x.goals.filter(q=>q.h==='year'&&gPer(q)===pre.slice(0,4)).map(q=>{const z=gStat(q),hit=q.done||(z.has&&z.cur>=z.tgt);return `${q.t}${z.has?` · ${gFmt(z.cur)} / ${gFmt(z.tgt)}${z.unit?' '+z.unit:''}`:''}${hit?' · reached':''}`});
 const g=game(),unl=chals().filter(c=>{const q=cStat(c);return q.ok&&q.st==='won'}).map(c=>c.n),bt=billTotals(pre),st=kTotals('sub',pre),xt=kTotals('mex',pre);

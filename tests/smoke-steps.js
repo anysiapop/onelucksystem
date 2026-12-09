@@ -345,6 +345,21 @@ module.exports = async function steps(mode, creds) {
     if (r0 === 'null') delete x.rec.hair; else x.rec.hair = JSON.parse(r0); save(); render();
     return ok || 'FAIL Done left the date or time';
   });
+  await step('Challenges: a miss does not end a perfect challenge; it keeps going, not perfect, until its last day', async () => {
+    const x = X(), D = n => keyOf(addDays(new Date(t + 'T00:00'), n)), d0 = JSON.stringify(x.d[D(-2)] || null);
+    const c = { id: 'smokechal', n: 'Smoke perfect fish oil', k: 'fish', from: D(-3), to: D(5), goal: 0 };
+    x.chal.push(c); x.d[D(-2)] = { ...(x.d[D(-2)] || {}), fish: false };
+    try {
+      const cs = cStat(c); if (cs.st !== 'on' || !cs.out || !cs.perfect) return 'FAIL status after a miss: ' + cs.st + ' out ' + cs.out;
+      await go('overview', 'progress');
+      const row = () => q('[data-jump="chal:smokechal"]'); if (!row()) return 'FAIL not among the running challenges';
+      if (row().closest('details')) return 'FAIL listed under Finished';
+      if (!/Not perfect any more .* keep going/.test(row().textContent)) return 'FAIL text: ' + row().querySelector('.chn').textContent;
+      c.from = D(-9); c.to = D(-1); const e = cStat(c); if (e.st !== 'lost') return 'FAIL a past challenge with a miss is ' + e.st;
+      render(); await wait(100); if (!row() || !row().closest('details') || !/Ended with/.test(row().textContent)) return 'FAIL ended challenge not under Finished';
+      return true;
+    } finally { x.chal = x.chal.filter(z => z.id !== 'smokechal'); if (d0 === 'null') delete x.d[D(-2)]; else x.d[D(-2)] = JSON.parse(d0); save(); render() }
+  });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
     const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
