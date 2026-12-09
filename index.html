@@ -117,7 +117,7 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
 .cmgrip{flex:0 0 auto;font-style:normal;font-size:18px;line-height:1;color:var(--mute);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 4px 8px 0;align-self:center}
 .cmi{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.cmdragging,.cmdragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .cmghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;max-width:220px;padding:6px 12px;border-radius:12px;background:var(--burg);color:var(--card);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.cmrow.dragging,.cmi.dragging{opacity:.35}.cmc.cmdrop-on,.cmday.cmdrop-on,.cmbank.cmdrop-on{outline:2px dashed var(--burg);outline-offset:-2px}.cmbank{border-radius:12px;margin-top:16px;padding:2px 0}.cmbank.cmdrop-on{background:var(--pink2)}
+.cmghost.copy{background:var(--red)}.cmghost.copy::before{content:attr(data-c);margin-right:6px;font-weight:600}.cmrow.dragging,.cmi.dragging{opacity:.35}.cmc.cmdrop-on,.cmday.cmdrop-on,.cmbank.cmdrop-on{outline:2px dashed var(--burg);outline-offset:-2px}.cmbank{border-radius:12px;margin-top:16px;padding:2px 0}.cmbank.cmdrop-on{background:var(--pink2)}
 .cmrow.cmdrop-b{box-shadow:inset 0 3px 0 var(--burg)}.cmrow.cmdrop-a{box-shadow:inset 0 -3px 0 var(--burg)}.cmmsg{margin:10px 0 0;font-size:14px;color:var(--burg)}@media(max-width:700px){.cmrow.row-m>.cmgrip{flex:0 0 auto;padding:6px 2px 6px 0}.cmrow.row-m>span{flex:1 1 calc(100% - 40px)}}.cmhint{margin:10px 0 0;font-size:12.5px}
 .cmadd{margin-top:12px}.cmadd>input{width:100%;box-sizing:border-box}.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fchip{position:relative}.fchip input{position:absolute;opacity:0;pointer-events:none}.fchip span{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;cursor:pointer;background:var(--card);color:var(--ink)}
@@ -465,7 +465,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.4';
+const APP_VERSION='2026.12.09.5';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1693,7 +1693,7 @@ function cmsSec(){const v=cmsV(),t=today(),y=v.y,m=v.m,M=y+'-'+pad(m+1),dim=new 
   +`<div class="cmadd"><input data-xe="cmsbank" placeholder="An idea for later…" aria-label="New idea for the bank">${cmsFChips('cmsbf')}<div class="addrow">${v.b==='all'?cmsBrandSel('data-cmsb'):''}<button class="pill" data-x="cmsbankb">Add to the bank</button></div></div>`;
  const tags=`<details class="qarch cmtags"><summary>Hashtags</summary>${Object.entries(CMSB).filter(([b])=>v.b==='all'||v.b===b).map(([b,l])=>`<label class="cmtag"><span>${l}</span><textarea rows="2" data-xc="cmstag" data-b="${b}" placeholder="#yourhashtags #herenow">${esc((X().cmsh||{})[b]||'')}</textarea></label><button class="pill" data-x="cmscopy" data-b="${b}">${CMSCP===b?'Copied ✓':'Copy '+l+' hashtags'}</button>`).join('')}</details>`;
  return sec('Content calendar',head+strip([[plan,'planned in '+MON[m]],[post,'posted'],[bank.length,'in the ideas bank']])+(fmt?`<p class="mut">${fmt}</p>`:'')
-  +`<div class="cmcal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div>${CMUNDO?`<p class="cmmsg" role="status">${esc(CMUNDO.msg)} <button class="qlink" data-x="cmsundo">Undo</button></p>`:`<p class="mut cmhint">Drag a post by ⠿ (or in the calendar) onto another day, onto another post to change the order, or into the ideas bank.</p>`}${day}${bk}${tags}`,'','data-jump="cms"')}
+  +`<div class="cmcal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div>${CMUNDO?`<p class="cmmsg" role="status">${esc(CMUNDO.msg)} <button class="qlink" data-x="cmsundo">Undo</button></p>`:`<p class="mut cmhint">Drag a post by ⠿ (or in the calendar) onto another day, onto another post to change the order, or into the ideas bank. Hold Shift as you drop to copy it instead.</p>`}${day}${bk}${tags}`,'','data-jump="cms"')}
 /* add from a day's panel (or to the bank) */
 function cmsAdd(box,v,toBank){const f=(box.querySelector('input[type=radio]:checked')||{}).value||'post',bs=box.querySelector('[data-cmsb]'),b=bs?bs.value:cmsV().b==='all'?CMSLB:cmsV().b,rp=toBank?'':(box.querySelector('[data-cmsrp]')||{}).value||'';
  CMSLF=f;if(bs)CMSLB=b;cmsL().push({id:cmsId(),b,f,t:v,d:toBank?'':cmsV().sel,...(rp?{rp}:{})})}
@@ -1701,16 +1701,18 @@ function cmsMo(n){const v=cmsV();let y=v.y,m=v.m+n;if(m<0){m=11;y--}if(m>11){m=0
 /* Drag a post to another day: grab ⠿ on a row (the day's panel or the ideas bank; mouse or touch) or a post in a calendar cell (mouse), and drop it
    on a day, on the day's panel, on another post (before or after it: the order of that day) or on the ideas bank. A regular idea moves only that day
    (skipped there, a one-time copy on the new day, status carried over). Holding over the month arrows turns the month; the page scrolls near the edges.
-   Undo (CMUNDO, this visit only) puts the whole list back as it was. */
+   Holding Shift (or Alt / Option) when dropping copies instead: a one-time duplicate on that day (or in the bank), drafted if the original was
+   drafted, scheduled or posted, the original untouched. Undo (CMUNDO, this visit only) puts the whole list back as it was. */
 let CMDR=null,CMUNDO=null,CMNOCLICK=0;
-function cmsMove(id,from,to,ref,after){const L=cmsL(),it=L.find(q=>q.id===id);if(!it)return false;from=from||'';to=to||'';
- if(to===from&&(!ref||ref===id))return false;const snap=clone(L);let m=it;
- if(to!==from){const s0=from&&it.st?it.st[from]:0;
+function cmsMove(id,from,to,ref,after,copy){const L=cmsL(),it=L.find(q=>q.id===id);if(!it)return false;from=from||'';to=to||'';
+ if(!copy&&to===from&&(!ref||ref===id))return false;const snap=clone(L);let m=it;
+ if(copy){const s0=from&&it.st?it.st[from]:0;m={id:cmsId(),b:it.b,f:it.f,t:it.t,d:to,...(it.n?{n:it.n}:{}),...(it.u?{u:it.u}:{}),...(s0&&to?{st:{[to]:1}}:{})};L.push(m)}
+ else if(to!==from){const s0=from&&it.st?it.st[from]:0;
   if(it.rp&&from){(it.sk=it.sk||[]).push(from);if(it.st){delete it.st[from];if(!Object.keys(it.st).length)delete it.st}
    m={id:cmsId(),b:it.b,f:it.f,t:it.t,d:to,...(it.n?{n:it.n}:{}),...(it.u?{u:it.u}:{}),...(s0&&to?{st:{[to]:s0}}:{})};L.push(m)}
   else{it.d=to;delete it.rp;delete it.sk;if(s0&&to)it.st={[to]:s0};else delete it.st}}
  if(ref&&ref!==m.id&&L.some(q=>q.id===ref)){L.splice(L.indexOf(m),1);const i=L.findIndex(q=>q.id===ref);L.splice(i+(after?1:0),0,m)}
- CMUNDO={snap,msg:to===from?'Order changed.':`Moved “${m.t}” to ${to?cmsLong(to):'the ideas bank'}.`};
+ CMUNDO={snap,msg:copy?`Copied “${m.t}” to ${to?cmsLong(to):'the ideas bank'}.`:to===from?'Order changed.':`Moved “${m.t}” to ${to?cmsLong(to):'the ideas bank'}.`};
  if(to){const v=cmsV(),D=new Date(to+'T00:00');v.y=D.getFullYear();v.m=D.getMonth();v.sel=to}return true}
 function cmsTarget(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const r=el.closest('.cmday .cmrow[data-cmid]');
  if(r){const b=r.getBoundingClientRect();return{el:r,to:r.dataset.from,ref:r.dataset.cmid,after:y>b.top+b.height/2}}
@@ -1721,15 +1723,17 @@ function cmsDragMark(){const d=CMDR;document.querySelectorAll('.cmdrop-on,.cmdro
 function cmsDragLoop(){const d=CMDR;if(!d||!d.on)return;const e=56;if(d.y<e)scrollBy(0,-14);else if(d.y>innerHeight-e)scrollBy(0,14);cmsDragMark();setTimeout(cmsDragLoop,20)}
 function cmsDragEnd(drop){const d=CMDR;CMDR=null;if(!d)return;document.body.classList.remove('cmdragging');if(d.gh)d.gh.remove();document.querySelectorAll('.cmrow.dragging,.cmi.dragging').forEach(e=>e.classList.remove('dragging'));
  if(!d.on){document.querySelectorAll('.cmdrop-on,.cmdrop-b,.cmdrop-a').forEach(e=>e.classList.remove('cmdrop-on','cmdrop-b','cmdrop-a'));return}CMNOCLICK=Date.now();
- const t=drop?cmsTarget(d.x,d.y):null;if(t&&!t.mo&&t.to!==undefined&&cmsMove(d.id,d.from,t.to,t.ref,t.after))save();render()}
+ const t=drop?cmsTarget(d.x,d.y):null;if(t&&!t.mo&&t.to!==undefined&&cmsMove(d.id,d.from,t.to,t.ref,t.after,d.copy))save();render()}
+function cmsCopyKey(e){const d=CMDR;if(!d)return;d.copy=!!(e.shiftKey||e.altKey);if(d.gh){d.gh.classList.toggle('copy',d.copy);d.gh.dataset.c=d.copy?'+ copy':''}if(d.se)d.se.classList.toggle('dragging',!d.copy)}
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-cmdrag]');if(!g||e.button>0)return;const grip=g.classList.contains('cmgrip');if(!grip&&e.pointerType!=='mouse')return;
  CMDR={id:g.dataset.cmdrag,from:g.dataset.from||'',x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,on:false,src:g,pid:e.pointerId};e.preventDefault()});
 document.addEventListener('pointermove',e=>{const d=CMDR;if(!d||e.pointerId!==d.pid)return;d.x=e.clientX;d.y=e.clientY;
- if(!d.on){if(Math.hypot(d.x-d.x0,d.y-d.y0)<6)return;d.on=true;const it=cmsL().find(q=>q.id===d.id);d.gh=document.createElement('div');d.gh.className='cmghost';d.gh.textContent=(it?cmsFm(it.f)[1]+' '+it.t:'');document.body.appendChild(d.gh);document.body.classList.add('cmdragging');const s=d.src.closest('.cmrow,.cmi');if(s)s.classList.add('dragging');cmsDragLoop()}
- e.preventDefault();d.gh.style.transform=`translate(${d.x+14}px,${d.y+10}px)`},{passive:false});
-document.addEventListener('pointerup',e=>{if(CMDR&&e.pointerId===CMDR.pid)cmsDragEnd(true)});
+ if(!d.on){if(Math.hypot(d.x-d.x0,d.y-d.y0)<6)return;d.on=true;const it=cmsL().find(q=>q.id===d.id);d.gh=document.createElement('div');d.gh.className='cmghost';d.copy=!!(e.shiftKey||e.altKey);d.gh.classList.toggle('copy',d.copy);d.gh.dataset.c=d.copy?'+ copy':'';d.gh.textContent=(it?cmsFm(it.f)[1]+' '+it.t:'');document.body.appendChild(d.gh);document.body.classList.add('cmdragging');const s=d.src.closest('.cmrow,.cmi');d.se=s;if(s)s.classList.toggle('dragging',!d.copy);cmsDragLoop()}
+ e.preventDefault();cmsCopyKey(e);d.gh.style.transform=`translate(${d.x+14}px,${d.y+10}px)`},{passive:false});
+document.addEventListener('pointerup',e=>{if(CMDR&&e.pointerId===CMDR.pid){if(CMDR.on)cmsCopyKey(e);cmsDragEnd(true)}});
+document.addEventListener('keyup',e=>{if(CMDR&&CMDR.on&&/^(Shift|Alt)$/.test(e.key))cmsCopyKey(e)});
 document.addEventListener('pointercancel',e=>{if(CMDR&&e.pointerId===CMDR.pid)cmsDragEnd(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CMDR)cmsDragEnd(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CMDR)cmsDragEnd(false);else if(CMDR&&CMDR.on&&/^(Shift|Alt)$/.test(e.key))cmsCopyKey(e)});
 document.addEventListener('click',e=>{if(CMNOCLICK&&Date.now()-CMNOCLICK<80){CMNOCLICK=0;e.stopPropagation();e.preventDefault()}},true);
 function cmsClick(n,ds,b){if(n!=='cmsundo')CMUNDO=null;const v=cmsV(),L=cmsL(),it=ds.id?L.find(q=>q.id===ds.id):null,k=ds.d||'';
  if(n==='cmsb'){v.b=ds.b;CMSCP=''}
