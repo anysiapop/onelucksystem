@@ -137,6 +137,7 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
  .cci{font-size:9px;line-height:1.25;padding:1px 2px;border-left-width:2px;border-radius:4px}.cci i{margin-right:1px}.cci.c3{display:none}.ccmore{font-size:9.5px;text-align:center;padding:0}.ccmore.m3{display:block}}
 .cc.out{visibility:hidden}.cc.today{outline:1.5px solid var(--red)}.cc.sel{background:var(--pink2)}.cc:focus-visible{outline:2px solid var(--red)}
 .dots{display:flex;gap:3px;height:6px}.dt{width:6px;height:6px;border-radius:50%;display:inline-block}.dt.full{background:var(--red)}.dt.part{background:var(--pink)}.dt.ev{background:var(--burg)}
+#etxa{display:block;width:100%;min-height:120px;resize:vertical;font:inherit;line-height:1.6;background:var(--bg);color:var(--ink);border:1px solid var(--burg);border-radius:16px;padding:10px 14px}#etxa[hidden]{display:none}
 #etext,#edate,#emonth,#eext input{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--burg);border-radius:20px;padding:8px 14px}
 .sumline{font:italic 400 20px 'Bodoni Moda',serif;color:var(--burg);margin:0 0 4px}.sumline b{color:var(--red);font-weight:400;font-size:30px}
 .wscroll{overflow-x:auto}.wgrid{display:grid;grid-template-columns:104px repeat(7,minmax(38px,1fr)) 70px;gap:8px 4px;align-items:center;min-width:600px}
@@ -190,19 +191,14 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .ywseg{cursor:pointer;transform-origin:300px 300px;transition:transform .25s cubic-bezier(.4,0,.2,1),filter .25s ease}.ywseg path{stroke:#fbf4ea;stroke-width:2}.ywseg:hover{filter:brightness(1.07)}.ywseg.on{transform:scale(1.045)}.ywseg:focus{outline:none}.ywseg:focus-visible path{stroke:var(--ink);stroke-width:3}
 .ywseg text{font:500 19px Jost,sans-serif;letter-spacing:.14em;text-anchor:middle;dominant-baseline:central;pointer-events:none}.ywring{fill:none;stroke:var(--line);stroke-width:1}.ywdisc{fill:var(--card);stroke:var(--line);stroke-width:1}
 .ywce{font:500 12px Jost,sans-serif;letter-spacing:.3em;fill:var(--mute);text-anchor:middle}.ywcm{font:italic 400 36px 'Bodoni Moda',serif;fill:var(--burg);text-anchor:middle}.ywptr{fill:var(--red)}
-.seag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.sea{display:flex;flex-direction:column;border-top:3px solid var(--sc);background:var(--bg);border-radius:0 0 18px 2px;overflow:hidden}
-.sea.on{box-shadow:0 0 0 1.5px var(--sc)}
-.seapic{aspect-ratio:4/3;background:color-mix(in srgb,var(--sc) 14%,var(--card));display:grid;place-items:center;overflow:hidden}
-.seapic img{width:100%;height:100%;object-fit:cover;display:block}
-.seaph{font:italic 400 26px 'Bodoni Moda',serif;color:var(--sc);opacity:.75}
-.seab{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
-.xs h4.seat{margin:0 0 8px;font:italic 400 30px/1.05 'Bodoni Moda',serif;color:var(--sc)}
+.sea{align-items:center}.seab{flex:1;min-width:0;border-top:3px solid var(--sc);padding-top:18px}
+.xs h4.seat{margin:0 0 12px;font:italic 400 clamp(32px,3.6vw,44px)/1.05 'Bodoni Moda',serif;color:var(--sc)}
+.seafr{display:block;margin-top:6px;font:500 11px/1.4 Jost,sans-serif;font-style:normal;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
 .seanow{color:var(--red)}
-.seatx{margin:0 0 12px;font-size:14.5px;line-height:1.65;flex:1}
-.seaact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;font-size:13px}
-@media(max-width:1100px){.seag{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.seag{grid-template-columns:1fr;gap:14px}.sea.on{order:-1}.seapic{aspect-ratio:16/10}}
+.seatx{margin:0 0 16px;font-size:15.5px;line-height:1.75;max-width:56ch;white-space:pre-line}
+.seaact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0;font-size:13px}
+.vibe.seapic{width:clamp(150px,20vw,210px);margin-right:14px}
+.seapic.vph span{display:grid;gap:8px;text-align:center;font:italic 400 22px 'Bodoni Moda',serif;color:var(--sc)}.seapic.vph small{font:12px Jost,sans-serif;color:var(--burg)}
 .ywp{flex:1;min-width:0;border-top:3px solid var(--yc);padding-top:22px}.ywk{margin:0 0 10px;font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}.ywk span{opacity:.65}
 .xs h4.ywt{margin:0 0 6px;font:italic 400 clamp(32px,3.8vw,48px)/1.05 'Bodoni Moda',serif;color:var(--burg)}.ywm{margin:0 0 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ywnow{display:flex;align-items:center;gap:8px;margin:-8px 0 18px;font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}.ywnow::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
@@ -477,7 +473,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 <div id="wgsdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="wgsq" hidden><div class="dbox wgsbox" id="wgsbox"></div></div>
 <div id="chdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="chq" hidden><div class="dbox chbox" id="chbox"></div></div>
 <div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-label="Settings" hidden><div class="dbox sbox" id="sbox"></div></div>
-<div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><select id="edmode" aria-label="Exact date or month only" hidden><option value="d">Exact date</option><option value="m">Month only (day not set)</option></select><input id="edate" type="date" aria-label="Date" hidden><input id="emonth" type="month" placeholder="YYYY-MM" aria-label="Month" hidden><div id="eext"></div><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
+<div id="edlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="eq" hidden><div class="dbox"><h3 id="eq">Edit</h3><p class="dq" id="el"></p><input id="etext" aria-label="New text"><textarea id="etxa" rows="5" aria-label="New text" hidden></textarea><select id="edmode" aria-label="Exact date or month only" hidden><option value="d">Exact date</option><option value="m">Month only (day not set)</option></select><input id="edate" type="date" aria-label="Date" hidden><input id="emonth" type="month" placeholder="YYYY-MM" aria-label="Month" hidden><div id="eext"></div><div class="dbtn" style="margin-top:14px"><button id="esave" class="pill solid">Save</button><button id="ecancel" class="pill">Cancel</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -486,7 +482,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.8';
+const APP_VERSION='2026.12.09.9';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1653,7 +1649,8 @@ function ywSec(){const now=+today().slice(5,7)-1,i=YWSEL??now;
  return sec('<small class="ywey">L’année · as you actually live it</small>The Year Wheel',`<p class="mut ywsub">Twelve months, each with its own job to do. Tap a month to see what it’s for and how to get ready for the next.</p><div class="yw stack-m">${ywPanel(i,now)}<div class="ywwh stack-img">${ywSvg(i,now)}</div></div>`,'ywsec','data-jump="yearwheel"')}
 /* Seasons (Overview › Year, under the Year Wheel): what each season is for, with a picture. x.sea = {w|sp|su|f: {t: text, path: image}};
    the text starts from SEA0 until changed (✎), a photo is added, changed or removed on the card (IMG.upload, IMG.drop). Dec–Feb winter, Mar–May spring,
-   Jun–Aug summer, Sep–Nov fall. The season on now is marked and comes first on phones. The month's season is in the report. */
+   Jun–Aug summer, Sep–Nov fall. Only one season shows: the one of the month on the Year Wheel (YWSEL, else this month), marked "now" when it is
+   the season on now; its picture sits beside the text like the section pictures (.vibe, v-arch). The month's season is in the report. */
 const SEA=[['w','Winter','L’hiver',[11,0,1],'#34466b'],['sp','Spring','Le printemps',[2,3,4],'#5f7a4e'],['su','Summer','L’été',[5,6,7],'#b98d46'],['f','Fall','L’automne',[8,9,10],'#9e5634']];
 const SEA0={w:'Time for soups and teas, cozy books and TV shows. Candles, blankets, slow mornings and early nights.',
  sp:'Open the windows and start fresh: spring cleaning, flowers on the table, walks in the sun and lighter meals.',
@@ -1661,11 +1658,12 @@ const SEA0={w:'Time for soups and teas, cozy books and TV shows. Candles, blanke
  f:'Back to a gentle rhythm: crisp walks, warm colours, new notebooks, baking, and the candles lit early again.'};
 let SEAUP={};
 const seaOf=m=>SEA.find(z=>z[3].includes(m)),seaGet=k=>({t:SEA0[k],...((X().sea||{})[k]||{})});
-function seaSec(){const now=seaOf(+today().slice(5,7)-1)[0],MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- return sec('<small class="ywey">Les saisons · what each one is for</small>The Seasons',`<div class="seag">${SEA.map(([k,n,fr,ms,c])=>{const q=seaGet(k),on=k===now;
-  return `<article class="sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="seapic">${q.path?`<img data-ipath="${esc(q.path)}" src="${IMG.src(q.path)||BLANK}" alt="${esc(n)}">`:`<span class="seaph" aria-hidden="true">${fr}</span>`}</div>`
-   +`<div class="seab"><p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?'<span class="seanow"> · now</span>':''}</p><h4 class="seat">${n}</h4><p class="seatx">${esc(q.t)}</p>`
-   +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</p>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}</div></article>`}).join('')}</div>`,'seasec','data-jump="seasons"')}
+function seaSec(){const nowM=+today().slice(5,7)-1,[k,n,fr,ms,c]=seaOf(YWSEL??nowM),q=seaGet(k),on=seaOf(nowM)[0]===k,MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const pic=q.path?`<figure class="vibe v-arch seapic stack-img"><img data-ipath="${esc(q.path)}" src="${IMG.src(q.path)||BLANK}" alt="${esc(n)}"></figure>`
+  :`<label class="vibe v-arch vph seapic stack-img"><span>${fr}<small>＋ Add a photo</small></span><input type="file" accept="image/*" data-seaimg="${k}" hidden></label>`;
+ return sec('<small class="ywey">Les saisons · follows the wheel</small>The Season',`<div class="vwrap stack-m sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="vbody seab">`
+  +`<p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?'<span class="seanow"> · now</span>':''}</p><h4 class="seat">${n}<span class="seafr">${fr}</span></h4><p class="seatx">${esc(q.t)}</p>`
+  +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</p>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}</div>${pic}</div>`,'seasec','data-jump="seasons"')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-seaimg]'))return;const k=el.dataset.seaimg,f=el.files&&el.files[0];el.value='';if(!f||!SEA0[k])return;
  if(f.size>MAX_UPLOAD){SEAUP[k]='That image is over 10 MB. Please choose a smaller one.';render();return}
  SEAUP[k]='Uploading…';render();
@@ -2021,12 +2019,14 @@ let epend=null;
 /* ext: optional extra fields [{k,l (label),v,type,min,max,ph}]; their values reach cb as a third argument. cb may return false to keep the dialog open. */
 /* o.month: the date can also be "month only" (YYYY-MM) */
 function editOpen(label,val,cb,date,ext,o){epend={cb,move:o&&o.move?o.move.fn:null};$('el').textContent=label;const mo=date!==undefined&&!!(o&&o.month),isM=mo&&isMo(date);
- $('edmode').hidden=!mo;$('edmode').value=isM?'m':'d';$('edate').hidden=date===undefined||isM;$('edate').value=isM?'':(date||'');$('emonth').hidden=!isM;$('emonth').value=isM?date:'';$('etext').value=val;$('etext').placeholder='';$('eq').textContent=(o&&o.title)||'Edit';
+ $('edmode').hidden=!mo;$('edmode').value=isM?'m':'d';$('edate').hidden=date===undefined||isM;$('edate').value=isM?'':(date||'');$('emonth').hidden=!isM;$('emonth').value=isM?date:'';const LG=!!(o&&o.long);$('etext').hidden=LG;$('etxa').hidden=!LG;$('etext').value=LG?'':val;$('etxa').value=LG?val:'';$('etext').placeholder='';$('eq').textContent=(o&&o.title)||'Edit';
  $('eext').innerHTML=(ext||[]).map(f=>`<label${f.when?` data-when="${f.when}"`:''}>${esc(f.l)}${f.type==='select'?`<select data-ek="${f.k}">${f.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(f.v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ek="${f.k}" type="${f.type||'text'}" value="${esc(f.v??'')}"${f.min!=null?` min="${f.min}"`:''}${f.max!=null?` max="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.type==='number'?' step="any" inputmode="decimal"':''}>`}</label>`).join('')
   +(o&&o.move?`<button type="button" class="pill emove" id="emove">${esc(o.move.l)}</button>`:'');eWhen();
- $('edlg').hidden=false;$('etext').focus();$('etext').select()}
+ $('edlg').hidden=false;if(LG){const t=$('etxa');etxaFit();t.focus();t.setSelectionRange(t.value.length,t.value.length)}else{$('etext').focus();$('etext').select()}}
+function etxaFit(){const t=$('etxa');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+4,innerHeight*.55)+'px'}
+$('etxa').addEventListener('input',etxaFit);$('etxa').addEventListener('keydown',e=>{if(e.key==='Escape')editClose();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('esave').click()});
 function editClose(){$('edlg').hidden=true;$('eext').innerHTML='';epend=null}
-$('esave').addEventListener('click',()=>{const v=$('etext').value.trim();if(!v||!epend)return;const ex={};document.querySelectorAll('#eext [data-ek]').forEach(i=>{ex[i.dataset.ek]=i.value.trim()});const mm=!$('edmode').hidden&&$('edmode').value==='m',dv=mm?$('emonth').value.trim():$('edate').value;if(mm&&dv&&!isMo(dv)){$('emonth').focus();return}if(epend.cb(v,dv,ex)===false)return;save();editClose();render()});
+$('esave').addEventListener('click',()=>{const v=($('etxa').hidden?$('etext'):$('etxa')).value.trim();if(!v||!epend)return;const ex={};document.querySelectorAll('#eext [data-ek]').forEach(i=>{ex[i.dataset.ek]=i.value.trim()});const mm=!$('edmode').hidden&&$('edmode').value==='m',dv=mm?$('emonth').value.trim():$('edate').value;if(mm&&dv&&!isMo(dv)){$('emonth').focus();return}if(epend.cb(v,dv,ex)===false)return;save();editClose();render()});
 $('edmode').addEventListener('change',()=>{const m=$('edmode').value==='m';if(m&&!$('emonth').value&&$('edate').value)$('emonth').value=$('edate').value.slice(0,7);$('edate').hidden=m;$('emonth').hidden=!m;(m?$('emonth'):$('edate')).focus()});
 $('emonth').addEventListener('keydown',e=>{if(e.key==='Enter')$('esave').click();if(e.key==='Escape')editClose()});
 $('eext').addEventListener('keydown',e=>{if(e.key==='Enter')$('esave').click();if(e.key==='Escape')editClose()});
@@ -2315,7 +2315,7 @@ else if(n==='chnew'){chOpen(null);return}
 else if(n==='chedit'){chOpen(ds.i);return}
 else if(n==='vibset'){SETT='look';vibMsg='';openSettings();setTimeout(()=>{const h=$('spics');if(h)h.scrollIntoView({block:'start'})},50);return}
 else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
-else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for'});return}
+else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for',long:1});return}
 else if(n==='searm'){const q=(x_.sea||{})[ds.k];if(!q||!q.path)return;askDel('the '+(SEA.find(z=>z[0]===ds.k)||['',''])[1].toLowerCase()+' photo',()=>{const p=q.path;delete q.path;setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}

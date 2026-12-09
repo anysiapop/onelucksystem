@@ -436,18 +436,19 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { L.splice(n0); save(); render() }
   });
-  await step('Year: the Seasons under the Year Wheel, the one on now marked, text edited with ✎, a photo added and removed, in the report', async () => {
+  await step('Year: the Season under the Year Wheel follows the month on the wheel, now marked, text edited in a long field with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
     try {
       await go('overview', 'goals');
       const yw = q('[data-jump="yearwheel"]'), ss = q('[data-jump="seasons"]'); if (!ss) return 'FAIL no Seasons section';
       if (!(yw.compareDocumentPosition(ss) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'FAIL Seasons is not under the Year Wheel';
-      if (qa('.sea').length !== 4) return 'FAIL expected 4 seasons';
-      if (!q('.sea.on[data-jump="sea:f"]')) return 'FAIL fall (30 Nov) is not marked as now';
+      if (qa('.sea').length !== 1 || !q('.sea.on[data-jump="sea:f"]')) return 'FAIL expected only fall (30 Nov), marked as now';
+      q('[data-x="yw"][data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(150);
+      if (qa('.sea').length !== 1 || !q('.sea[data-jump="sea:w"]') || q('.sea.on')) return 'FAIL January on the wheel does not show winter (not now)';
       if (!/soups and teas/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL winter text';
       q('[data-x="seaed"][data-k="w"]').click(); await wait(100);
-      if ($('edlg').hidden || !/soups/.test($('etext').value)) return 'FAIL ✎ did not open with the text';
-      $('etext').value = 'Smoke winter: soups, teas and films'; $('esave').click(); await wait(150);
+      if ($('edlg').hidden || $('etxa').hidden || !$('etext').hidden || !/soups/.test($('etxa').value)) return 'FAIL ✎ did not open the long field with the text';
+      $('etxa').value = 'Smoke winter: soups, teas and films'; $('esave').click(); await wait(150);
       if ((x.sea || {}).w.t !== 'Smoke winter: soups, teas and films' || !/Smoke winter/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL text not saved';
       const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
       const blob = await new Promise(r => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([blob], 'winter.png', { type: 'image/png' }));
@@ -459,7 +460,7 @@ module.exports = async function steps(mode, creds) {
       const r = reportModel('2026-11').blocks.find(b => b.h === 'The season'); if (!r || !/^Fall: /.test(r.text)) return 'FAIL report: ' + JSON.stringify(r);
       const rw = reportModel('2026-12').blocks.find(b => b.h === 'The season'); if (!rw || !/Smoke winter/.test(rw.text)) return 'FAIL December report';
       return true;
-    } finally { if (s0 === 'null') delete x.sea; else x.sea = JSON.parse(s0); save(); render() }
+    } finally { YWSEL = null; if (s0 === 'null') delete x.sea; else x.sea = JSON.parse(s0); save(); render() }
   });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
