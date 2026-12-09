@@ -460,7 +460,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.2';
+const APP_VERSION='2026.12.09.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1872,6 +1872,7 @@ Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))r
 /* plans with only a month: a small strip above that month's grid */
 const CM=c.y+'-'+pad(c.m+1),mos=[];Object.entries(X().lists).forEach(([k,L])=>L.forEach((it,i)=>{if(lAt(it,CM))mos.push({k,i,it,dn:lDone(it,CM)})}));
 const moStrip=mos.length?`<div class="mostrip"><h4>This month, date not set</h4>${mos.map(({k,i,it,dn})=>{const[a,b,w]=LISTLOC(k),l=LBL[k]||'Plan';return `<button class="cdr jl" data-x="jump" data-j="l:${k}:${i}" data-t="${a}" data-s="${b}" aria-label="${esc(l+': '+it.t+'. Open in '+w)}"><span>${esc(l)}</span><b>${esc(clip(it.t))}${dn?' ✓':''}</b><i aria-hidden="true">›</i></button>`}).join('')}</div>`:'';
+for(let d=1;d<=dim;d++){const k=keyOf(new Date(c.y,c.m,d));cmsL().forEach(it=>{if(cmsOn(it,k))(ev[k]=ev[k]||[]).push({t:'Post: '+it.t,k:'cms',done:cmsSt(it,k)===3})})}
 recAll().forEach(([id,l])=>{const r=X().rec[id]||{};if(isAp(id)&&r.appt&&recOn(id))(ev[r.appt]=ev[r.appt]||[]).push({t:l+' appointment'+apAt(r,' · '),k:'appt',done:false})});
 ANN.forEach(A=>(X()[A[0]]||[]).forEach(b=>{if(b.o&&b.d.slice(0,4)!==String(c.y))return;const k=c.y+'-'+b.d.slice(5);(ev[k]=ev[k]||[]).push({t:annT(A,b.n),k:'bday',done:false})}));
 {const M=c.y+'-'+pad(c.m+1),r=billMonth(M);Object.values(r).forEach(e=>{const k=dueKey(M,e.due);(ev[k]=ev[k]||[]).push({t:e.n,k:'bill',done:!!e.paid})})}
@@ -1903,12 +1904,15 @@ function dayDetail(s,t){const x=X(),sx=x.d[s]||{},si=info(s),sb=bdy(s)||{},sd=ne
  ANN.forEach(A=>(x[A[0]]||[]).forEach((b,i)=>{if(b.d&&(b.o?b.d===s:b.d.slice(5)===s.slice(5)))J(A[3],b.n,A[2]+':'+i,'belonging','rel','Relationships › '+A[1])}));
  chkList().forEach((c,i)=>{const due=chkDue(c);if(c.last===s)J('Checkup done',c.t,'chk:'+i,'stability','health',H+' › Checkups');else if(due&&keyOf(due)===s)J('Checkup due',c.t,'chk:'+i,'stability','health',H+' › Checkups',{late:s<t})});
  recAll().forEach(([id,l])=>{const r=x.rec[id]||{};if(r.last===s)J('Care',l+' done','rec:'+id,'belonging','self',SF);else if(isAp(id)&&r.appt===s)J('Appointment',l+apAt(r),'rec:'+id,'belonging','self',SF)});
+ cmsL().forEach(it=>{if(!cmsOn(it,s))return;const q=cmsSt(it,s);J(cmsFm(it.f)[2],clip(it.t)+' · '+(CMSB[it.b]||'')+' · '+CMSS[q][1].toLowerCase(),'cmsday','rhythm','work',RX+' › Content calendar',{cms:s,late:s<t&&q<3})});
  if(sx.note)J('Note',clip(sx.note),'note','rhythm','work',RX,{note:s});if(sx.vlog)J('Vlog',clip(sx.vlog),'note','rhythm','work',RX,{note:s});
- const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}</b><i aria-hidden="true">›</i></button>`;
+ const btn=r=>`<button class="cdr jl${r.ex.late?' late':''}" data-x="jump" data-j="${esc(r.j)}" data-t="${r.tab}" data-s="${r.sub}"${['wk','mm','mk','note','cms'].map(k=>r.ex[k]?` data-${k}="${esc(r.ex[k])}"`:'').join('')} aria-label="${esc(r.l+': '+r.v+'. Open in '+r.w)}"><span>${esc(r.l)}</span><b>${esc(r.v)}</b><i aria-hidden="true">›</i></button>`;
  return `<h4>${sd.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})}</h4>`+(out.length?out.map(btn).join(''):`<p class="mut">${s>t?'Nothing planned. Add dated plans in Relationships, Enjoyment or Car.':'Nothing logged on this day.'}</p>`)}
 /* Jump: open the place, scroll to the item and flash it briefly. Week, money month and past-note views are set first. */
+/* when an add field (data-xe) was last typed in: unsent text there holds off update reloads and background re-renders for 2 minutes (UPD.typing) */
+let XE_T=0;document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.xe)XE_T=Date.now()},true);
 let JUMP=null,JFL=null,JNOTE=null,BILLM=null;const MV={exp:null,gas:null};
-function jumpTo(ds){const x=X();HOME=false;if(ds.wk)cur=wkStart(new Date(ds.wk+'T00:00'));MV.exp=MV.gas=null;if(ds.mm){if(ds.mk==='bill')BILLM=ds.mm;else{MV[ds.mk||'exp']=ds.mm;if(!ds.mk)BILLM=ds.mm}}JNOTE=ds.note||null;x.sel={tab:ds.t,sub:ds.s||''};JUMP=ds.j;save();render()}
+function jumpTo(ds){const x=X();HOME=false;if(ds.wk)cur=wkStart(new Date(ds.wk+'T00:00'));MV.exp=MV.gas=null;if(ds.mm){if(ds.mk==='bill')BILLM=ds.mm;else{MV[ds.mk||'exp']=ds.mm;if(!ds.mk)BILLM=ds.mm}}JNOTE=ds.note||null;if(ds.cms&&okDay(ds.cms)){const v=cmsV(),D=new Date(ds.cms+'T00:00');v.y=D.getFullYear();v.m=D.getMonth();v.sel=ds.cms}x.sel={tab:ds.t,sub:ds.s||''};JUMP=ds.j;save();render()}
 const jumpEl=j=>document.querySelector('[data-jump="'+CSS.escape(j)+'"]');
 function flashJump(){if(JUMP){const j=JUMP;JUMP=null;const el=jumpEl(j);if(!el)return;JFL={j,t0:Date.now()};el.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight*.8?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   if(!el.matches('button,a,input,select,textarea,[tabindex]'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.classList.add('jflash');
@@ -2367,7 +2371,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#logout');
 const UPD={last:0,remote:null,ok:0,t:0,
  async check(force){if(!/^https?:$/.test(location.protocol))return;const n=Date.now();if(!force&&n-this.last<300000)return;this.last=n;
   try{const r=await fetch('version.json?t='+n,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=String((j&&j.version)||'');if(v&&v!==APP_VERSION){this.remote=v;this.start()}}catch(e){}},
- typing(){const a=document.activeElement;return !!a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color)$/.test(a.type)))},
+ typing(){const a=document.activeElement;if(a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color)$/.test(a.type))))return true;
+  return Date.now()-XE_T<120000&&[...document.querySelectorAll('input[data-xe]')].some(i=>i.value.trim())},
  quiet(){return !this.typing()&&['dlg','cdlg','edlg','sdlg','chdlg','wgsdlg'].every(id=>$(id).hidden)&&!PL.open&&!(USER&&(getMeta().dirty||Sync.busy||Sync.loading))&&!(S.x&&S.x.timer)},
  auto(){return sessionStorage.getItem('upd-tried')!==this.remote},
  show(){const b=$('updbar');b.hidden=false;b.textContent=this.auto()&&this.quiet()?'Updating to the new version…':'A new version is ready. Tap to refresh'},

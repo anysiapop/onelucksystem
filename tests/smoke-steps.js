@@ -360,6 +360,28 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { x.chal = x.chal.filter(z => z.id !== 'smokechal'); if (d0 === 'null') delete x.d[D(-2)]; else x.d[D(-2)] = JSON.parse(d0); save(); render() }
   });
+  await step('Content calendar: a one-time post added on a day saves, shows in Overview › Calendar and opens from there; unsent text holds off updates', async () => {
+    const D = keyOf(addDays(new Date(t + 'T00:00'), 5)), v = cmsV(), v0 = JSON.stringify(v), n0 = cmsL().length;
+    v.y = +D.slice(0, 4); v.m = +D.slice(5, 7) - 1; v.sel = D; v.b = 'all';
+    await go('rhythm', 'work');
+    const box = q('.cmday .cmadd'); if (!box) return 'FAIL no add form for the chosen day';
+    const i = box.querySelector('[data-xe="cmsadd"]'); i.value = 'Smoke one-time reel'; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur();
+    box.querySelector('input[type=radio][value="reel"]').click();
+    if (!UPD.typing()) return 'FAIL unsent text in the add field does not hold off an update reload';
+    box.querySelector('[data-x="cmsaddb"]').click(); await wait(150);
+    const it = cmsL()[n0]; if (!it || it.t !== 'Smoke one-time reel' || it.d !== D || it.f !== 'reel' || it.rp) return 'FAIL not saved as a one-time post: ' + JSON.stringify(it);
+    try {
+      if (UPD.typing()) return 'FAIL still counts as typing after adding';
+      const c = calS(), c0 = JSON.stringify(c); c.y = v.y; c.m = v.m; c.sel = D;
+      await go('overview', 'cal');
+      if (!q(`[data-x="cday"][data-d="${D}"] .dt.ev`)) return 'FAIL no dot on the calendar day';
+      const r = qa('.cdr').find(e => /Smoke one-time reel/.test(e.textContent)); if (!r) return 'FAIL not in the day details';
+      v.sel = t; r.click(); await wait(200);
+      Object.assign(c, JSON.parse(c0));
+      if (X().sel.sub !== 'work' || cmsV().sel !== D) return 'FAIL did not open that day in the content calendar';
+      return true;
+    } finally { const L = cmsL(), k = L.indexOf(it); if (k >= 0) L.splice(k, 1); Object.assign(cmsV(), JSON.parse(v0)); save(); render() }
+  });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
     const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
