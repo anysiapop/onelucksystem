@@ -382,7 +382,7 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { const L = cmsL(), k = L.indexOf(it); if (k >= 0) L.splice(k, 1); Object.assign(cmsV(), JSON.parse(v0)); save(); render() }
   });
-  await step(`${mode}: Content calendar: drag a post to another day, reorder a day, a regular idea moves one day only, Shift copies, Undo`, async () => {
+  await step(`${mode}: Content calendar: drag a post to another day, reorder a day, a regular idea moves one day only, Shift copies, ⧉ duplicates, Undo`, async () => {
     const x = X(), D = n => keyOf(addDays(new Date(t + 'T00:00'), n)), c0 = JSON.stringify(x.cms || []), v = cmsV(), v0 = JSON.stringify(v);
     const A = D(3), B = D(4);
     x.cms = [...(x.cms || []), { id: 'sd1', b: 'ss', f: 'reel', t: 'Smoke drag one', d: A, st: { [A]: 1 } }, { id: 'sd2', b: 'vs', f: 'post', t: 'Smoke drag two', d: A }, { id: 'sd3', b: 'ss', f: 'story', t: 'Smoke weekly', d: A, rp: 'w' }];
@@ -412,6 +412,12 @@ module.exports = async function steps(mode, creds) {
       const o = cmsL().find(z => z.id === 'sd1'), dup = cmsL()[n1];
       if (cmsL().length !== n1 + 1 || o.d !== A || !dup || dup.t !== 'Smoke drag one' || dup.d !== D(5) || (dup.st || {})[D(5)] !== 1 || dup.id === 'sd1') return 'FAIL Shift did not copy: ' + JSON.stringify([o, dup]);
       if (!/Copied/.test((q('.cmmsg') || {}).textContent || '')) return 'FAIL no copied message';
+      cmsV().sel = A; render(); await W(100); const n2 = cmsL().length;
+      q('.cmday [data-x="cmsdup"][data-id="sd2"]').click(); await W(100);
+      if ($('edlg').hidden || $('etext').value !== 'Smoke drag two' || $('edate').value !== A) return 'FAIL Duplicate did not open with the text and day';
+      $('etext').value = 'Smoke drag two, again'; $('edate').value = D(7); $('esave').click(); await W(150);
+      const d2 = cmsL()[n2]; if (cmsL().length !== n2 + 1 || !d2 || d2.t !== 'Smoke drag two, again' || d2.d !== D(7) || cmsL().find(z => z.id === 'sd2').d !== A) return 'FAIL Duplicate: ' + JSON.stringify(d2);
+      if (cmsV().sel !== D(7) || !q('.cmday [data-cmid="' + d2.id + '"]')) return 'FAIL the copy is not on show';
       if (mode === 'phone') { const ww = document.documentElement.scrollWidth; if (ww > innerWidth + 1) return `FAIL page is ${ww}px wide`; }
       return true;
     } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }

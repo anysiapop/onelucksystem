@@ -465,7 +465,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.09.5';
+const APP_VERSION='2026.12.09.6';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil']];
@@ -1675,7 +1675,7 @@ function cmsRow(it,k){const st=k?cmsSt(it,k):0,[,ic,fl]=cmsFm(it.f),u=cmsUrl(it.
  return `<div class="cmrow row-m b-${it.b}${st===3?' done':''}" data-cmid="${it.id}" data-from="${k||''}"><i class="cmgrip" data-cmdrag="${it.id}" data-from="${k||''}" title="Drag to another day" aria-hidden="true">⠿</i><span><b><i class="cmf" aria-hidden="true">${ic}</i> ${esc(it.t)}</b><em>${fl} · ${CMSB[it.b]||''}${it.rp?' · ↻ '+CMSR.find(r=>r[0]===it.rp)[1].toLowerCase():''}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener">open link ↗</a>`:''}</em>${it.n?`<small>${esc(it.n)}</small>`:''}</span>`
   +(bank?`<label class="cmput">Put on a day <input type="date" data-xc="cmsput" data-id="${it.id}" aria-label="Put “${esc(it.t)}” on a day"></label>`
    :`<button class="pill cmst s${st}" data-x="cmsst" data-id="${it.id}" data-d="${k}" aria-label="Status: ${CMSS[st][1]}. Tap for the next step">${CMSS[st][0]} ${CMSS[st][1]}</button>`)
-  +`<button class="mini" data-x="cmsed" data-id="${it.id}" data-d="${k||''}" aria-label="Edit">✎</button><button class="mini" data-x="cmsdel" data-id="${it.id}" data-d="${k||''}" aria-label="Delete">✕</button></div>`}
+  +`<button class="mini" data-x="cmsdup" data-id="${it.id}" data-d="${k||''}" aria-label="Duplicate “${esc(it.t)}”" title="Duplicate">⧉</button><button class="mini" data-x="cmsed" data-id="${it.id}" data-d="${k||''}" aria-label="Edit">✎</button><button class="mini" data-x="cmsdel" data-id="${it.id}" data-d="${k||''}" aria-label="Delete">✕</button></div>`}
 function cmsSec(){const v=cmsV(),t=today(),y=v.y,m=v.m,M=y+'-'+pad(m+1),dim=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
  let cells='',plan=0,post=0;const fc={};for(let i=0;i<lead;i++)cells+='<span class="cmc out"></span>';
  for(let d=1;d<=dim;d++){const k=M+'-'+pad(d),L=cmsDay(k);L.forEach(it=>{plan++;if(cmsSt(it,k)===3)post++;fc[it.f]=(fc[it.f]||0)+1});
@@ -1693,7 +1693,7 @@ function cmsSec(){const v=cmsV(),t=today(),y=v.y,m=v.m,M=y+'-'+pad(m+1),dim=new 
   +`<div class="cmadd"><input data-xe="cmsbank" placeholder="An idea for later…" aria-label="New idea for the bank">${cmsFChips('cmsbf')}<div class="addrow">${v.b==='all'?cmsBrandSel('data-cmsb'):''}<button class="pill" data-x="cmsbankb">Add to the bank</button></div></div>`;
  const tags=`<details class="qarch cmtags"><summary>Hashtags</summary>${Object.entries(CMSB).filter(([b])=>v.b==='all'||v.b===b).map(([b,l])=>`<label class="cmtag"><span>${l}</span><textarea rows="2" data-xc="cmstag" data-b="${b}" placeholder="#yourhashtags #herenow">${esc((X().cmsh||{})[b]||'')}</textarea></label><button class="pill" data-x="cmscopy" data-b="${b}">${CMSCP===b?'Copied ✓':'Copy '+l+' hashtags'}</button>`).join('')}</details>`;
  return sec('Content calendar',head+strip([[plan,'planned in '+MON[m]],[post,'posted'],[bank.length,'in the ideas bank']])+(fmt?`<p class="mut">${fmt}</p>`:'')
-  +`<div class="cmcal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div>${CMUNDO?`<p class="cmmsg" role="status">${esc(CMUNDO.msg)} <button class="qlink" data-x="cmsundo">Undo</button></p>`:`<p class="mut cmhint">Drag a post by ⠿ (or in the calendar) onto another day, onto another post to change the order, or into the ideas bank. Hold Shift as you drop to copy it instead.</p>`}${day}${bk}${tags}`,'','data-jump="cms"')}
+  +`<div class="cmcal">${['M','T','W','T','F','S','S'].map(l=>`<span class="cw">${l}</span>`).join('')}${cells}</div>${CMUNDO?`<p class="cmmsg" role="status">${esc(CMUNDO.msg)} <button class="qlink" data-x="cmsundo">Undo</button></p>`:`<p class="mut cmhint">Drag a post by ⠿ (or in the calendar) onto another day, onto another post to change the order, or into the ideas bank. Hold Shift as you drop (or tap ⧉) to copy it instead.</p>`}${day}${bk}${tags}`,'','data-jump="cms"')}
 /* add from a day's panel (or to the bank) */
 function cmsAdd(box,v,toBank){const f=(box.querySelector('input[type=radio]:checked')||{}).value||'post',bs=box.querySelector('[data-cmsb]'),b=bs?bs.value:cmsV().b==='all'?CMSLB:cmsV().b,rp=toBank?'':(box.querySelector('[data-cmsrp]')||{}).value||'';
  CMSLF=f;if(bs)CMSLB=b;cmsL().push({id:cmsId(),b,f,t:v,d:toBank?'':cmsV().sel,...(rp?{rp}:{})})}
@@ -1746,6 +1746,9 @@ function cmsClick(n,ds,b){if(n!=='cmsundo')CMUNDO=null;const v=cmsV(),L=cmsL(),i
  else if(n==='cmsdel'){if(!it)return false;const gone=()=>{const i=L.indexOf(it);if(i>=0)L.splice(i,1)};
   if(it.rp&&k)askDel(it.t,[{l:'Only this day',fn:()=>{(it.sk=it.sk||[]).push(k);if(it.st){delete it.st[k];if(!Object.keys(it.st).length)delete it.st}}},{l:'Delete forever',fn:gone}],'A regular idea: skip just '+cmsLong(k)+', or delete it from every day.');
   else askDel(it.t,gone);return false}
+ else if(n==='cmsdup'){if(!it)return false;
+  editOpen('Pick the day for the copy (leave it empty for the ideas bank). You can change the text too.',it.t,(t2,d2)=>{if(d2&&!okDay(d2)){$('edate').focus();return false}
+   const L2=cmsL();if(!cmsMove(it.id,k,d2||'',null,false,true))return false;const m=L2[L2.length-1];m.t=t2;CMUNDO.msg=`Copied “${t2}” to ${d2?cmsLong(d2):'the ideas bank'}.`},k||'',undefined,{title:'Duplicate'});return false}
  else if(n==='cmsed'){if(!it)return false;
   editOpen('Content idea · '+(it.d?'day (clear it to move the idea to the bank)':'day (pick one to put it on the calendar)'),it.t,(t2,d2,ex)=>{const rp=ex.rp||'';if(rp&&!d2){$('edate').focus();return false}
    const was=it.d;it.t=t2;it.f=ex.f;it.b=ex.b;if(ex.n)it.n=ex.n;else delete it.n;const u=cmsUrl(ex.u);if(u)it.u=u;else delete it.u;
