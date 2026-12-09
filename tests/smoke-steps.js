@@ -327,6 +327,24 @@ module.exports = async function steps(mode, creds) {
     return reportModel(MP()).blocks.some(b => b.h === 'The Year Wheel' && /Second Getaway/.test(b.text)) || 'FAIL the wheel month is not in the report';
   });
 
+  await step('Self: an appointment takes a time, shown in its status, Reminders, the calendar and the report; Done clears it', async () => {
+    const x = X(), r0 = JSON.stringify(x.rec.hair || null), d1 = keyOf(addDays(new Date(t + 'T00:00'), 1));
+    x.rec.hair = { ...(x.rec.hair || {}) }; delete x.rec.hair.off; delete x.rec.hair.skip; delete x.rec.hair.at;
+    await go('belonging', 'self');
+    const di = q('[data-xc="recappt"][data-id="hair"]'); if (!di) return 'FAIL no booked date field';
+    if (!q('[data-xc="recat"][data-id="hair"]').disabled) return 'FAIL time field usable before a date is set';
+    di.value = d1; di.dispatchEvent(new Event('change', { bubbles: true })); await wait(150);
+    const ti = q('[data-xc="recat"][data-id="hair"]'); if (!ti) return 'FAIL no time field after the date';
+    ti.value = '10:30'; ti.dispatchEvent(new Event('change', { bubbles: true })); await wait(150);
+    if (x.rec.hair.at !== '10:30') return 'FAIL time not saved: ' + JSON.stringify(x.rec.hair);
+    const em = q('[data-jump="rec:hair"] em'); if (!/tomorrow at 10:30/.test(em.textContent)) return 'FAIL status: ' + em.textContent;
+    if (!/appointment at 10:30/.test(String(reminders()))) return 'FAIL not in Reminders with the time';
+    if (!reportModel(d1.slice(0, 7)).blocks.some(b => b.items && b.items.some(i => /appointment .* at 10:30/.test(i)))) return 'FAIL not in the report';
+    q('[data-x="recdone"][data-id="hair"]').click(); await wait(150);
+    const ok = !x.rec.hair.appt && !x.rec.hair.at;
+    if (r0 === 'null') delete x.rec.hair; else x.rec.hair = JSON.parse(r0); save(); render();
+    return ok || 'FAIL Done left the date or time';
+  });
   await step('Year: Main goals below the year goals, without ticks, and added from the field', async () => {
     await go('overview', 'goals');
     const secs = qa('section').filter(s => s.offsetParent), gi = secs.findIndex(s => /Goals for the year/.test(s.textContent)), mi = secs.findIndex(s => s.dataset.jump === 'maingoals');
