@@ -461,6 +461,19 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { x.wg = JSON.parse(w0); x.chal = JSON.parse(c0); if (p0 === 'null') delete x.per; else x.per = JSON.parse(p0); save(); render() }
   });
+  await step('Work: 3 h 45 min or more counts as the full 4 h; Enjoyment shows Experiences before Adventure in one column', async () => {
+    const x = X(), k = '2026-11-20', d = x.d[k] = x.d[k] || {}, w0 = d.work;
+    try {
+      d.work = 224; if (info(k).wrk) return 'FAIL 3:44 counted as full';
+      d.work = 225; if (!info(k).wrk) return 'FAIL 3:45 not counted as full';
+      d.work = 240; if (!info(k).wrk) return 'FAIL 4 h not counted';
+      await go('rhythm', 'enjoy');
+      const ex = q('.g2>.enjx'), ad = [...qa('.g2>.xs')].find(e => /Adventure/.test(e.querySelector('h3').textContent));
+      if (!ex || !ad) return 'FAIL sections not found';
+      if (getComputedStyle(ex).order !== '0') return 'FAIL Experiences reordered at desktop size';
+      return true;
+    } finally { if (w0 === undefined) delete d.work; else d.work = w0; save(); render() }
+  });
   await step('Year: the Season under the Year Wheel follows the month on the wheel, now marked, text edited in a long field with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
     try {
