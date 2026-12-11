@@ -220,7 +220,7 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .memb{margin:26px 0 0}.membx{margin:16px 0 0}.membf{margin:0}.membf img{display:block;width:100%;height:auto;border-radius:4px 4px 18px 4px;box-shadow:0 10px 30px rgba(74,18,32,.12)}.membph{aspect-ratio:2/1;border-radius:4px 4px 18px 4px;max-width:520px}
 .metag small{display:inline-block;margin-left:12px;font:500 11px Jost,sans-serif;letter-spacing:.28em;color:var(--mute);vertical-align:.25em}
 .mebed{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:32px 0 0;padding:38px 26px 44px}
-.mepf{position:relative;flex:none;width:clamp(112px,18%,170px);margin:0 -9px 10px;padding:7px;background:#fffdf9;box-shadow:0 8px 20px rgba(74,18,32,.18),0 1px 2px rgba(74,18,32,.12);transform:translateY(var(--y)) rotate(var(--r));transition:transform .3s,box-shadow .3s}.mepf:nth-child(3){width:clamp(124px,21%,196px);z-index:1}
+.mepf{position:relative;flex:none;width:clamp(104px,15.5%,160px);margin:0 -9px 10px;padding:7px;background:#fffdf9;box-shadow:0 8px 20px rgba(74,18,32,.18),0 1px 2px rgba(74,18,32,.12);transform:translateY(var(--y)) rotate(var(--r));transition:transform .3s,box-shadow .3s}.mepf:nth-child(3){width:clamp(116px,18%,184px);z-index:1}
 .mepf:hover{z-index:3;transform:translateY(calc(var(--y) - 6px)) rotate(calc(var(--r) / 3)) scale(1.04);box-shadow:0 16px 30px rgba(74,18,32,.22)}.mepf img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.mepch{display:block;cursor:pointer}
 .mepe{background:rgba(255,253,249,.6);box-shadow:none;border:1px dashed var(--burg)}.mepadd{display:grid;place-items:center;aspect-ratio:4/5;cursor:pointer;color:var(--burg);font:italic 400 30px 'Bodoni Moda',serif;opacity:.6}.mepadd:hover,.mepadd:focus-within{opacity:1}
 .mepx{position:absolute;top:-10px;right:-10px;background:var(--bg)}
@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.11.6';
+const APP_VERSION='2026.12.11.7';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1096,13 +1096,13 @@ function nsSec(){return sec('Nervous system',`<p class="nsk">Always</p><ol class
 /* Health › Cycle: where you are in the cycle (phases are estimates) */
 function cycleSec(){const p=phase(),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
 return sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'),'','data-jump="cycle"')}
-/* Self › Me: who I am, the essentials, to read whenever I doubt it. x.me = {v:3, n nickname, e emoji, tag, ab short, g: [{h, l: [lines]}], ph: [5 paths or null], mb};
+/* Self › Me: who I am, the essentials, to read whenever I doubt it. x.me = {v:3, n nickname, e emoji, tag, ab short, g: [{h, l: [lines]}], ph: [6 paths or null], mb};
    it reads ME0 until first changed. An x.me from before (v:2: title t, role models rm) is turned into v:3 once (meV3): GP BPM moves to ab, Tiki 🎀 comes back,
-   the role model photos become the first pictures. Five pictures lie scattered like prints on a bed (ph, IMG.upload / IMG.drop); an empty one is a "＋" print.
+   the role model photos become the first pictures. Six pictures lie scattered like prints on a bed (ph, IMG.upload / IMG.drop); an empty one is a "＋" print.
    The ✎ at the top right switches editing on (MEED, this visit only): ✎ on the name and each part, ✕ (asks first), Add a part, a picture changed by
    tapping it, ✕ on a picture. The moodboard (mb) stays folded under Moodboard until opened (MEMB, this visit only). */
 const ME0={v:3,ft:1,n:'Tiki',e:'🎀',tag:'Graceful & Parisian bold pop muse',ab:'GP BPM',g:[{h:'Style',l:['French editorial']},{h:'Fashion trademarks',l:['Hoops','Rings','Sunglasses','Styled hair','Lipstick','Coats','A base with pop details']},{h:'Main interests',l:['Fashion','Design','Books','Romanticizing life']}],ph:[]};
-const MEN=5,MEBED=[[-7,10],[4,-8],[-2,16],[7,-2],[-5,8]];
+const MEN=6,MEBED=[[-7,10],[4,-8],[-2,16],[7,-2],[-5,8],[3,-6]];
 let MEED=false,MEUP={},MEMB=false;
 function meV3(m){if(m.v!==2)return m;if(!m.ft){m.ft=1;const G=m.g=m.g||[];if(!G.some(g=>g.h==='Fashion trademarks'))G.splice(Math.min(1,G.length),0,JSON.parse(JSON.stringify(ME0.g[1])))}
  m.v=3;m.n=m.n||'Tiki';m.e=m.e||'🎀';m.ab=m.t||'GP BPM';delete m.t;m.ph=(m.rm||[]).map(r=>r.path||null).filter(Boolean).slice(0,MEN);delete m.rm;return m}

@@ -84,7 +84,7 @@ module.exports = async function steps(mode, creds) {
     scrollTo(0, h); await wait(200); if (!$('totop').classList.contains('on')) return 'FAIL does not show after scrolling';
     $('totop').click(); return (await until(() => scrollY < 5, 3000)) || `FAIL still at ${scrollY}px`;
   });
-  await step('Self: Me comes first: Tiki 🎀, GP BPM, the parts, five pictures on the bed, the moodboard folded', async () => {
+  await step('Self: Me comes first: Tiki 🎀, GP BPM, the parts, six pictures on the bed, the moodboard folded', async () => {
     await go('belonging', 'self');
     const s = qa('#xpane section')[0];
     if (!s || s.dataset.jump !== 'me') return 'FAIL Me is not the first section in Self';
@@ -92,7 +92,7 @@ module.exports = async function steps(mode, creds) {
     if (!/GP BPM/.test(s.querySelector('.metag').textContent)) return 'FAIL GP BPM missing';
     const hs = [...s.querySelectorAll('.meg h4')].map(h => h.textContent.trim()).join('|'); if (hs !== 'Style|Fashion trademarks|Main interests') return 'FAIL parts: ' + hs;
     if (/Role models/.test(s.textContent)) return 'FAIL role models still there';
-    if (s.querySelectorAll('.mebed .mepf').length !== 5 || s.querySelectorAll('.mebed [data-meimg]').length !== 5) return 'FAIL not five pictures to fill';
+    if (s.querySelectorAll('.mebed .mepf').length !== 6 || s.querySelectorAll('.mebed [data-meimg]').length !== 6) return 'FAIL not six pictures to fill';
     if (s.querySelector('[data-x="mydel"],[data-x="mypdel"]')) return 'FAIL edit buttons show while not editing';
     if (!q('[data-x="mymb"]') || q('[data-meimg="mb"]')) return 'FAIL the moodboard is not folded';
     if (mode === 'phone' && document.documentElement.scrollWidth > innerWidth + 1) return 'FAIL page too wide';
