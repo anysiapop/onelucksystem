@@ -218,6 +218,7 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .mermph{display:grid;place-items:center;border:1px dashed var(--burg);cursor:pointer;color:var(--burg);font-size:13px;opacity:.75}.mermph:hover,.mermph:focus-within{opacity:1}
 .mermf figcaption{margin:10px 0 0;text-align:center;font:italic 400 19px/1.3 'Bodoni Moda',serif;color:var(--burg)}.mermact{margin:4px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.merm{margin-top:28px}.meadd{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:700px){.mermg{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.mermf figcaption{font-size:16px}}
+.memb{margin:26px 0 0}.membx{margin:16px 0 0}.membf{margin:0}.membf img{display:block;width:100%;height:auto;border-radius:4px 4px 18px 4px;box-shadow:0 10px 30px rgba(74,18,32,.12)}.membph{aspect-ratio:2/1;border-radius:4px 4px 18px 4px;max-width:520px}
 .meend{margin:30px 0 0;text-align:right;font:italic 400 24px 'Bodoni Moda',serif;color:var(--burg)}
 .nsk{margin:0 0 12px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
 .nsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:ns}.nsl li{counter-increment:ns;padding-top:12px;border-top:1px solid var(--line);font:italic 400 clamp(22px,2.4vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsl li::before{content:counter(ns,upper-roman) '.';display:block;margin-bottom:4px;font-size:14px;color:var(--red)}
@@ -521,7 +522,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.11.2';
+const APP_VERSION='2026.12.11.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1092,11 +1093,12 @@ return sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i 
 /* Self › Me: who I am, the essentials, to read whenever I doubt it. x.me = {v:2, t title, tag, g: [{h, l: [lines]}], rm: [{n, path}] role models};
    it reads ME0 until first changed (an older x.me without v:2 is replaced). A photo per role model (IMG.upload / IMG.drop; a photo once put in the
    old 'me' picture slot moves to the first one). The ✎ beside the kicker switches editing on (MEED, this visit only): ✎ on the title, each part and
-   each name, ✕ (asks first), Add a part, Add a role model, Change / Remove photo. */
-const ME0={v:2,t:'GP BPM',tag:'Graceful & Parisian bold pop muse',g:[{h:'Style',l:['French editorial']},{h:'Main interests',l:['Fashion','Design','Books','Romanticizing life']}],rm:[{n:'Jeanne Damas'},{n:'Margita Stefanović'}]};
-let MEED=false,MEUP={};
+   each name, ✕ (asks first), Add a part, Add a role model, Change / Remove photo. Fashion trademarks were added once to an x.me saved before them (ft).
+   The moodboard (mb, a path) stays folded under Moodboard until opened (MEMB, this visit only). */
+const ME0={v:2,ft:1,t:'GP BPM',tag:'Graceful & Parisian bold pop muse',g:[{h:'Style',l:['French editorial']},{h:'Fashion trademarks',l:['Hoops','Rings','Sunglasses','Styled hair','Lipstick','Coats','A base with pop details']},{h:'Main interests',l:['Fashion','Design','Books','Romanticizing life']}],rm:[{n:'Jeanne Damas'},{n:'Margita Stefanović'}]};
+let MEED=false,MEUP={},MEMB=false;
 const meGet=()=>{const m=X().me;return m&&m.v===2?m:ME0},meOwn=()=>{const x=X();if(!x.me||x.me.v!==2)x.me=JSON.parse(JSON.stringify(ME0));return x.me};
-function meMig(){const x=X(),v=x.vib||{};if(!Sync.ready||!v.me)return;const p=vibRef('me');delete v.me;if(isPath(p)||isData(p)){const r=meOwn().rm=meOwn().rm||[];if(!r.length)r.push({n:'Role model'});if(!r[0].path)r[0].path=p}setTimeout(save)}
+function meMig(){const x=X(),v=x.vib||{};if(!Sync.ready)return;if(x.me&&x.me.v===2&&!x.me.ft){x.me.ft=1;const G=x.me.g=x.me.g||[];if(!G.some(g=>g.h==='Fashion trademarks'))G.splice(Math.min(1,G.length),0,JSON.parse(JSON.stringify(ME0.g[1])));setTimeout(save)}if(!v.me)return;const p=vibRef('me');delete v.me;if(isPath(p)||isData(p)){const r=meOwn().rm=meOwn().rm||[];if(!r.length)r.push({n:'Role model'});if(!r[0].path)r[0].path=p}setTimeout(save)}
 function meSec(){meMig();const m=meGet(),ed=MEED,mb=(a,l,extra='')=>`<button class="mini" data-x="${a}" ${extra} aria-label="${esc(l)}">`;
  const pic=(r,i)=>`<figure class="mermf">${r.path?`<img data-ipath="${esc(r.path)}" src="${IMG.src(r.path)||BLANK}" alt="${esc(r.n)}">`:`<label class="mermph"><span>＋ Add a photo</span><input type="file" accept="image/*" data-meimg="${i}" hidden></label>`}`
   +`<figcaption>${esc(r.n)}${ed?` ${mb('myrmn','Change '+r.n,`data-i="${i}"`)}✎</button>${mb('myrmd','Delete '+r.n,`data-i="${i}"`)}✕</button>`:''}</figcaption>`
@@ -1107,12 +1109,13 @@ function meSec(){meMig();const m=meGet(),ed=MEED,mb=(a,l,extra='')=>`<button cla
   +(m.tag?`<p class="metag">${esc(m.tag)}</p>`:'')
   +`<div class="megr">${(m.g||[]).map((g,i)=>`<div class="meg"><h4><span>${esc(g.h)}</span>${ed?`<span>${mb('mygr','Change '+g.h,`data-i="${i}"`)}✎</button>${mb('mydel','Delete '+g.h,`data-i="${i}"`)}✕</button></span>`:''}</h4><ul>${(g.l||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div>`
   +((m.rm||[]).length||ed?`<div class="meg merm"><h4><span>Role models</span></h4><div class="mermg">${(m.rm||[]).map(pic).join('')}</div></div>`:'')
+  +`<div class="memb"><button class="pill" data-x="mymb" aria-expanded="${MEMB}">${MEMB?'Close the moodboard':'Moodboard'}</button>${MEMB?`<div class="membx">${m.mb?`<figure class="membf"><img data-ipath="${esc(m.mb)}" src="${IMG.src(m.mb)||BLANK}" alt="My moodboard"></figure>${ed?`<p class="mermact"><label class="qlink">Change the moodboard<input type="file" accept="image/*" data-meimg="mb" hidden></label><button class="qlink" data-x="mymbrm">Remove it</button></p>`:''}`:`<label class="mermph membph"><span>＋ Add the moodboard</span><input type="file" accept="image/*" data-meimg="mb" hidden></label>`}${MEUP.mb?`<p class="mut" role="status">${esc(MEUP.mb)}</p>`:''}</div>`:''}</div>`
   +(ed?`<p class="meadd"><button class="pill" data-x="myadd">Add a part</button><button class="pill" data-x="myrma">Add a role model</button></p>`:'')
   +`<p class="meend">C’est moi.</p></div>`,'mesec','data-jump="me"')}
-document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-meimg]'))return;const i=+el.dataset.meimg,f=el.files&&el.files[0];el.value='';const r=(meGet().rm||[])[i];if(!f||!r)return;
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-meimg]'))return;const mb=el.dataset.meimg==='mb',i=mb?'mb':+el.dataset.meimg,f=el.files&&el.files[0];el.value='';const r=mb?{n:'moodboard'}:(meGet().rm||[])[i];if(!f||!r)return;
  if(f.size>MAX_UPLOAD){MEUP[i]='That image is over 10 MB. Please choose a smaller one.';render();return}
  MEUP[i]='Uploading…';render();
- IMG.upload(f,'rolemodel',r.n,900).then(p=>{const q=(meOwn().rm||[])[i];delete MEUP[i];if(!q){IMG.drop([p]);render();return}const old=q.path;q.path=p;save();render();if(old)IMG.drop([old])})
+ IMG.upload(f,mb?'moodboard':'rolemodel',r.n,mb?2400:900).then(p=>{if(mb){const o=meOwn(),old=o.mb;o.mb=p;delete MEUP.mb;save();render();if(old)IMG.drop([old]);return}const q=(meOwn().rm||[])[i];delete MEUP[i];if(!q){IMG.drop([p]);render();return}const old=q.path;q.path=p;save();render();if(old)IMG.drop([old])})
   .catch(er=>{MEUP[i]=(er&&er.message)||'Upload failed. Please try again.';render()})});
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP());
 return meSec()+sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
@@ -2380,6 +2383,8 @@ if(n==='mytog'){MEED=!MEED;render();const e=document.querySelector('[data-x="myt
 if(n==='myhd'){const m=meGet();editOpen('Title',m.t,(v,_,ex)=>{const o=meOwn();o.t=v;o.tag=ex.tag||''},undefined,[{l:'In words',k:'tag',v:m.tag}],{title:'Me'});return}
 if(n==='myrma'||n==='myrmn'){const i=+ds.i,r=n==='myrmn'?(meGet().rm||[])[i]:{n:''};if(!r)return;editOpen('Role model',r.n,v=>{const o=meOwn(),R=o.rm=o.rm||[];if(n==='myrma')R.push({n:v});else R[i].n=v},undefined,undefined,{title:n==='myrma'?'Add a role model':'Change the name'});return}
 if(n==='myrmd'){const i=+ds.i,r=(meGet().rm||[])[i];if(!r)return;askDel(r.n,()=>{const q=meOwn().rm.splice(i,1)[0];MEUP={};if(q&&q.path)setTimeout(()=>IMG.drop([q.path]),0)});return}
+if(n==='mymb'){MEMB=!MEMB;render();const e=document.querySelector('[data-x="mymb"]');if(e)e.focus();return}
+if(n==='mymbrm'){if(!meGet().mb)return;askDel('the moodboard',()=>{const o=meOwn(),p=o.mb;delete o.mb;setTimeout(()=>IMG.drop([p]),0)});return}
 if(n==='myrmp'){const i=+ds.i,r=(meGet().rm||[])[i];if(!r||!r.path)return;askDel('the photo of '+r.n,()=>{const q=meOwn().rm[i],p=q.path;delete q.path;setTimeout(()=>IMG.drop([p]),0)});return}
 if(n==='mygr'||n==='myadd'){const i=+ds.i,g=n==='mygr'?(meGet().g||[])[i]:{h:'',l:[]};if(!g)return;
  editOpen(n==='myadd'?'One thing per line':g.h+' · one thing per line',g.l.join('\n'),(v,_,ex)=>{const h=(ex.h||'').trim(),L=v.split('\n').map(s=>s.trim()).filter(Boolean);if(!h){const f=document.querySelector('#eext [data-ek="h"]');if(f)f.focus();return false}const o=meOwn(),G=o.g=o.g||[];if(n==='myadd')G.push({h,l:L});else G[i]={h,l:L}},undefined,[{l:'Title',k:'h',v:g.h,ph:'My values'}],{title:n==='myadd'?'Add a part':'Change a part',long:1});return}
