@@ -208,6 +208,13 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .plok{margin:12px 0 0;font-size:14px;color:var(--burg)}
 @media(max-width:700px){.plin{padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:82vh}.pltab{right:14px;padding:11px 18px;font-size:16px}.plbtns{justify-content:stretch}.plbtns .pill{flex:1}.plc button{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){.plbox,.pltab,.plbg{transition:none}}
+.mek{display:flex;align-items:center;justify-content:space-between;gap:10px}.mek .mini{flex:none;width:auto;min-width:30px;padding:0 10px;letter-spacing:0;text-transform:none}
+.xs .men{margin:6px 0 0;font:italic 400 clamp(54px,8vw,84px)/1 'Bodoni Moda',serif;color:var(--burg)}.men span{font-style:normal;font-size:.5em;vertical-align:.35em}.men .mini{vertical-align:middle}
+.metag{margin:10px 0 0;font:italic 400 clamp(21px,2.5vw,27px)/1.3 'Bodoni Moda',serif;color:var(--red)}.metag small{display:inline-block;margin-left:12px;font:500 11px Jost,sans-serif;letter-spacing:.28em;color:var(--mute);vertical-align:.25em}
+.megr{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 36px;margin:30px 0 0}.meg{border-top:1px solid var(--line);padding-top:14px}
+.xs .meg h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--red)}.meg h4>span:last-child:not(:first-child){display:flex;gap:4px;letter-spacing:0}
+.meg ul{list-style:none;margin:0;padding:0}.meg li{padding:3px 0;font:italic 400 18px/1.45 'Bodoni Moda',serif;color:var(--ink);overflow-wrap:anywhere}
+.meend{margin:30px 0 0;text-align:right;font:italic 400 24px 'Bodoni Moda',serif;color:var(--burg)}
 .nsk{margin:0 0 12px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
 .nsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:ns}.nsl li{counter-increment:ns;padding-top:12px;border-top:1px solid var(--line);font:italic 400 clamp(22px,2.4vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsl li::before{content:counter(ns,upper-roman) '.';display:block;margin-bottom:4px;font-size:14px;color:var(--red)}
 .nsm{display:block;margin-top:28px;padding:20px 22px;background:var(--bg);border-radius:2px 2px 18px 2px;color:var(--ink);text-decoration:none}.nsm small{display:block;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}.nsm b{display:block;margin:8px 0 12px;font:italic 400 clamp(22px,2.6vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsm span{font-size:14px;color:var(--red);border-bottom:1px solid currentColor}.nsm span::after{content:' →'}.nsm:hover b,.nsm:focus-visible b{color:var(--red)}
@@ -510,7 +517,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.10.1';
+const APP_VERSION='2026.12.11.1';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1078,8 +1085,24 @@ function nsSec(){return sec('Nervous system',`<p class="nsk">Always</p><ol class
 /* Health › Cycle: where you are in the cycle (phases are estimates) */
 function cycleSec(){const p=phase(),seg=[[5,'var(--red)'],[Math.max(0,p.ov-7),'var(--pink)'],[3,'var(--burg)'],[Math.max(0,p.L-p.ov-1),'var(--pink2)']];
 return sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i style="width:${s[0]/p.L*100}%;background:${s[1]}"></i>`).join('')}<i class="pm" style="left:${(p.day-.5)/p.L*100}%"></i></div><p><b>Day ${p.day} of ${p.L} · ${p.ph}</b></p><p class="mut">${p.hint}</p><p class="mut">Next period expected around ${fm(p.next)}. These phases are estimates, not medical advice.</p><div class="addrow"><label class="fl">Last started <input type="date" data-xc="pstart" value="${X().per.start}"></label><label class="fl">Cycle length <input type="number" min="20" max="45" data-xc="plen" value="${X().per.len}"></label><button class="pill" data-x="pnow">Started today</button></div>`,'cycle','vw-end'),'','data-jump="cycle"')}
+/* Self › Me: who I am, in my own words, to read whenever I doubt it. x.me = {n nickname, e emoji, tag, ab, g: [{h, l: [lines]}]};
+   it reads ME0 until first changed. The ✎ beside the kicker switches editing on (MEED, this visit only): ✎ on the name and on each part, ✕ (asks first), Add a part. */
+const ME0={n:'Tiki',e:'🎀',tag:'Graceful & Parisian bold pop muse',ab:'GP BPM',g:[
+ {h:'Who I am',l:['A tall Black girl with an Italian face','A Capricorn','Left-handed','I speak French','A US citizen','Very, very creative']},
+ {h:'What I love about me',l:['My eyes','My lips','My hair, flat or styled','My body, my long legs, my height','My thick eyebrows','My teeth when I laugh','My nose: big, and it makes me unique','My baby hair, cute on its days','My very pretty vulva']},
+ {h:'My signature',l:['Cinematic French editorial: it has always been my aesthetic','Parisian chic','Lipstick, my ultimate makeup','Hoops are my trademark','Rings and earrings, always','Never without my sunglasses','Tote bags','Coats (so many) and scarves','I pull my own fits. Ordinary is never the look']},
+ {h:'What I love',l:['Books','Design','Fashion','The visual world, aesthetics','Romanticizing life','Promenades, solo or with my loved ones','Funk and drum & bass, most of all','Everything else I listen to, without judging myself']}]};
+let MEED=false;
+const meGet=()=>X().me||ME0,meOwn=()=>{const x=X();return x.me=x.me||JSON.parse(JSON.stringify(ME0))};
+function meSec(){const m=meGet(),ed=MEED,mb=(a,l,extra='')=>`<button class="mini" data-x="${a}" ${extra} aria-label="${esc(l)}">`;
+ return sec('Me',vwrap(`<div class="me"><p class="nsk mek"><span>Moi · whenever I doubt who I am, I read this</span>${mb('mytog',ed?'Done editing Me':'Edit Me',ed?'aria-pressed="true"':'')}${ed?'Done':'✎'}</button></p>`
+  +`<p class="men">${esc(m.n)}${m.e?` <span>${esc(m.e)}</span>`:''}${ed?' '+mb('myhd','Change the name and the words')+'✎</button>':''}</p>`
+  +(m.tag?`<p class="metag">${esc(m.tag)}${m.ab?`<small>${esc(m.ab)}</small>`:''}</p>`:'')
+  +`<div class="megr">${(m.g||[]).map((g,i)=>`<div class="meg"><h4><span>${esc(g.h)}</span>${ed?`<span>${mb('mygr','Change '+g.h,`data-i="${i}"`)}✎</button>${mb('mydel','Delete '+g.h,`data-i="${i}"`)}✕</button></span>`:''}</h4><ul>${(g.l||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div>`
+  +(ed?`<p><button class="pill" data-x="myadd">Add a part</button></p>`:'')
+  +`<p class="meend">C’est moi.</p></div>`,'me'),'mesec','data-jump="me"')}
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP());
-return sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
+return meSec()+sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
 +sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(false)+recAdd(false))
 +sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
 +quotesSec()}
@@ -2151,7 +2174,7 @@ return{title:`${MON[M-1]} ${Y}`,blocks:[
 {h:'Work goals reached',type:'list',items:wgR},...(wgO.length?[{h:'Work goals still open',type:'list',items:wgO}]:[]),{h:'Content calendar',type:'list',items:cmsLines},
 {h:'Plans and dates',type:'list',items:dated},{h:'Watched and read',type:'list',items:entL().filter(e=>e.w&&e.w.startsWith(pre)).sort((p,q)=>p.w<q.w?-1:1).map(e=>`${fm(e.w)} · ${(ENTK[e.k]||ENTK.m)[0]}: ${e.t}${e.r?' · rated '+e.r+'/5':''}`)},{h:'Weekly care, appointments and checkups',type:'list',items:care.concat(appts,chkList().filter(c=>c.last&&c.last.startsWith(pre)).map(c=>`${c.t} · done ${fm(c.last)}${c.note?' · results: '+c.note:''}`))},{h:'Notes and vlogs',type:'list',items:notes},
 ...((x.rc||{})['m:'+pre]?[{h:'Recap',type:'text',text:x.rc['m:'+pre]}]:[]),...((x.plan||{})[pre]?[{h:'Plan for the month',type:'text',text:x.plan[pre]}]:[]),
-{h:'The season',type:'text',text:(z=>z[1]+': '+seaGet(z[0]).t)(seaOf(M-1))},{h:'The Year Wheel',type:'text',text:(m=>`${m[1]} (${m[0]}). ${m[3]} Getting ready for next month: ${m[4]}`)(YW[+pre.slice(5,7)-1])},{h:'Goals for the year',type:'list',items:gM},{h:'Main goals',type:'list',items:(x.mg||[]).slice()},
+{h:'The season',type:'text',text:(z=>z[1]+': '+seaGet(z[0]).t)(seaOf(M-1))},{h:'The Year Wheel',type:'text',text:(m=>`${m[1]} (${m[0]}). ${m[3]} Getting ready for next month: ${m[4]}`)(YW[+pre.slice(5,7)-1])},{h:'Goals for the year',type:'list',items:gM},{h:'Main goals',type:'list',items:(x.mg||[]).slice()},{h:'Me',type:'text',text:(m=>m.n+(m.tag?': '+m.tag:'')+(m.ab?' ('+m.ab+')':''))(meGet())},
 {h:'Honest log',type:'list',items:lazy},{h:'Challenges this month',type:'list',items:chRun},{h:'Challenges won so far',type:'list',items:unl},{h:'Levels reached so far',type:'list',items:LV.slice(0,g.li+1).map(l=>l[1])}]}}
 const rmd=m=>'# '+m.title+'\n\n'+m.blocks.map(b=>'## '+b.h+'\n\n'+(b.type==='kv'?b.rows.map(r=>`- ${r[0]}: ${r[1]}`).join('\n'):b.type==='table'?(b.rows.length?`| ${b.head.join(' | ')} |\n|${b.head.map(()=>'---').join('|')}|\n`+b.rows.map(r=>`| ${r.join(' | ')} |`).join('\n'):'_Nothing logged._'):b.type==='list'?(b.items.length?b.items.map(i=>'- '+i).join('\n'):'_Nothing._'):(b.text||'_Nothing._'))).join('\n\n')+'\n';
 const rhtml=m=>`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(m.title)} · The 1% Luck System</title><style>body{background:#f9f3e9;color:#4a1220;font:16px/1.6 Georgia,serif;max-width:860px;margin:40px auto;padding:0 24px}h1{font-style:italic;font-weight:400;font-size:46px;color:#6b1a2c;margin:0}h2{font-style:italic;font-weight:400;color:#6b1a2c;margin:38px 0 8px;font-size:26px}p.s{color:#8a6a63;margin:4px 0 0}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #e8d9c7}th{color:#8a6a63;font-weight:400}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.kv b{display:block;font-size:26px;font-style:italic;color:#b0202e;font-weight:400}.kv span{font-size:12px;color:#8a6a63}.t{white-space:pre-wrap}li{margin:3px 0}@media print{body{background:#fff}}</style></head><body><h1>${esc(m.title)}</h1><p class="s">The 1% Luck System · monthly report</p>`+m.blocks.map(b=>`<h2>${esc(b.h)}</h2>`+(b.type==='kv'?`<div class="kv">${b.rows.map(r=>`<div><b>${esc(r[1])}</b><span>${esc(r[0])}</span></div>`).join('')}</div>`:b.type==='table'?(b.rows.length?`<table><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing logged.</p>'):b.type==='list'?(b.items.length?`<ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<p>Nothing.</p>'):`<p class="t">${esc(b.text||'Nothing.')}</p>`)).join('')+'</body></html>';
@@ -2268,7 +2291,7 @@ const VIBE_REM='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEA
 let VIBE_URL='';function vibeDefault(){if(!VIBE_URL)try{const bin=atob(VIBE_REM.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);VIBE_URL=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}catch(e){VIBE_URL=VIBE_REM}return VIBE_URL}
 /* A picture beside a section (x.vib.<slot> = {path}), each spot with its own shape. Reminders has a built-in picture; the others show an empty
    frame on a computer that opens Settings › Appearance at Pictures (on a phone nothing shows until a picture is chosen). */
-const VIBS=[['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp'],['cycle','Cycle','pebble']];
+const VIBS=[['me','Me','arch'],['today','Today','oval'],['today2','Today, small','dot'],['reminders','Reminders','arch'],['pilates','Pilates goal','circle'],['food','Food','arch2'],['car','Car','stamp'],['cycle','Cycle','pebble']];
 const vibRef=slot=>{const r=(X().vib||{})[slot];return r&&typeof r==='object'?(r.path||r.img):r};
 function vibeHtml(slot){const sh=(VIBS.find(v=>v[0]===slot)||[])[2]||'arch',p=vibRef(slot),has=isData(p)||isPath(p);
  if(!has&&slot!=='reminders')return `<button type="button" class="vibe v-${sh} vph stack-img" data-x="vibset" aria-label="Add a picture here (opens Settings)"><span>${sh==='dot'?'＋':'＋ Add a picture'}</span></button>`;
@@ -2340,6 +2363,11 @@ if(n==='remcms'){const v=cmsV(),k=ds.k||t,d=new Date(k+'T00:00');v.y=d.getFullYe
 if(n==='recaddb'){const row=b.parentElement,i=row.querySelector('[data-xe]'),v=i.value.trim();if(!v){i.focus();return}if(recNew(row,v,!!ds.ap)){save();render()}return}
 if(n==='wbh'){x_.wbh=!x_.wbh;save();render();return}
 if(n.startsWith('apl')){aplClick(n,ds);return}
+if(n==='mytog'){MEED=!MEED;render();const e=document.querySelector('[data-x="mytog"]');if(e)e.focus();return}
+if(n==='myhd'){const m=meGet();editOpen('Nickname',m.n,(v,_,ex)=>{const o=meOwn();o.n=v;o.e=ex.e||'';o.tag=ex.tag||'';o.ab=ex.ab||''},undefined,[{l:'Emoji',k:'e',v:m.e},{l:'Who I am, in a few words',k:'tag',v:m.tag},{l:'In short',k:'ab',v:m.ab}],{title:'Me'});return}
+if(n==='mygr'||n==='myadd'){const i=+ds.i,g=n==='mygr'?(meGet().g||[])[i]:{h:'',l:[]};if(!g)return;
+ editOpen(n==='myadd'?'One thing per line':g.h+' · one thing per line',g.l.join('\n'),(v,_,ex)=>{const h=(ex.h||'').trim(),L=v.split('\n').map(s=>s.trim()).filter(Boolean);if(!h){const f=document.querySelector('#eext [data-ek="h"]');if(f)f.focus();return false}const o=meOwn(),G=o.g=o.g||[];if(n==='myadd')G.push({h,l:L});else G[i]={h,l:L}},undefined,[{l:'Title',k:'h',v:g.h,ph:'My values'}],{title:n==='myadd'?'Add a part':'Change a part',long:1});return}
+if(n==='mydel'){const i=+ds.i,g=(meGet().g||[])[i];if(!g)return;askDel(g.h,()=>{meOwn().g.splice(i,1)});return}
 if(n==='mged'){const L=x_.mg||[],i=+ds.i;if(L[i]==null)return;editOpen('Main goal',L[i],v=>{v=(v||'').trim();if(v)L[i]=v});return}
 if(n==='entv'){ENTV=ds.v==='f'?'f':'q';render();return}
 if(n==='entf'){ENTF=ENTK[ds.v]?ds.v:'all';render();return}

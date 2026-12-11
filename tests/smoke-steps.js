@@ -84,7 +84,34 @@ module.exports = async function steps(mode, creds) {
     scrollTo(0, h); await wait(200); if (!$('totop').classList.contains('on')) return 'FAIL does not show after scrolling';
     $('totop').click(); return (await until(() => scrollY < 5, 3000)) || `FAIL still at ${scrollY}px`;
   });
+  await step('Self: Me comes first, in my own words, its picture under the text on a phone', async () => {
+    await go('belonging', 'self');
+    const s = qa('#xpane section')[0];
+    if (!s || s.dataset.jump !== 'me') return 'FAIL Me is not the first section in Self';
+    if (!/Tiki/.test(s.querySelector('.men').textContent) || s.querySelectorAll('.meg').length !== 4) return 'FAIL name or parts missing';
+    if (s.querySelector('[data-x="mydel"]')) return 'FAIL edit buttons show while not editing';
+    if (mode === 'phone') { const b = s.querySelector('.vbody').getBoundingClientRect(), p = s.querySelector('.stack-img').getBoundingClientRect(); if (s.querySelector('.stack-img').offsetParent && p.top < b.bottom - 1) return 'FAIL picture not under the text'; if (document.documentElement.scrollWidth > innerWidth + 1) return 'FAIL page too wide'; }
+    return true;
+  });
   if (mode === 'phone') return R;
+
+  await step('Me: editing a part, adding one, deleting one, and the report line', async () => {
+    const m0 = JSON.stringify(X().me ?? null);
+    try {
+      await go('belonging', 'self');
+      q('[data-x="mytog"]').click(); await wait(100);
+      q('[data-x="mygr"][data-i="0"]').click(); await wait(50);
+      $('etxa').value = 'Smoke line one\nSmoke line two'; $('esave').click(); await wait(100);
+      if (X().me.g[0].l.join('|') !== 'Smoke line one|Smoke line two' || X().me.g[0].h !== 'Who I am') return 'FAIL part not changed: ' + JSON.stringify(X().me.g[0]);
+      q('[data-x="myadd"]').click(); await wait(50);
+      $('etxa').value = 'Kindness'; q('#eext [data-ek="h"]').value = 'Smoke values'; $('esave').click(); await wait(100);
+      if (X().me.g.at(-1).h !== 'Smoke values') return 'FAIL part not added';
+      q(`[data-x="mydel"][data-i="${X().me.g.length - 1}"]`).click(); await wait(50); q('#cbtns button').click(); await wait(100);
+      if (X().me.g.length !== 4) return 'FAIL part not deleted';
+      const r = reportModel(MP()).blocks.find(b => b.h === 'Me');
+      return (r && /^Tiki: Graceful/.test(r.text)) || 'FAIL report: ' + JSON.stringify(r);
+    } finally { MEED = false; if (m0 === 'null') delete X().me; else X().me = JSON.parse(m0); save(); render() }
+  });
 
   await step('morning routine: a tick is saved for the day', async () => {
     await go('belonging', 'self');
