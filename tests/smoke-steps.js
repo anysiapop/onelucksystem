@@ -84,50 +84,54 @@ module.exports = async function steps(mode, creds) {
     scrollTo(0, h); await wait(200); if (!$('totop').classList.contains('on')) return 'FAIL does not show after scrolling';
     $('totop').click(); return (await until(() => scrollY < 5, 3000)) || `FAIL still at ${scrollY}px`;
   });
-  await step('Self: Me comes first: GP BPM, style, fashion trademarks, interests, two role models with a photo each, the moodboard folded', async () => {
+  await step('Self: Me comes first: Tiki 🎀, GP BPM, the parts, five pictures on the bed, the moodboard folded', async () => {
     await go('belonging', 'self');
     const s = qa('#xpane section')[0];
     if (!s || s.dataset.jump !== 'me') return 'FAIL Me is not the first section in Self';
-    if (s.querySelector('.men').textContent.trim() !== 'GP BPM') return 'FAIL title';
-    const hs = [...s.querySelectorAll('.meg h4')].map(h => h.textContent.trim()).join('|'); if (hs !== 'Style|Fashion trademarks|Main interests|Role models') return 'FAIL parts: ' + hs;
-    const rm = [...s.querySelectorAll('.mermf figcaption')].map(f => f.textContent.trim()).join('|'); if (rm !== 'Jeanne Damas|Margita Stefanović') return 'FAIL role models: ' + rm;
-    if (s.querySelectorAll('[data-meimg]').length !== 2) return 'FAIL no photo field per role model';
-    if (s.querySelector('[data-x="mydel"]')) return 'FAIL edit buttons show while not editing';
+    if (!/^Tiki\s*🎀$/.test(s.querySelector('.men').textContent.trim())) return 'FAIL name: ' + s.querySelector('.men').textContent;
+    if (!/GP BPM/.test(s.querySelector('.metag').textContent)) return 'FAIL GP BPM missing';
+    const hs = [...s.querySelectorAll('.meg h4')].map(h => h.textContent.trim()).join('|'); if (hs !== 'Style|Fashion trademarks|Main interests') return 'FAIL parts: ' + hs;
+    if (/Role models/.test(s.textContent)) return 'FAIL role models still there';
+    if (s.querySelectorAll('.mebed .mepf').length !== 5 || s.querySelectorAll('.mebed [data-meimg]').length !== 5) return 'FAIL not five pictures to fill';
+    if (s.querySelector('[data-x="mydel"],[data-x="mypdel"]')) return 'FAIL edit buttons show while not editing';
     if (!q('[data-x="mymb"]') || q('[data-meimg="mb"]')) return 'FAIL the moodboard is not folded';
     if (mode === 'phone' && document.documentElement.scrollWidth > innerWidth + 1) return 'FAIL page too wide';
     return true;
   });
   if (mode === 'phone') return R;
 
-  await step('Me: editing a part, adding one, deleting one, a role model photo and the moodboard added and removed, and the report line', async () => {
+  await step('Me: editing a part, adding one, deleting one, a picture and the moodboard added and removed, the old role models turned into pictures, the report line', async () => {
     const m0 = JSON.stringify(X().me ?? null);
     try {
       await go('belonging', 'self');
       q('[data-x="mytog"]').click(); await wait(100);
       q('[data-x="mygr"][data-i="2"]').click(); await wait(50);
       $('etxa').value = 'Smoke one\nSmoke two'; $('esave').click(); await wait(100);
-      if (X().me.g[2].l.join('|') !== 'Smoke one|Smoke two' || X().me.g[2].h !== 'Main interests') return 'FAIL part not changed: ' + JSON.stringify(X().me.g[2]);
+      if (X().me.v !== 3 || X().me.g[2].l.join('|') !== 'Smoke one|Smoke two' || X().me.g[2].h !== 'Main interests') return 'FAIL part not changed: ' + JSON.stringify(X().me.g[2]);
       q('[data-x="myadd"]').click(); await wait(50);
       $('etxa').value = 'Kindness'; q('#eext [data-ek="h"]').value = 'Smoke values'; $('esave').click(); await wait(100);
       if (X().me.g.at(-1).h !== 'Smoke values') return 'FAIL part not added';
       q(`[data-x="mydel"][data-i="${X().me.g.length - 1}"]`).click(); await wait(50); q('#cbtns button').click(); await wait(100);
       if (X().me.g.length !== 3) return 'FAIL part not deleted';
       const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
-      const blob = await new Promise(r => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([blob], 'm.png', { type: 'image/png' }));
-      const inp = q('[data-meimg="1"]'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
-      if (!(await until(() => X().me.rm[1].path, 8000))) return 'FAIL photo not uploaded: ' + (MEUP[1] || '');
-      await wait(100); if (!q('[data-jump="me"] .mermf img')) return 'FAIL photo not shown';
-      q('[data-x="myrmp"][data-i="1"]').click(); await wait(50); q('#cbtns button').click(); await wait(150);
-      if (X().me.rm[1].path) return 'FAIL photo not removed';
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')), put = (inp, nm) => { const dt = new DataTransfer(); dt.items.add(new File([blob], nm, { type: 'image/png' })); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })) };
+      put(q('[data-meimg="p3"]'), 'p.png');
+      if (!(await until(() => (X().me.ph || [])[3], 8000))) return 'FAIL picture not uploaded: ' + (MEUP.p3 || '');
+      await wait(100); if (q('.mebed .mepf:nth-child(4) img') === null) return 'FAIL picture not shown';
+      q('[data-x="mypdel"][data-i="3"]').click(); await wait(50); q('#cbtns button').click(); await wait(150);
+      if (X().me.ph[3]) return 'FAIL picture not removed';
       q('[data-x="mymb"]').click(); await wait(100);
       const mi = q('[data-meimg="mb"]'); if (!mi) return 'FAIL the moodboard does not open';
-      const dt2 = new DataTransfer(); dt2.items.add(new File([blob], 'mb.png', { type: 'image/png' })); mi.files = dt2.files; mi.dispatchEvent(new Event('change', { bubbles: true }));
+      put(mi, 'mb.png');
       if (!(await until(() => X().me.mb, 8000))) return 'FAIL moodboard not uploaded: ' + (MEUP.mb || '');
       await wait(100); if (!q('.membf img')) return 'FAIL moodboard not shown';
       q('[data-x="mymbrm"]').click(); await wait(50); q('#cbtns button').click(); await wait(150);
       if (X().me.mb) return 'FAIL moodboard not removed';
       const r = reportModel(MP()).blocks.find(b => b.h === 'Me');
-      return (r && /^GP BPM: Graceful.*Role models: Jeanne Damas, Margita Stefanović/.test(r.text)) || 'FAIL report: ' + JSON.stringify(r);
+      if (!(r && /^Tiki: Graceful.*\(GP BPM\)\. Style: French editorial\. Fashion trademarks: Hoops/.test(r.text))) return 'FAIL report: ' + JSON.stringify(r);
+      X().me = { v: 2, ft: 1, t: 'GP BPM', tag: 'Graceful', g: [{ h: 'Style', l: ['French editorial'] }], rm: [{ n: 'Jeanne Damas', path: X().me.ph[0] || null }, { n: 'Margita' }] };
+      render(); await wait(100);
+      const m = X().me; return (m.v === 3 && m.n === 'Tiki' && m.ab === 'GP BPM' && !m.rm && !m.t && Array.isArray(m.ph)) || 'FAIL old Me not turned into the new one: ' + JSON.stringify(m);
     } finally { MEED = false; MEMB = false; if (m0 === 'null') delete X().me; else X().me = JSON.parse(m0); save(); render() }
   });
 
