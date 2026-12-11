@@ -225,7 +225,7 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .mepe{background:rgba(255,253,249,.6);box-shadow:none;border:1px dashed var(--burg)}.mepadd{display:grid;place-items:center;aspect-ratio:4/5;cursor:pointer;color:var(--burg);font:italic 400 30px 'Bodoni Moda',serif;opacity:.6}.mepadd:hover,.mepadd:focus-within{opacity:1}
 .mepx{position:absolute;top:-10px;right:-10px;background:var(--bg)}
 @media(max-width:700px){.mebed{padding:26px 14px 30px}.mepf{width:31%;margin:0 -5px 8px}.mepf:nth-child(3){width:34%}}
-.meend{margin:30px 0 0;text-align:right;font:italic 400 24px 'Bodoni Moda',serif;color:var(--burg)}
+
 .nsk{margin:0 0 12px;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
 .nsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:ns}.nsl li{counter-increment:ns;padding-top:12px;border-top:1px solid var(--line);font:italic 400 clamp(22px,2.4vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsl li::before{content:counter(ns,upper-roman) '.';display:block;margin-bottom:4px;font-size:14px;color:var(--red)}
 .nsm{display:block;margin-top:28px;padding:20px 22px;background:var(--bg);border-radius:2px 2px 18px 2px;color:var(--ink);text-decoration:none}.nsm small{display:block;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}.nsm b{display:block;margin:8px 0 12px;font:italic 400 clamp(22px,2.6vw,28px)/1.25 'Bodoni Moda',serif;color:var(--burg)}.nsm span{font-size:14px;color:var(--red);border-bottom:1px solid currentColor}.nsm span::after{content:' →'}.nsm:hover b,.nsm:focus-visible b{color:var(--red)}
@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.11.7';
+const APP_VERSION='2026.12.11.8';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1113,14 +1113,14 @@ function meSec(){meMig();const m=meGet(),ed=MEED,P=m.ph||[],mb=(a,l,extra='')=>`
   return `<figure class="mepf${p?'':' mepe'}" style="--r:${r}deg;--y:${y}px">${p?(ed?`<label class="mepch" aria-label="Change picture ${i+1}"><img data-ipath="${esc(p)}" src="${IMG.src(p)||BLANK}" alt="">${inp}</label>${mb('mypdel','Remove picture '+(i+1),`data-i="${i}"`).replace('class="mini"','class="mini mepx"')}✕</button>`:`<img data-ipath="${esc(p)}" src="${IMG.src(p)||BLANK}" alt="">`)
    :`<label class="mepadd"><span>＋</span>${inp}<b class="sr">Add a picture</b></label>`}</figure>`};
  const up=[...Array(MEN).keys()].map(i=>MEUP['p'+i]).filter(Boolean);
- return sec('Me',`<div class="me"><p class="mek">${mb('mytog',ed?'Done editing Me':'Edit Me',ed?'aria-pressed="true"':'')}${ed?'Done':'✎'}</button></p>`
+ return `<section class="xs mesec" data-jump="me" aria-label="Me"><div class="me"><p class="mek">${mb('mytog',ed?'Done editing Me':'Edit Me',ed?'aria-pressed="true"':'')}${ed?'Done':'✎'}</button></p>`
   +`<p class="men">${esc(m.n)}${m.e?` <span>${esc(m.e)}</span>`:''}${ed?' '+mb('myhd','Change the name and the words')+'✎</button>':''}</p>`
   +(m.tag||m.ab?`<p class="metag">${esc(m.tag||'')}${m.ab?`<small>${esc(m.ab)}</small>`:''}</p>`:'')
   +`<div class="megr">${(m.g||[]).map((g,i)=>`<div class="meg"><h4><span>${esc(g.h)}</span>${ed?`<span>${mb('mygr','Change '+g.h,`data-i="${i}"`)}✎</button>${mb('mydel','Delete '+g.h,`data-i="${i}"`)}✕</button></span>`:''}</h4><ul>${(g.l||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div>`
   +`<div class="mebed">${[...Array(MEN).keys()].map(pic).join('')}</div>${up.length?`<p class="mut" role="status">${esc(up[0])}</p>`:''}`
   +`<div class="memb"><button class="pill" data-x="mymb" aria-expanded="${MEMB}">${MEMB?'Close the moodboard':'Moodboard'}</button>${MEMB?`<div class="membx">${m.mb?`<figure class="membf"><img data-ipath="${esc(m.mb)}" src="${IMG.src(m.mb)||BLANK}" alt="My moodboard"></figure>${ed?`<p class="mermact"><label class="qlink">Change the moodboard<input type="file" accept="image/*" data-meimg="mb" hidden></label><button class="qlink" data-x="mymbrm">Remove it</button></p>`:''}`:`<label class="mermph membph"><span>＋ Add the moodboard</span><input type="file" accept="image/*" data-meimg="mb" hidden></label>`}${MEUP.mb?`<p class="mut" role="status">${esc(MEUP.mb)}</p>`:''}</div>`:''}</div>`
   +(ed?`<p class="meadd"><button class="pill" data-x="myadd">Add a part</button></p>`:'')
-  +`<p class="meend">C’est moi.</p></div>`,'mesec','data-jump="me"')}
+  +`</div></section>`}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-meimg]'))return;const k=el.dataset.meimg,mb=k==='mb',i=mb?-1:+k.slice(1),f=el.files&&el.files[0];el.value='';if(!f||(!mb&&!(i>=0&&i<MEN)))return;
  if(f.size>MAX_UPLOAD){MEUP[k]='That image is over 10 MB. Please choose a smaller one.';render();return}
  MEUP[k]='Uploading…';render();
