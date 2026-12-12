@@ -300,7 +300,7 @@ module.exports = async function steps(mode, creds) {
       D(mon).work = 240; if (cday(mon).length || !(score(mon) >= 30)) return 'FAIL a full weekday should be complete (' + cday(mon) + ')';
       bdy(mon, true).water = 1; if (!cday(mon).includes('water') || score(mon) !== 0) return 'FAIL 1 bottle of water should not be enough';
       bdy(mon, true).water = 2; D(mon).night = {}; if (!cday(mon).includes('night') || score(mon) !== 0) return 'FAIL an unfinished night routine should not count';
-      if (fullDay('2026-11-30') !== (score('2026-11-30') >= 30)) return 'FAIL days before 12 Dec should keep the old rule';
+      fill('2026-11-02', 240); if (!fullDay('2026-11-02') || !(score('2026-11-02') >= 30)) return 'FAIL earlier days should be counted with the same rule';
       return true;
     } finally { const o = JSON.parse(keep); x.rt = o.rt; if (o.rto) x.rto = o.rto; else delete x.rto; x.d = o.d; S.weeks = o.w; }
   });

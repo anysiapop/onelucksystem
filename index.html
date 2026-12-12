@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.12.1';
+const APP_VERSION='2026.12.12.2';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -962,17 +962,17 @@ const isSun=k=>new Date(k+'T00:00').getDay()===0,wSun=k=>{const d=new Date(k+'T0
 /* a work day counts as the full 4 h from 3 h 45 min (225 minutes) on */
 const WORK_FULL=225;
 function info(k){const x=X().d[k]||{},b=bdy(k)||{};return{fish:!!b.fish,pil:!!b.pilates,wat:(b.water||0)>=4,stp:(x.steps||0)>=X().goal||(isSun(k)&&(x.wst||0)>=X().goal),neck:!!x.neck,mor:rtDone(x,'morning'),ngt:rtDone(x,'night'),wrk:(x.work||0)>=WORK_FULL}}
-/* neck & back is part of the morning routine now (no separate must); days logged before still count */
-/* a complete day (from CD0 on): at least 2 bottles of water, fish oil & pill, the morning and night routines without their optional items
+/* neck & back is part of the morning routine now (no separate must or points) */
+/* a complete day: at least 2 bottles of water, fish oil & pill, the morning and night routines without their optional items
    (x.rto = {morning, night}: item names; until set, Make bed and Shower), and the full 4 h of work Monday to Friday (weekends don't need it; lunch never counts).
-   cday(k) lists what is still missing ([] = complete). Day XP counts only on a complete day; days before CD0 keep the old points. */
-const CD0='2026-12-12',RTO0={morning:/make\s*(the\s*)?bed/i,night:/shower/i};
+   cday(k) lists what is still missing ([] = complete). Day XP counts only on a complete day, every day ever logged included. */
+const RTO0={morning:/make\s*(the\s*)?bed/i,night:/shower/i};
 const rtOpt=t=>{const o=X().rto;return o?o[t]||[]:X().rt[t].filter(i=>RTO0[t].test(i))};
 const rtReq=(x,t)=>{const o=rtOpt(t),c=x[t]||{};return rtList(x,t).filter(i=>!o.includes(i)).every(i=>c[i])};
 const isWd=k=>{const g=new Date(k+'T00:00').getDay();return g>=1&&g<=5};
 function cday(k){const x=X().d[k]||{},b=bdy(k)||{},L=[];if((b.water||0)<2)L.push('water');if(!b.fish)L.push('fish oil & pill');if(!rtReq(x,'morning'))L.push('morning');if(!rtReq(x,'night'))L.push('night');if(isWd(k)&&(x.work||0)<WORK_FULL)L.push('work');return L}
-const fullDay=k=>k>=CD0?!cday(k).length:score(k)>=30;
-const score=k=>{const i=info(k);if(k>=CD0)return cday(k).length?0:15+(i.pil?10:0)+(i.stp?(isSun(k)&&wstOf(k)>=X().goal?30:10):0)+(i.wrk?15:0);return(i.pil?10:0)+(i.wat?5:0)+(i.stp?(isSun(k)&&wstOf(k)>=X().goal?30:10):0)+(i.neck?5:0)+(i.mor?5:0)+(i.ngt?5:0)+(i.wrk?15:0)};
+const fullDay=k=>!cday(k).length;
+const score=k=>{if(cday(k).length)return 0;const i=info(k);return 15+(i.pil?10:0)+(i.stp?(isSun(k)&&wstOf(k)>=X().goal?30:10):0)+(i.wrk?15:0)};
 function allKeys(){const s=new Set(Object.keys(X().d));Object.keys(S.weeks).forEach(k=>{const[y,m,d]=k.split('-').map(Number);for(let i=0;i<5;i++)s.add(keyOf(new Date(y,m-1,d+i)))});return[...s].sort()}
 function streaks(){const ks=allKeys();if(!ks.length)return{cur:0,best:0};const t=today(),seq=[];let dt=new Date(ks[0]+'T00:00'),run=0,best=0,cur=0;const end=new Date(t+'T00:00');for(;dt<=end;dt.setDate(dt.getDate()+1)){const g=dt.getDay();if(g>=1&&g<=5)seq.push(keyOf(dt))}seq.forEach(k=>{if(fullDay(k)){run++;best=Math.max(best,run)}else run=0});for(let i=seq.length-1;i>=0;i--){if(fullDay(seq[i]))cur++;else if(seq[i]===t)continue;else break}return{cur,best}}
 function agg(pre){const inP=k=>Array.isArray(pre)?pre.includes(k):k.startsWith(pre);const r={fish:0,pil:0,stp:0,stpD:0,neck:0,wat:0,wmin:0,mor:0,ngt:0,wrk:0,full:0};allKeys().filter(k=>inP(k)&&k<=today()).forEach(k=>{const x=X().d[k]||{},i=info(k);if(i.pil)r.pil++;if(i.fish)r.fish++;if(x.steps){r.stp+=x.steps;r.stpD++}if(x.wst){r.stp+=x.wst*7;r.stpD+=7}if(i.neck)r.neck++;if(i.wat)r.wat++;r.wmin+=x.work||0;if(i.mor)r.mor++;if(i.ngt)r.ngt++;if(i.wrk)r.wrk++;if(fullDay(k))r.full++});const sm=L=>L.filter(e=>inP(e.d)).reduce((a,e)=>a+e.a,0);r.exp=sm(X().exp);r.bills=billsPaid(pre);r.subs=subsPaid(pre);r.mex=mexPaid(pre);r.spent=r.exp+r.bills+r.subs+r.mex;r.gas=sm(X().gas);r.wash=X().washes.filter(d=>inP(d)).length;r.vlog=Object.keys(X().d).filter(k=>inP(k)&&X().d[k].vlog).length;return r}
