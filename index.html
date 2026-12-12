@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.12.5';
+const APP_VERSION='2026.12.12.6';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1095,15 +1095,15 @@ const todayFirst=(a,b)=>(recDueN(b)===0)-(recDueN(a)===0);
 function recGone(ap){const L=recAll().filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
 /* Weekly care in groups (RECC): an item's group is x.rec[id].c, else guessed from its name (recCat). Groups with something due or overdue come first;
    a group opens when something in it is due within 2 days, the others fold and say what is next (RCOPEN: opened or closed by hand, this visit only).
-   Inside a group the soonest due comes first. The ✎ at the top (RCED, this visit only) shows a group picker on each item. */
+   Inside a group the most frequent comes first (fewest days between; no interval last; same interval: the sooner due first). The ✎ at the top (RCED, this visit only) shows a group picker on each item. */
 const RECC=[['body','Body & beauty'],['home','Home'],['other','Other']];
 /* showers ("everything shower") and razor blades are body & beauty; plants belong to Home (an older 'plants' pick counts as home) */
 const recCat=([id,l])=>{let c=(X().rec[id]||{}).c;if(c==='plants')c='home';if(RECC.some(q=>q[0]===c))return c;
  return /hair|wax|nail|brow|lash|skin|face|mask|scrub|exfol|\btan|shav|razor|blade|shower|teeth|tooth|body|massage|pedi|mani|epil/i.test(l)?'body'
   :/plant|flower|garden|repot|fertili|balcony|bed|sheet|clean|fridge|vacuum|hoover|laundry|towel|dust|mop|bath|kitchen|oven|window|trash|\bbin|iron|closet|wardrobe|floor|wash|dish|toilet|sink|home|house/i.test(l)?'home':'other'};
 let RCED=false;const RCOPEN={};
-function recCare(){const L=recAll().filter(r=>!isAp(r[0])&&recOn(r[0])),dn=r=>{const n=recDueN(r);return n===null?1e9:n};
- const G=RECC.map(([c,h])=>{const I=L.filter(r=>recCat(r)===c).sort((a,b)=>dn(a)-dn(b));return{c,h,I,due:I.filter(r=>dn(r)<=0).length,soon:I.some(r=>dn(r)<=2),nx:I.length?dn(I[0]):1e9}}).filter(g=>g.I.length).sort((a,b)=>(b.due>0)-(a.due>0));
+function recCare(){const L=recAll().filter(r=>!isAp(r[0])&&recOn(r[0])),dn=r=>{const n=recDueN(r);return n===null?1e9:n},evr=([id,,ev])=>{const e=(X().rec[id]||{}).every??ev;return e>0?e:1e9};
+ const G=RECC.map(([c,h])=>{const I=L.filter(r=>recCat(r)===c).sort((a,b)=>evr(a)-evr(b)||dn(a)-dn(b));return{c,h,I,due:I.filter(r=>dn(r)<=0).length,soon:I.some(r=>dn(r)<=2),nx:I.length?Math.min(...I.map(dn)):1e9}}).filter(g=>g.I.length).sort((a,b)=>(b.due>0)-(a.due>0));
  return (L.length?`<div class="rctop"><span class="mut">${RCED?'Pick a group for each item':'Grouped by kind · what is due comes first'}</span><button class="mini${RCED?' on':''}" data-x="rcmode" aria-pressed="${RCED}" aria-label="${RCED?'Done changing groups':'Change groups'}">✎</button></div>`:'')
   +G.map(g=>{const open=RCOPEN[g.c]??g.soon,tag=g.due?g.due+' due':g.nx<1e9?(g.nx===1?'next tomorrow':'next in '+g.nx+' days'):'';
   return `<details class="rgrp rcg" data-rc="${g.c}"${open?' open':''}><summary class="rgh">${g.h} <span>${g.I.length}</span>${tag?`<em class="rcn${g.due?' late':''}">${tag}</em>`:''}</summary>${g.I.map(recRow).join('')}</details>`}).join('')}

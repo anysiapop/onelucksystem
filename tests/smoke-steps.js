@@ -502,6 +502,8 @@ module.exports = async function steps(mode, creds) {
       const gs = () => [...s().querySelectorAll('details.rcg')].map(d => d.dataset.rc);
       for (const g of ['body', 'home']) if (!gs().includes(g)) return 'FAIL no ' + g + ' group: ' + gs();
       if (gs().includes('plants')) return 'FAIL there is still a Plants group';
+      { const ids = [...s().querySelectorAll('details[data-rc="body"] .rr')].map(r => r.dataset.jump.slice(4)), ev = id => { const c = recAll().find(r => r[0] === id); const e = (X().rec[id] || {}).every ?? c[2]; return e > 0 ? e : 1e9 };
+        for (let i = 1; i < ids.length; i++) if (ev(ids[i]) < ev(ids[i - 1])) return 'FAIL body & beauty not sorted most frequent first: ' + ids.map(i => i + ':' + ev(i)); }
       if (!s().querySelector('details[data-rc="body"] [data-jump="rec:smksh"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:smkrz"]')) return 'FAIL shower or razor blades not in Body & beauty';
       if (!s().querySelector('details[data-rc="home"] [data-jump="rec:pin"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:wash"]')) return 'FAIL items in the wrong group';
       if (s().querySelector('details.rcg [data-jump="rec:hair"]')) return 'FAIL an appointment is in weekly care';
