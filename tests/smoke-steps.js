@@ -289,6 +289,22 @@ module.exports = async function steps(mode, creds) {
     return (X().d[t] || {}).work === 270 || 'FAIL work hours not saved (' + (X().d[t] || {}).work + ')';
   });
 
+  await step('complete day: XP only when water 2+, fish oil, morning and night (Make bed / Shower optional) and 4 h work on weekdays are done', async () => {
+    const x = X(), keep = JSON.stringify({ rt: x.rt, rto: x.rto, d: x.d, w: S.weeks });
+    try {
+      x.rt = { morning: ['Wash', 'Make bed'], night: ['Cream', 'Shower'] }; delete x.rto;
+      const fill = (k, work) => { const b = bdy(k, true); b.water = 2; b.fish = true; const d = D(k); d.morning = { Wash: true }; d.night = { Cream: true }; if (work) d.work = work; };
+      const mon = '2026-12-14', sat = '2026-12-19';
+      fill(sat); if (cday(sat).length || !(score(sat) > 0)) return 'FAIL a weekend day without work or the optional items should be complete (' + cday(sat) + ')';
+      fill(mon, 120); if (!cday(mon).includes('work') || score(mon) !== 0) return 'FAIL a weekday under 4 h of work should earn nothing';
+      D(mon).work = 240; if (cday(mon).length || !(score(mon) >= 30)) return 'FAIL a full weekday should be complete (' + cday(mon) + ')';
+      bdy(mon, true).water = 1; if (!cday(mon).includes('water') || score(mon) !== 0) return 'FAIL 1 bottle of water should not be enough';
+      bdy(mon, true).water = 2; D(mon).night = {}; if (!cday(mon).includes('night') || score(mon) !== 0) return 'FAIL an unfinished night routine should not count';
+      if (fullDay('2026-11-30') !== (score('2026-11-30') >= 30)) return 'FAIL days before 12 Dec should keep the old rule';
+      return true;
+    } finally { const o = JSON.parse(keep); x.rt = o.rt; if (o.rto) x.rto = o.rto; else delete x.rto; x.d = o.d; S.weeks = o.w; }
+  });
+
   await step('steps: a weekly average logged for Sunday, not daily (Monday: no Steps chip; Movement logs last week)', async () => {
     await go('overview', 'today');
     if (qa('.chip b').some(b => /Steps/.test(b.textContent))) return 'FAIL a Steps chip shows on a Monday';
