@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.12.4';
+const APP_VERSION='2026.12.12.5';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1096,10 +1096,11 @@ function recGone(ap){const L=recAll().filter(r=>isAp(r[0])===ap&&!recOn(r[0]));r
 /* Weekly care in groups (RECC): an item's group is x.rec[id].c, else guessed from its name (recCat). Groups with something due or overdue come first;
    a group opens when something in it is due within 2 days, the others fold and say what is next (RCOPEN: opened or closed by hand, this visit only).
    Inside a group the soonest due comes first. The ✎ at the top (RCED, this visit only) shows a group picker on each item. */
-const RECC=[['body','Body & beauty'],['home','Home'],['plants','Plants'],['other','Other']];
-const recCat=([id,l])=>{const c=(X().rec[id]||{}).c;if(RECC.some(q=>q[0]===c))return c;
- return /plant|flower|garden|repot|fertili|balcony/i.test(l)?'plants':/hair|wax|nail|brow|lash|skin|face|mask|scrub|exfol|\btan|shav|teeth|tooth|body|massage|pedi|mani|epil/i.test(l)?'body'
-  :/bed|sheet|clean|fridge|vacuum|hoover|laundry|towel|dust|mop|bath|kitchen|oven|window|trash|\bbin|iron|closet|wardrobe|floor|wash|dish|toilet|sink|home|house/i.test(l)?'home':'other'};
+const RECC=[['body','Body & beauty'],['home','Home'],['other','Other']];
+/* showers ("everything shower") and razor blades are body & beauty; plants belong to Home (an older 'plants' pick counts as home) */
+const recCat=([id,l])=>{let c=(X().rec[id]||{}).c;if(c==='plants')c='home';if(RECC.some(q=>q[0]===c))return c;
+ return /hair|wax|nail|brow|lash|skin|face|mask|scrub|exfol|\btan|shav|razor|blade|shower|teeth|tooth|body|massage|pedi|mani|epil/i.test(l)?'body'
+  :/plant|flower|garden|repot|fertili|balcony|bed|sheet|clean|fridge|vacuum|hoover|laundry|towel|dust|mop|bath|kitchen|oven|window|trash|\bbin|iron|closet|wardrobe|floor|wash|dish|toilet|sink|home|house/i.test(l)?'home':'other'};
 let RCED=false;const RCOPEN={};
 function recCare(){const L=recAll().filter(r=>!isAp(r[0])&&recOn(r[0])),dn=r=>{const n=recDueN(r);return n===null?1e9:n};
  const G=RECC.map(([c,h])=>{const I=L.filter(r=>recCat(r)===c).sort((a,b)=>dn(a)-dn(b));return{c,h,I,due:I.filter(r=>dn(r)<=0).length,soon:I.some(r=>dn(r)<=2),nx:I.length?dn(I[0]):1e9}}).filter(g=>g.I.length).sort((a,b)=>(b.due>0)-(a.due>0));

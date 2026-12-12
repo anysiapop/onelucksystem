@@ -494,23 +494,26 @@ module.exports = async function steps(mode, creds) {
     await go('overview', 'week'); await go('overview', 'cal'); return c.sel === t || 'FAIL reopening did not go back to today';
   });
 
-  await step('Self: weekly care in groups (body, home, plants), due first, folded when nothing is close, a group picked with ✎', async () => {
-    const x = X(), r0 = JSON.stringify(x.rec);
+  await step('Self: weekly care in groups (body & beauty with showers and razor blades, home with plants), due first, folded when nothing is close, a group picked with ✎', async () => {
+    const x = X(), r0 = JSON.stringify(x.rec), rx0 = JSON.stringify(x.recx || null);
     try {
+      (x.recx = x.recx || []).push({ id: 'smksh', l: 'Everything shower', ev: 7 }, { id: 'smkrz', l: 'Razor blades', ev: 30 });
       await go('belonging', 'self'); const s = () => secOf(/^Weekly care$/); if (!s()) return 'FAIL no Weekly care';
       const gs = () => [...s().querySelectorAll('details.rcg')].map(d => d.dataset.rc);
-      for (const g of ['body', 'home', 'plants']) if (!gs().includes(g)) return 'FAIL no ' + g + ' group: ' + gs();
-      if (!s().querySelector('details[data-rc="plants"] [data-jump="rec:pin"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:wash"]')) return 'FAIL items in the wrong group';
+      for (const g of ['body', 'home']) if (!gs().includes(g)) return 'FAIL no ' + g + ' group: ' + gs();
+      if (gs().includes('plants')) return 'FAIL there is still a Plants group';
+      if (!s().querySelector('details[data-rc="body"] [data-jump="rec:smksh"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:smkrz"]')) return 'FAIL shower or razor blades not in Body & beauty';
+      if (!s().querySelector('details[data-rc="home"] [data-jump="rec:pin"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:wash"]')) return 'FAIL items in the wrong group';
       if (s().querySelector('details.rcg [data-jump="rec:hair"]')) return 'FAIL an appointment is in weekly care';
       (x.rec.pin = x.rec.pin || {}).last = '2026-11-20'; x.rec.pin.every = 7; render(); await wait(100);
-      if (gs()[0] !== 'plants' || !s().querySelector('details[data-rc="plants"]').open) return 'FAIL an overdue group should come first and open: ' + gs();
+      if (gs()[0] !== 'home' || !s().querySelector('details[data-rc="home"]').open) return 'FAIL an overdue group should come first and open: ' + gs();
       s().querySelector('[data-x="rcmode"]').click(); await wait(100);
       const sel = s().querySelector('select[data-xc="reccat"][data-id="pin"]'); if (!sel) return 'FAIL ✎ shows no group picker';
-      sel.value = 'home'; sel.dispatchEvent(new Event('change', { bubbles: true })); await wait(100);
-      if (x.rec.pin.c !== 'home' || !s().querySelector('details[data-rc="home"] [data-jump="rec:pin"]')) return 'FAIL the group was not changed';
+      sel.value = 'other'; sel.dispatchEvent(new Event('change', { bubbles: true })); await wait(100);
+      if (x.rec.pin.c !== 'other' || !s().querySelector('details[data-rc="other"] [data-jump="rec:pin"]')) return 'FAIL the group was not changed';
       s().querySelector('[data-x="rcmode"]').click(); await wait(100); if (s().querySelector('select[data-xc="reccat"]')) return 'FAIL pickers still show';
       return true;
-    } finally { x.rec = JSON.parse(r0); RCED = false; save(); render() }
+    } finally { x.rec = JSON.parse(r0); if (rx0 === 'null') delete x.recx; else x.recx = JSON.parse(rx0); RCED = false; save(); render() }
   });
 
   await step('Overview › Calendar: each day shows everything inside the cell, 3+ of one kind fold into a line that opens, pilates on its days', async () => {
