@@ -223,6 +223,30 @@ module.exports = async function steps(mode, creds) {
     return (open && has && $('wgsdlg').hidden) || 'FAIL summary did not open, list or close';
   });
 
+  await step('work goals: freeze one (a note, a goal it waits for, a new blocker goal), under Frozen, unfrozen when the blocker is reached or deleted', async () => {
+    const L = wgL(), n0 = JSON.stringify(L), A = { id: 'smkA', b: 'ss', t: 'Smoke blocker', from: t }, B = { id: 'smkB', b: 'ss', t: 'Smoke frozen', from: t, by: '2026-12-20' };
+    const frz = async (id, by, txt) => { q(`[data-x="wgfz"][data-id="${id}"]`).click(); await wait(100); if ($('edlg').hidden) throw 'no freeze dialog'; q('#eext [data-ek="by"]').value = by; $('etext').value = txt; $('esave').click(); await wait(150) };
+    try {
+      L.push(A, B); WGED = true; await go('rhythm', 'work');
+      await frz('smkB', 'smkA', '');
+      if (!B.fz || B.fz.by !== 'smkA' || B.fz.d !== t) return 'FAIL not frozen by the goal: ' + JSON.stringify(B.fz);
+      if (!q('.wgfzs [data-jump="wg:smkB"]') || q('.wgcol > [data-jump="wg:smkB"]')) return 'FAIL the frozen goal is not under Frozen only';
+      if (!/waiting for “Smoke blocker”/.test(q('.wgfzs [data-jump="wg:smkB"]').textContent) || !/holds up “Smoke frozen”/.test(q('[data-jump="wg:smkA"]').textContent)) return 'FAIL blocker not shown';
+      if (calX('2026-12-20').some(e => e.j === 'wg:smkB')) return 'FAIL a frozen deadline is still in the calendar';
+      q('[data-x="wgmode"]').click(); await wait(100); if (!q('[data-x="wgthaw"][data-id="smkB"]') || q('[data-x="wgfz"][data-id="smkA"]')) return 'FAIL Unfreeze should show, ❄ only while editing';
+      q('[data-x="wgdone"][data-id="smkA"]').click(); await wait(250); if (!$('edlg').hidden) $('ecancel').click(); await wait(100);
+      if (B.fz || !q('.wgcol > [data-jump="wg:smkB"]') || !/Unfrozen: “Smoke frozen”/.test((q('.wgmsg') || {}).textContent || '')) return 'FAIL reaching the blocker did not unfreeze it';
+      q('[data-x="wgmode"]').click(); await wait(100);
+      await frz('smkB', 'new', 'Smoke new blocker'); const N = L.find(g => g.t === 'Smoke new blocker');
+      if (!N || N.b !== 'ss' || !B.fz || B.fz.by !== N.id) return 'FAIL a new blocker goal was not made';
+      q(`[data-x="wgdel"][data-id="${N.id}"]`).click(); await wait(100); q('#cbtns button').click(); await wait(150);
+      if (B.fz) return 'FAIL deleting the blocker did not unfreeze it';
+      await frz('smkB', '', 'Waiting for the printer'); if (!B.fz || B.fz.why !== 'Waiting for the printer' || B.fz.by) return 'FAIL note-only freeze';
+      if (!reportModel('2026-11').blocks.some(b => b.h === 'Work goals frozen' && b.items.some(i => /Waiting for the printer/.test(i)))) return 'FAIL not in the report';
+      q('[data-x="wgthaw"][data-id="smkB"]').click(); await wait(100); return !B.fz || 'FAIL Unfreeze did not work';
+    } catch (e) { return 'FAIL ' + e } finally { L.splice(0, L.length, ...JSON.parse(n0)); WGED = false; save(); render() }
+  });
+
   await step('reminders: grouped, and a post for today can be marked posted', async () => {
     cmsL().push({ id: 'smokepost', b: 'ss', t: 'Smoke test post', f: 'reel', d: t });
     await go('overview', 'today');
