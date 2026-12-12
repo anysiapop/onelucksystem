@@ -75,7 +75,7 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
 .acts{margin-bottom:10px}.actrow{display:flex;align-items:center;gap:6px;padding:3px 0;font:italic 400 16px 'Bodoni Moda',serif;color:var(--ink)}.actrow span{flex:1;min-width:0;overflow-wrap:anywhere}
 .addact{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--burg);font:italic 400 16px 'Bodoni Moda',serif;color:var(--ink);padding:4px 0;outline:none}.addact::placeholder{color:var(--mute)}
 .glass{width:22px;height:36px;border-radius:8px 8px 4px 4px}
-.dlg{position:fixed;inset:0;background:rgba(74,18,32,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}.dlg[hidden]{display:none}
+.dlg{position:fixed;inset:0;background:rgba(74,18,32,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}#cdlg{z-index:101}.seaph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.seath{width:64px;height:80px;object-fit:cover;border-radius:32px 32px 6px 6px}.seapb{display:flex;gap:14px;flex-wrap:wrap}.dlg[hidden]{display:none}
 .dbox{background:var(--card);border:1px solid var(--burg);padding:24px;max-width:440px;width:100%;border-radius:2px 2px 28px 2px}
 .dbox h3{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:26px;margin:0;color:var(--burg)}
 .dq{font-family:'Bodoni Moda',serif;font-style:italic;color:var(--mute);margin:6px 0 16px;overflow-wrap:anywhere}
@@ -179,7 +179,7 @@ h3.hist{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-s
 .sbox{max-width:480px;max-height:86vh;overflow:auto}.sbox h3{margin-bottom:12px}.tprev{height:110px;border-radius:14px;background-color:var(--bg);background-repeat:repeat;display:grid;place-items:center;color:var(--mute);font-size:13px;margin:6px 0 10px;border:1px solid var(--line)}
 .sbox .fl{display:flex}.sbox input[type=range]{flex:1;min-width:120px;padding:0;border:0;background:none}.sbox select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 14px;font:inherit;max-width:100%}
 .foot{display:flex;justify-content:center;margin-top:4px}.gear{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px 14px;border-radius:20px}.gear:hover{color:var(--burg);background:var(--pink2)}
-.rvsec{position:relative}.rvsec>.vibe{position:absolute;top:18px;right:22px;width:58px;margin:0;box-shadow:4px 4px 0 var(--pink);transform:rotate(3deg)}.rvsec>.rvl>p.mut:first-child{padding-right:76px}@media(max-width:700px){.rvsec>.vibe{top:14px;right:16px;width:50px}}.rgrp+.rgrp{margin-top:14px}
+.rvsec{position:relative}.rvsec>.vibe{position:absolute;top:18px;right:22px;width:58px;margin:0;box-shadow:4px 4px 0 var(--pink);transform:rotate(3deg)}.rvsec>.rvl>p.mut:first-child{padding-right:76px}@media(max-width:700px){.rvsec>.vibe{top:14px;right:16px;width:50px}}.rgrp+.rgrp{margin-top:14px}.rcg{border-top:1px solid var(--line);padding-top:8px}.rcg+.rcg{margin-top:6px}.rcg>summary.rgh{padding:6px 0}.rcn{font-style:normal;font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:400;margin-left:auto;color:var(--mute)}.rcn.late{color:var(--red)}.rctop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}.rcsel{display:block;margin-top:4px;font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .qxd{margin:0 0 10px;font-size:14px;color:var(--burg)}
 .mgl{list-style:none;margin:0;padding:0;counter-reset:mg}.mgl li{counter-increment:mg;display:flex;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.mgl li:first-child{border-top:1px solid var(--line)}
 .mgl li::before{content:counter(mg,upper-roman) '.';flex:none;min-width:2.4em;font:italic 400 14px 'Bodoni Moda',serif;color:var(--red)}
@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.12.2';
+const APP_VERSION='2026.12.12.3';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1093,10 +1093,23 @@ function recNew(row,v,ap){const L=recAll();if(L.some(r=>r[1].toLowerCase()===v.t
 function recDueN([id,,ev]){const r=X().rec[id]||{},t=today(),dn=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);if(isAp(id)&&r.appt)return dn(r.appt);const e=r.every??ev;if(!r.last||!e)return null;const d=new Date(r.last+'T00:00');d.setDate(d.getDate()+e);return dn(keyOf(d))}
 const todayFirst=(a,b)=>(recDueN(b)===0)-(recDueN(a)===0);
 function recGone(ap){const L=recAll().filter(r=>isAp(r[0])===ap&&!recOn(r[0]));return L.length?`<p class="mut">Removed: ${L.map(([id,l])=>`${l}${(X().rec[id]||{}).off?'':' (this month)'} <button class="qlink" data-x="recback" data-id="${id}">Bring back</button>`).join(' · ')}</p>`:''}
+/* Weekly care in groups (RECC): an item's group is x.rec[id].c, else guessed from its name (recCat). Groups with something due or overdue come first;
+   a group opens when something in it is due within 2 days, the others fold and say what is next (RCOPEN: opened or closed by hand, this visit only).
+   Inside a group the soonest due comes first. The ✎ at the top (RCED, this visit only) shows a group picker on each item. */
+const RECC=[['body','Body & beauty'],['home','Home'],['plants','Plants'],['other','Other']];
+const recCat=([id,l])=>{const c=(X().rec[id]||{}).c;if(RECC.some(q=>q[0]===c))return c;
+ return /plant|flower|garden|repot|fertili|balcony/i.test(l)?'plants':/hair|wax|nail|brow|lash|skin|face|mask|scrub|exfol|\btan|shav|teeth|tooth|body|massage|pedi|mani|epil/i.test(l)?'body'
+  :/bed|sheet|clean|fridge|vacuum|hoover|laundry|towel|dust|mop|bath|kitchen|oven|window|trash|\bbin|iron|closet|wardrobe|floor|wash|dish|toilet|sink|home|house/i.test(l)?'home':'other'};
+let RCED=false;const RCOPEN={};
+function recCare(){const L=recAll().filter(r=>!isAp(r[0])&&recOn(r[0])),dn=r=>{const n=recDueN(r);return n===null?1e9:n};
+ const G=RECC.map(([c,h])=>{const I=L.filter(r=>recCat(r)===c).sort((a,b)=>dn(a)-dn(b));return{c,h,I,due:I.filter(r=>dn(r)<=0).length,soon:I.some(r=>dn(r)<=2),nx:I.length?dn(I[0]):1e9}}).filter(g=>g.I.length).sort((a,b)=>(b.due>0)-(a.due>0));
+ return (L.length?`<div class="rctop"><span class="mut">${RCED?'Pick a group for each item':'Grouped by kind · what is due comes first'}</span><button class="mini${RCED?' on':''}" data-x="rcmode" aria-pressed="${RCED}" aria-label="${RCED?'Done changing groups':'Change groups'}">✎</button></div>`:'')
+  +G.map(g=>{const open=RCOPEN[g.c]??g.soon,tag=g.due?g.due+' due':g.nx<1e9?(g.nx===1?'next tomorrow':'next in '+g.nx+' days'):'';
+  return `<details class="rgrp rcg" data-rc="${g.c}"${open?' open':''}><summary class="rgh">${g.h} <span>${g.I.length}</span>${tag?`<em class="rcn${g.due?' late':''}">${tag}</em>`:''}</summary>${g.I.map(recRow).join('')}</details>`}).join('')}
 function recRow([id,l,ev]){const r=X().rec[id]||{},e=r.every??ev,last=r.last||'',ap=isAp(id),t=today(),toN=k=>Math.round((new Date(k+'T00:00')-new Date(t+'T00:00'))/864e5);let st='not logged yet',cls='',due=null;
  if(last){if(e){const d=new Date(last+'T00:00');d.setDate(d.getDate()+e);due=toN(keyOf(d));st=due<0?`${-due} days overdue`:due===0?'due today':`due in ${due} days`;cls=due<=0?'late':''}else st='set an interval'}
  if(ap){if(r.appt){const n=toN(r.appt);st=n<0?`was on ${fmD(r.appt)}${apAt(r)}: tap Done`:`booked ${n===0?'today':n===1?'tomorrow':fmD(r.appt)}${apAt(r)}${n>1?' · in '+n+' days':''}`;cls=n<0?'late':'booked'}else st=due===null?'not booked':due<=0?'time to book':`not booked · ${st}`}
- return `<div class="rr${ap?' ap':''} ${cls}" data-jump="rec:${id}"><span>${l}</span><em>${st}</em>${ap?`<label class="ev lst ap1">booked <input type="date" data-xc="recappt" data-id="${id}" value="${r.appt||''}" aria-label="${l}: appointment date"><input type="time" data-xc="recat" data-id="${id}" value="${r.at||''}"${r.appt?'':' disabled title="Set the date first"'} aria-label="${l}: appointment time${r.appt?'':' (set the date first)'}"></label>`:''}<label class="ev lst">last <input type="date" data-xc="reclast" data-id="${id}" value="${last}" max="${t}" aria-label="${l}: last done"></label><label class="ev">every <input type="number" min="0" data-xc="every" data-id="${id}" value="${e||''}" aria-label="Days between"> d</label><button class="mini wide" data-x="recdone" data-id="${id}" aria-label="${l}: done${ap?'':' today'}">${ap?'Done':'Today'}</button><button class="mini" data-x="recdel" data-id="${id}" aria-label="Remove ${l}">✕</button></div>`}
+ return `<div class="rr${ap?' ap':''} ${cls}" data-jump="rec:${id}"><span>${l}${RCED&&!ap?`<select class="rcsel" data-xc="reccat" data-id="${id}" aria-label="${l}: group">${RECC.map(([c,h])=>`<option value="${c}"${recCat([id,l])===c?' selected':''}>${h}</option>`).join('')}</select>`:''}</span><em>${st}</em>${ap?`<label class="ev lst ap1">booked <input type="date" data-xc="recappt" data-id="${id}" value="${r.appt||''}" aria-label="${l}: appointment date"><input type="time" data-xc="recat" data-id="${id}" value="${r.at||''}"${r.appt?'':' disabled title="Set the date first"'} aria-label="${l}: appointment time${r.appt?'':' (set the date first)'}"></label>`:''}<label class="ev lst">last <input type="date" data-xc="reclast" data-id="${id}" value="${last}" max="${t}" aria-label="${l}: last done"></label><label class="ev">every <input type="number" min="0" data-xc="every" data-id="${id}" value="${e||''}" aria-label="Days between"> d</label><button class="mini wide" data-x="recdone" data-id="${id}" aria-label="${l}: done${ap?'':' today'}">${ap?'Done':'Today'}</button><button class="mini" data-x="recdel" data-id="${id}" aria-label="Remove ${l}">✕</button></div>`}
 function phase(){const p=X().per,L=Math.max(20,Math.min(45,+p.len||28)),n=Math.round((new Date(today()+'T00:00')-new Date(p.start+'T00:00'))/864e5),day=((n%L)+L)%L+1,ov=L-14;let ph,hint;if(day<=5){ph='Menstrual';hint='Slow and restorative: gentle pilates, warm food, fewer commitments.'}else if(day<ov-1){ph='Follicular';hint='Energy is rising: start new things, plan, create.'}else if(day<=ov+1){ph='Ovulatory';hint='Peak social and visible energy: calls, launches, quality time.'}else{ph='Luteal';hint='Wind down and finish: steady routines, nourishing food, protect your calm.'}const nx=new Date(p.start+'T00:00');nx.setDate(nx.getDate()+L*(Math.floor(n/L)+1));return{day,L,ph,hint,ov,next:keyOf(nx)}}
 function routine(t,title){const k=tday(),past=k<today(),items=X().rt[t],m=(X().d[k]||{})[t]||{},hid=((X().d[k]||{}).rth||{})[t]||[];return `<div data-jump="rt:${t}"><h4>${title}${past?' · '+dShort(k):''}</h4>${items.map((it,i)=>hid.includes(it)?'':`<div class="it ${m[it]?'on':''}"><button class="tk" data-x="rtk" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Toggle"><i class="box">✓</i></button><span>${esc(it)}</span><button class="mini" data-x="redit" data-t="${t}" data-i="${i}" aria-label="Edit">✎</button><button class="mini" data-x="rdel" data-t="${t}" data-i="${i}" data-d="${k}" aria-label="Remove">✕</button></div>`).join('')}${hid.length?`<p class="mut">${past?"Not on this day":"Not today"}: ${hid.map(esc).join(', ')} <button class="qlink" data-x="rtback" data-t="${t}" data-d="${k}">Bring back</button></p>`:''}<div class="addrow"><input data-xe="radd" data-t="${t}" placeholder="Add a ritual…" aria-label="Add a ritual"></div></div>`}
 /* Health › Nervous system: what always holds (posture, elegance, slowness), and the Present Moment Manifesto, read like a blog post (manifesto.html, opens in place; its links lead back) */
@@ -1137,7 +1150,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.mat
   .catch(er=>{MEUP[k]=(er&&er.message)||'Upload failed. Please try again.';render()})});
 function tSelf(){const p=phase(),a=agg(MP()),y=agg(YP());
 return meSec()+sec('Morning & night',`<div class="cols">${routine('morning','Morning routine')}${routine('night','Night routine')}</div>`+strip([[a.mor,'mornings complete / month'],[a.ngt,'nights complete / month'],[y.mor,'mornings / year'],[y.ngt,'nights / year']]))
-+sec('Weekly care',recAll().filter(r=>!isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(false)+recAdd(false))
++sec('Weekly care',recCare()+recGone(false)+recAdd(false))
 +sec('Appointments',`<p class="mut">Book the date ahead; tap Done afterwards and the next one is counted from that day.</p>`+recAll().filter(r=>isAp(r[0])&&recOn(r[0])).sort(todayFirst).map(recRow).join('')+recGone(true)+recAdd(true),'','data-jump="appts"')
 +quotesSec()}
 /* --- Monthly bills (x.bills, x.bm), subscriptions (x.subs, x.sm) and monthly expenses (x.mexs, x.xm: mortgage, nails…): three separate lists
@@ -1745,12 +1758,15 @@ const SEA0={w:'Time for soups and teas, cozy books and TV shows. Candles, blanke
  f:'Back to a gentle rhythm: crisp walks, warm colours, new notebooks, baking, and the candles lit early again.'};
 let SEAUP={};
 const seaOf=m=>SEA.find(z=>z[3].includes(m)),seaGet=k=>({t:SEA0[k],...((X().sea||{})[k]||{})});
+/* the season's photo is added, changed and removed in the ✎ dialog only (#seaph, refreshed by seaSec while the dialog is open) */
+function seaPh(k){const q=seaGet(k);return `${q.path?`<img class="seath" src="${IMG.src(q.path)||BLANK}" alt="">`:''}<span class="seapb"><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button type="button" class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</span>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}`}
 function seaSec(){const nowM=+today().slice(5,7)-1,[k,n,fr,ms,c]=seaOf(YWSEL??nowM),q=seaGet(k),on=seaOf(nowM)[0]===k,MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const pic=q.path?`<figure class="vibe v-arch seapic stack-img"><img data-ipath="${esc(q.path)}" src="${IMG.src(q.path)||BLANK}" alt="${esc(n)}"></figure>`
-  :`<label class="vibe v-arch vph seapic stack-img"><span>${fr}<small>＋ Add a photo</small></span><input type="file" accept="image/*" data-seaimg="${k}" hidden></label>`;
+  :`<div class="vibe v-arch vph seapic stack-img" aria-hidden="true"><span>${fr}</span></div>`;
+ {const ph=document.getElementById('seaph');if(ph&&ph.dataset.k===k)ph.innerHTML=seaPh(k)}
  return sec('<small class="ywey">Les saisons · follows the wheel</small>The Season',`<div class="vwrap stack-m sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="vbody seab">`
   +`<p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?'<span class="seanow"> · now</span>':''}</p><h4 class="seat">${n}<span class="seafr">${fr}</span></h4><p class="seatx">${esc(q.t)}</p>`
-  +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</p>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}</div>${pic}</div>`,'seasec','data-jump="seasons"')}
+  +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button></p></div>${pic}</div>`,'seasec','data-jump="seasons"')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-seaimg]'))return;const k=el.dataset.seaimg,f=el.files&&el.files[0];el.value='';if(!f||!SEA0[k])return;
  if(f.size>MAX_UPLOAD){SEAUP[k]='That image is over 10 MB. Please choose a smaller one.';render();return}
  SEAUP[k]='Uploading…';render();
@@ -1970,13 +1986,14 @@ $('tabs').innerHTML=TABS.map(([id,l,dis])=>dis?`<span class="tab off" aria-disab
 $('subtabs').innerHTML=(SUBS[s.tab]||[]).map(([id,l])=>`<button class="stab ${sub===id?'on':''}" data-x="go" data-t="${s.tab}" data-s="${id}">${l}</button>`).join('');
 document.querySelectorAll('.lf').forEach(g=>g.classList.toggle('on',g.dataset.t===s.tab));
 $('ov-week').hidden=true;$('ov-prog').hidden=!(s.tab==='overview'&&sub==='progress');document.body.dataset.view=s.tab==='overview'?sub:'';
+{const on=s.tab==='overview'&&sub==='cal';if(on&&!CALON){const c=calS(),n=new Date();c.y=n.getFullYear();c.m=n.getMonth();c.sel=today()}CALON=on}
 $('ovx').innerHTML=s.tab==='overview'?(sub==='today'?tToday():sub==='cal'?tCal():sub==='week'?tWeek():sub==='goals'?tGoals():sub==='progress'?ovx('p'):''):'';
 $('xpane').innerHTML=s.tab==='stability'?(sub==='health'?tHealth():tFound()):s.tab==='belonging'?(sub==='self'?tSelf():tRel()):s.tab==='rhythm'?(sub==='work'?tWork():tEnjoy()):'';plVis(s.tab==='rhythm'&&sub!=='work')}
 /* --- Reminders & calendar --- */
 const LBL={rel_p:'Partner',rel_f:'Friends',rel_fam:'Family',rel_c:'Community',adv_t:'Trip',adv_g:'Getaway',fun_e:'Engagement',fun_a:'Fun activity',carcheck:'Car',bday:'Birthday'};
 const whenTxt=d=>d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'today':d===1?'tomorrow':`in ${d} days`;
 /* which folded reminder groups are open (this visit only), so a tap inside one does not close it */
-const RGOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rg)RGOPEN[d.dataset.rg]=d.open},true);
+const RGOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rg)RGOPEN[d.dataset.rg]=d.open;if(d&&d.dataset&&d.dataset.rc)RCOPEN[d.dataset.rc]=d.open},true);
 function reminders(){let R=[];const t=today(),n=new Date(t+'T00:00'),dd=k=>Math.round((new Date(k+'T00:00')-n)/864e5);
 recAll().forEach(([id,l,ev])=>{const r=X().rec[id]||{},e=r.every??ev;if(!recOn(id))return;
  if(isAp(id)&&r.appt){const d=dd(r.appt);if(d<=2)R.push({d,t:d<0?l+': mark the appointment done':l+' appointment'+apAt(r),go:['belonging','self'],a:['recdone',id,''],j:'rec:'+id});return}
@@ -2076,6 +2093,8 @@ function calX(k,t){const x=X(),O=[],P=o=>O.push(o),D=new Date(k+'T00:00'),M=k.sl
  return O}
 /* the period on day k: 'log' in the cycle started on the logged start day, 'est' in the cycles after it (an estimate), '' otherwise; 5 days each */
 const perOf=k=>{const p=X().per;if(!p||!p.start)return '';const L=Math.max(20,Math.min(45,+p.len||28)),n=Math.round((Date.parse(k+'T00:00:00Z')-Date.parse(p.start+'T00:00:00Z'))/864e5);return n<0||n%L>=5?'':n<L?'log':'est'};
+/* opening Overview › Calendar always shows this month with today chosen (CALON: the calendar was on screen at the last render) */
+let CALON=false;
 const calS=()=>X().cal=X().cal||{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()};
 function tCal(){const c=calS(),t=today(),first=new Date(c.y,c.m,1),dim=new Date(c.y,c.m+1,0).getDate(),lead=(first.getDay()+6)%7,ev={};
 Object.entries(X().lists).forEach(([k,L])=>L.forEach(it=>{if(!it.d||isMo(it.d))return;const q=it.rp?c.y+'-'+pad(c.m+1)+it.d.slice(7):it.d;if(lAt(it,q))(ev[q]=ev[q]||[]).push({t:it.t,k:'plan',lk:k,done:lDone(it,q)})}));
@@ -2158,7 +2177,7 @@ let epend=null;
 function editOpen(label,val,cb,date,ext,o){epend={cb,move:o&&o.move?o.move.fn:null};$('el').textContent=label;const mo=date!==undefined&&!!(o&&o.month),isM=mo&&isMo(date);
  $('edmode').hidden=!mo;$('edmode').value=isM?'m':'d';$('edate').hidden=date===undefined||isM;$('edate').value=isM?'':(date||'');$('emonth').hidden=!isM;$('emonth').value=isM?date:'';const LG=!!(o&&o.long);$('etext').hidden=LG;$('etxa').hidden=!LG;$('etext').value=LG?'':val;$('etxa').value=LG?val:'';$('etext').placeholder='';$('eq').textContent=(o&&o.title)||'Edit';
  $('eext').innerHTML=(ext||[]).map(f=>`<label${f.when?` data-when="${f.when}"`:''}>${esc(f.l)}${f.type==='select'?`<select data-ek="${f.k}">${f.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(f.v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ek="${f.k}" type="${f.type||'text'}" value="${esc(f.v??'')}"${f.min!=null?` min="${f.min}"`:''}${f.max!=null?` max="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.type==='number'?' step="any" inputmode="decimal"':''}>`}</label>`).join('')
-  +(o&&o.move?`<button type="button" class="pill emove" id="emove">${esc(o.move.l)}</button>`:'');eWhen();
+  +(o&&o.move?`<button type="button" class="pill emove" id="emove">${esc(o.move.l)}</button>`:'')+((o&&o.html)||'');eWhen();
  $('edlg').hidden=false;if(LG){const t=$('etxa');etxaFit();t.focus();t.setSelectionRange(t.value.length,t.value.length)}else{$('etext').focus();$('etext').select()}}
 function etxaFit(){const t=$('etxa');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+4,innerHeight*.55)+'px'}
 $('etxa').addEventListener('input',etxaFit);$('etxa').addEventListener('keydown',e=>{if(e.key==='Escape')editClose();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('esave').click()});
@@ -2439,6 +2458,7 @@ else if(n==='expall'){EXPOPEN=!(EXPOPEN||MV.exp);MV.exp=null;if(!EXPOPEN)EXPM=nu
 else if(n==='expm'){const M=(MV.exp||'').slice(0,7)||EXPM||MP();EXPOPEN=true;MV.exp=null;EXPM=+ds.n?mAdd(M,+ds.n):null}
 else if(n==='recdel'){const r=x_.rec[ds.id]=x_.rec[ds.id]||{},l=(recAll().find(q=>q[0]===ds.id)||[])[1]||'';askDel(l,[{l:'Only '+monthName(MP()),fn:()=>{const k=r.skip=r.skip||[];if(!k.includes(MP()))k.push(MP())}},{l:'Delete forever',fn:()=>{const L=x_.recx||[],j=L.findIndex(c=>c.id===ds.id);if(j>=0){L.splice(j,1);delete x_.rec[ds.id]}else r.off=1}}]);return}
 else if(n==='recback'){const r=x_.rec[ds.id];if(r){delete r.off;if(r.skip){r.skip=r.skip.filter(M=>M!==MP());if(!r.skip.length)delete r.skip}}}
+else if(n==='rcmode'){RCED=!RCED}
 else if(n==='recdone'){const r=(x_.rec[ds.id]=x_.rec[ds.id]||{});r.last=r.appt&&r.appt<=t?r.appt:t;delete r.appt;delete r.at}
 else if(n==='pnow'){x_.per.start=t}
 else if(n==='fish'){const q=bdy(t,true);q.fish=!q.fish}
@@ -2461,7 +2481,7 @@ else if(n==='chedit'){chOpen(ds.i);return}
 else if(n==='vibset'){SETT='look';vibMsg='';openSettings();setTimeout(()=>{const h=$('spics');if(h)h.scrollIntoView({block:'start'})},50);return}
 else if(n==='awrewset'){const A=(x_.chaw=x_.chaw||{}),c=chals().find(z=>z.id===ds.id);editOpen('Reward for '+((A[ds.id]||{}).n||(c&&c.n)||'this award'),(A[ds.id]||{}).d||'',v=>{(A[ds.id]=A[ds.id]||{}).d=v});return}
 else if(n==='ccx'){const g=ds.g;CCX.has(g)?CCX.delete(g):CCX.add(g);render();return}
-else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for',long:1});return}
+else if(n==='seaed'){const k=ds.k,z=SEA.find(q=>q[0]===k);if(!z)return;editOpen(z[1]+' · '+z[3].map(m=>MON[m]).join(', '),seaGet(k).t,v=>{const S_=x_.sea=x_.sea||{};S_[k]={...(S_[k]||{}),t:v}},undefined,undefined,{title:'What '+z[1].toLowerCase()+' is for',long:1,html:`<div id="seaph" class="seaph" data-k="${k}">${seaPh(k)}</div>`});return}
 else if(n==='searm'){const q=(x_.sea||{})[ds.k];if(!q||!q.path)return;askDel('the '+(SEA.find(z=>z[0]===ds.k)||['',''])[1].toLowerCase()+' photo',()=>{const p=q.path;delete q.path;setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='awrm'){const A=x_.chaw||{},a=A[ds.id];if(!a||!a.path)return;askDel('the photo for '+(a.n||'this award'),()=>{const p=a.path;delete a.path;if(!Object.keys(a).length)delete A[ds.id];setTimeout(()=>IMG.drop([p]),0)});return}
 else if(n==='chdel'){const L=x_.chal||[],c=L.find(z=>z.id===ds.i);if(!c)return;askDel(c.n,()=>{x_.chal=L.filter(z=>z!==c);const p=((x_.chaw||{})[c.id]||{}).path;if(x_.chaw)delete x_.chaw[c.id];if(p)setTimeout(()=>IMG.drop([p]))});return}
@@ -2547,6 +2567,7 @@ else if(n==='dwork'){/* sets the day's total; a cut comes off the business entri
 else if(n==='reg')x_.reg=v;
 else if(n==='recappt'){const r=(x_.rec[el.dataset.id]=x_.rec[el.dataset.id]||{});if(v&&okDay(v))r.appt=v;else{delete r.appt;delete r.at}}
 else if(n==='recat'){const r=(x_.rec[el.dataset.id]=x_.rec[el.dataset.id]||{});if(/^\d{2}:\d{2}$/.test(v)&&r.appt)r.at=v;else delete r.at}
+else if(n==='reccat'){if(RECC.some(q=>q[0]===v)){(x_.rec[el.dataset.id]=x_.rec[el.dataset.id]||{}).c=v;RCOPEN[v]=true}}
 else if(n==='every'){(x_.rec[el.dataset.id]=x_.rec[el.dataset.id]||{}).every=Math.max(0,+v||0)}
 else if(n==='pstart'){if(v)x_.per.start=v}
 else if(n==='plen')x_.per.len=Math.max(20,Math.min(45,+v||28));

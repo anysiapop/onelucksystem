@@ -437,7 +437,7 @@ module.exports = async function steps(mode, creds) {
     const it = cmsL()[n0]; if (!it || it.t !== 'Smoke one-time reel' || it.d !== D || it.f !== 'reel' || it.rp) return 'FAIL not saved as a one-time post: ' + JSON.stringify(it);
     try {
       if (UPD.typing()) return 'FAIL still counts as typing after adding';
-      const c = calS(), c0 = JSON.stringify(c); c.y = v.y; c.m = v.m; c.sel = D;
+      await go('overview', 'cal'); const c = calS(), c0 = JSON.stringify(c); c.y = v.y; c.m = v.m; c.sel = D;
       await go('overview', 'cal');
       if (!qa(`[data-x="cday"][data-d="${D}"] .cci`).some(e => /Smoke one-time reel/.test(e.textContent))) return 'FAIL the post is not inside the calendar day';
       const r = qa('.cdx').find(e => /Smoke one-time reel/.test(e.textContent)); if (!r) return 'FAIL not in the day details';
@@ -487,11 +487,37 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { x.cms = JSON.parse(c0); Object.assign(cmsV(), JSON.parse(v0)); CMUNDO = null; save(); render() }
   });
+  await step('Overview › Calendar: opening it always shows this month with today chosen', async () => {
+    await go('overview', 'today'); const c = calS(); c.y = 2026; c.m = 7; c.sel = '2026-08-14';
+    await go('overview', 'cal'); if (c.sel !== t || c.m !== 10 || c.y !== 2026) return 'FAIL opened on ' + c.sel + ' (' + c.y + '-' + (c.m + 1) + ')';
+    q('[data-x="cday"][data-d="2026-11-24"]').click(); await wait(100); if (c.sel !== '2026-11-24') return 'FAIL picking a day did not stay while on the calendar';
+    await go('overview', 'week'); await go('overview', 'cal'); return c.sel === t || 'FAIL reopening did not go back to today';
+  });
+
+  await step('Self: weekly care in groups (body, home, plants), due first, folded when nothing is close, a group picked with ✎', async () => {
+    const x = X(), r0 = JSON.stringify(x.rec);
+    try {
+      await go('belonging', 'self'); const s = () => secOf(/^Weekly care$/); if (!s()) return 'FAIL no Weekly care';
+      const gs = () => [...s().querySelectorAll('details.rcg')].map(d => d.dataset.rc);
+      for (const g of ['body', 'home', 'plants']) if (!gs().includes(g)) return 'FAIL no ' + g + ' group: ' + gs();
+      if (!s().querySelector('details[data-rc="plants"] [data-jump="rec:pin"]') || !s().querySelector('details[data-rc="body"] [data-jump="rec:wash"]')) return 'FAIL items in the wrong group';
+      if (s().querySelector('details.rcg [data-jump="rec:hair"]')) return 'FAIL an appointment is in weekly care';
+      (x.rec.pin = x.rec.pin || {}).last = '2026-11-20'; x.rec.pin.every = 7; render(); await wait(100);
+      if (gs()[0] !== 'plants' || !s().querySelector('details[data-rc="plants"]').open) return 'FAIL an overdue group should come first and open: ' + gs();
+      s().querySelector('[data-x="rcmode"]').click(); await wait(100);
+      const sel = s().querySelector('select[data-xc="reccat"][data-id="pin"]'); if (!sel) return 'FAIL ✎ shows no group picker';
+      sel.value = 'home'; sel.dispatchEvent(new Event('change', { bubbles: true })); await wait(100);
+      if (x.rec.pin.c !== 'home' || !s().querySelector('details[data-rc="home"] [data-jump="rec:pin"]')) return 'FAIL the group was not changed';
+      s().querySelector('[data-x="rcmode"]').click(); await wait(100); if (s().querySelector('select[data-xc="reccat"]')) return 'FAIL pickers still show';
+      return true;
+    } finally { x.rec = JSON.parse(r0); RCED = false; save(); render() }
+  });
+
   await step('Overview › Calendar: each day shows everything inside the cell, 3+ of one kind fold into a line that opens, pilates on its days', async () => {
     const x = X(), L = LST('fun_e'), n0 = L.length, D = '2026-11-24';
     try {
       L.push({ t: 'Smoke cell one', d: D }, { t: 'Smoke cell two', d: D }, { t: 'Smoke cell three', d: D }, { t: 'Smoke cell four', d: D });
-      const c = calS(); c.y = 2026; c.m = 10; CCX.clear(); await go('overview', 'cal');
+      await go('overview', 'cal'); const c = calS(); c.y = 2026; c.m = 10; CCX.clear(); await go('overview', 'cal');
       const cell = () => q(`[data-x="cday"][data-d="${D}"]`); if (!cell()) return 'FAIL no cell';
       if (cell().querySelector('.ccmore')) return 'FAIL the cell is still cut off with +n';
       const g = cell().querySelector('.ccg[data-x="ccx"]'); if (!g || !/plans/.test(g.textContent) || +g.textContent.match(/\d+/)[0] < 4) return 'FAIL plans not grouped: ' + (g && g.textContent);
@@ -512,7 +538,7 @@ module.exports = async function steps(mode, creds) {
       (x.wg = x.wg || []).push({ id: 'smkwg', b: 'vs', t: 'Smoke deadline', by: '2026-11-26' });
       (x.chal = x.chal || []).push({ id: 'smkch', n: 'Smoke challenge', k: 'pil', from: '2026-11-24', to: '2026-11-28', goal: 0 });
       x.per = { ...(x.per || {}), start: '2026-11-10', len: 28 };
-      const c = calS(); c.y = 2026; c.m = 10; c.sel = '2026-11-30'; CCX.clear(); await go('overview', 'cal');
+      await go('overview', 'cal'); const c = calS(); c.y = 2026; c.m = 10; c.sel = '2026-11-30'; CCX.clear(); await go('overview', 'cal');
       const has = (d, sel, re) => qa(`[data-x="cday"][data-d="${d}"] ${sel}`).some(e => re.test(e.textContent));
       if (!has('2026-11-26', '.cci.k-wg', /Smoke deadline/)) return 'FAIL no deadline on 26 Nov';
       if (!has('2026-11-24', '.cci.k-chal', /Smoke challenge/) || !has('2026-11-28', '.cci.k-chal', /Smoke challenge/)) return 'FAIL challenge start or last day missing';
@@ -551,15 +577,21 @@ module.exports = async function steps(mode, creds) {
       if (!/soups and teas/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL winter text';
       q('[data-x="seaed"][data-k="w"]').click(); await wait(100);
       if ($('edlg').hidden || $('etxa').hidden || !$('etext').hidden || !/soups/.test($('etxa').value)) return 'FAIL ✎ did not open the long field with the text';
+      if (q('.sea [data-seaimg], .sea [data-x="searm"]')) return 'FAIL photo buttons still show in the season';
+      if (!q('#edlg [data-seaimg="w"]')) return 'FAIL no photo button in the ✎ dialog';
       $('etxa').value = 'Smoke winter: soups, teas and films'; $('esave').click(); await wait(150);
       if ((x.sea || {}).w.t !== 'Smoke winter: soups, teas and films' || !/Smoke winter/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL text not saved';
       const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
       const blob = await new Promise(r => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([blob], 'winter.png', { type: 'image/png' }));
-      const inp = q('[data-seaimg="w"]'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      q('[data-x="seaed"][data-k="w"]').click(); await wait(100);
+      const inp = q('#edlg [data-seaimg="w"]'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
       if (!(await until(() => (x.sea.w || {}).path, 8000))) return 'FAIL photo not uploaded: ' + (SEAUP.w || '');
       await wait(100); if (!q('[data-jump="sea:w"] .seapic img')) return 'FAIL photo not shown';
-      q('[data-x="searm"][data-k="w"]').click(); await wait(100); q('#cbtns button').click(); await wait(150);
+      if (!q('#seaph img') || !q('#edlg [data-x="searm"][data-k="w"]')) return 'FAIL the ✎ dialog did not show the new photo';
+      q('#edlg [data-x="searm"][data-k="w"]').click(); await wait(100); q('#cbtns button').click(); await wait(150);
       if (x.sea.w.path) return 'FAIL photo not removed';
+      if ($('edlg').hidden || q('#seaph img')) return 'FAIL the ✎ dialog closed or still shows the photo';
+      $('ecancel') ? $('ecancel').click() : editClose(); await wait(50);
       const r = reportModel('2026-11').blocks.find(b => b.h === 'The season'); if (!r || !/^Fall: /.test(r.text)) return 'FAIL report: ' + JSON.stringify(r);
       const rw = reportModel('2026-12').blocks.find(b => b.h === 'The season'); if (!rw || !/Smoke winter/.test(rw.text)) return 'FAIL December report';
       return true;
