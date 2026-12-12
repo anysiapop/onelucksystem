@@ -572,6 +572,7 @@ module.exports = async function steps(mode, creds) {
       const yw = q('[data-jump="yearwheel"]'), ss = q('[data-jump="seasons"]'); if (!ss) return 'FAIL no Seasons section';
       if (!(yw.compareDocumentPosition(ss) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'FAIL Seasons is not under the Year Wheel';
       if (qa('.sea').length !== 1 || !q('.sea.on[data-jump="sea:f"]')) return 'FAIL expected only fall (30 Nov), marked as now';
+      if (!/100% through · day 91 of 91/.test(q('.sea.on .ywk').textContent) || !q('.sea.on .seapr')) return 'FAIL season progress: ' + q('.sea.on .ywk').textContent;
       q('[data-x="yw"][data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(150);
       if (qa('.sea').length !== 1 || !q('.sea[data-jump="sea:w"]') || q('.sea.on')) return 'FAIL January on the wheel does not show winter (not now)';
       if (!/soups and teas/.test(q('[data-jump="sea:w"] .seatx').textContent)) return 'FAIL winter text';

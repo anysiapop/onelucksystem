@@ -235,7 +235,7 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .ywseg{cursor:pointer;transform-origin:300px 300px;transition:transform .25s cubic-bezier(.4,0,.2,1),filter .25s ease}.ywseg path{stroke:#fbf4ea;stroke-width:2}.ywseg:hover{filter:brightness(1.07)}.ywseg.on{transform:scale(1.045)}.ywseg:focus{outline:none}.ywseg:focus-visible path{stroke:var(--ink);stroke-width:3}
 .ywseg text{font:500 19px Jost,sans-serif;letter-spacing:.14em;text-anchor:middle;dominant-baseline:central;pointer-events:none}.ywring{fill:none;stroke:var(--line);stroke-width:1}.ywdisc{fill:var(--card);stroke:var(--line);stroke-width:1}
 .ywce{font:500 12px Jost,sans-serif;letter-spacing:.3em;fill:var(--mute);text-anchor:middle}.ywcm{font:italic 400 36px 'Bodoni Moda',serif;fill:var(--burg);text-anchor:middle}.ywptr{fill:var(--red)}
-.sea{align-items:center}.seab{flex:1;min-width:0;border-top:3px solid var(--sc);padding-top:18px}
+.sea{align-items:center}.seab{flex:1;min-width:0;border-top:3px solid var(--sc);padding-top:18px;position:relative}.sea.on .seab{border-top-color:color-mix(in srgb,var(--sc) 20%,transparent)}.seapr{position:absolute;left:0;top:-3px;height:3px;background:var(--sc)}.seapr::after{content:'';position:absolute;right:-4px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--sc)}.seapc{color:var(--sc)}
 .xs h4.seat{margin:0 0 12px;font:italic 400 clamp(32px,3.6vw,44px)/1.05 'Bodoni Moda',serif;color:var(--sc)}
 .seafr{display:block;margin-top:6px;font:500 11px/1.4 Jost,sans-serif;font-style:normal;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
 .seanow{color:var(--red)}
@@ -528,7 +528,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.12.3';
+const APP_VERSION='2026.12.12.4';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1760,12 +1760,14 @@ let SEAUP={};
 const seaOf=m=>SEA.find(z=>z[3].includes(m)),seaGet=k=>({t:SEA0[k],...((X().sea||{})[k]||{})});
 /* the season's photo is added, changed and removed in the ✎ dialog only (#seaph, refreshed by seaSec while the dialog is open) */
 function seaPh(k){const q=seaGet(k);return `${q.path?`<img class="seath" src="${IMG.src(q.path)||BLANK}" alt="">`:''}<span class="seapb"><label class="qlink">${q.path?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-seaimg="${k}" hidden></label>${q.path?`<button type="button" class="qlink" data-x="searm" data-k="${k}">Remove photo</button>`:''}</span>${SEAUP[k]?`<p class="mut" role="status">${esc(SEAUP[k])}</p>`:''}`}
+/* how far through the season on now we are: {p (whole %), d (day of the season), n (days in it)}; the coloured line above it fills as it goes */
+function seaProg(ms){const T=new Date(today()+'T00:00'),y=T.getFullYear()-(ms[0]===11&&T.getMonth()<11?1:0),a=new Date(y,ms[0],1),b=new Date(y,ms[0]+3,1),n=Math.round((b-a)/864e5),d=Math.round((T-a)/864e5)+1;return{p:Math.min(100,Math.round(d/n*100)),d,n}}
 function seaSec(){const nowM=+today().slice(5,7)-1,[k,n,fr,ms,c]=seaOf(YWSEL??nowM),q=seaGet(k),on=seaOf(nowM)[0]===k,MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const pic=q.path?`<figure class="vibe v-arch seapic stack-img"><img data-ipath="${esc(q.path)}" src="${IMG.src(q.path)||BLANK}" alt="${esc(n)}"></figure>`
   :`<div class="vibe v-arch vph seapic stack-img" aria-hidden="true"><span>${fr}</span></div>`;
  {const ph=document.getElementById('seaph');if(ph&&ph.dataset.k===k)ph.innerHTML=seaPh(k)}
- return sec('<small class="ywey">Les saisons · follows the wheel</small>The Season',`<div class="vwrap stack-m sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="vbody seab">`
-  +`<p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?'<span class="seanow"> · now</span>':''}</p><h4 class="seat">${n}<span class="seafr">${fr}</span></h4><p class="seatx">${esc(q.t)}</p>`
+ return sec('<small class="ywey">Les saisons · follows the wheel</small>The Season',`<div class="vwrap stack-m sea${on?' on':''}" style="--sc:${c}" data-jump="sea:${k}"><div class="vbody seab">${on?`<i class="seapr" style="width:${seaProg(ms).p}%" aria-hidden="true"></i>`:''}`
+  +`<p class="ywk">${ms.map(m=>MS[m]).join(' · ')}${on?(g=>`<span class="seanow"> · now</span><span class="seapc"> · ${g.p}% through · day ${g.d} of ${g.n}</span>`)(seaProg(ms)):''}</p><h4 class="seat">${n}<span class="seafr">${fr}</span></h4><p class="seatx">${esc(q.t)}</p>`
   +`<p class="seaact"><button class="mini" data-x="seaed" data-k="${k}" aria-label="Change what ${n} is for">✎</button></p></div>${pic}</div>`,'seasec','data-jump="seasons"')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-seaimg]'))return;const k=el.dataset.seaimg,f=el.files&&el.files[0];el.value='';if(!f||!SEA0[k])return;
  if(f.size>MAX_UPLOAD){SEAUP[k]='That image is over 10 MB. Please choose a smaller one.';render();return}
