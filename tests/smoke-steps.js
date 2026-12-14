@@ -598,6 +598,25 @@ module.exports = async function steps(mode, creds) {
       return true;
     } finally { if (w0 === undefined) delete d.work; else d.work = w0; save(); render() }
   });
+  await step('Bills: the price changes every month (empty each new month, last month as a hint); expenses keep theirs; ✎ switches', async () => {
+    const x = X(), b0 = JSON.stringify(x.bills), x0 = JSON.stringify(x.mexs || []), bm0 = JSON.stringify(x.bm || {}), xm0 = JSON.stringify(x.xm || {});
+    try {
+      const M = MP(), N = mAdd(M, 1);
+      x.bills.push({ id: 'bsmk', n: 'Smoke power', a: 2000, due: 10, since: M, from: today(), j: 'half' });
+      (x.mexs = x.mexs || []).push({ id: 'xsmk', n: 'Smoke rent', a: 9000, due: 5, since: M, from: today() });
+      const rb = kRec('bill', M); rb.bsmk = { n: 'Smoke power', a: 2000, due: 10, paid: '' };
+      const rx = kRec('mex', M); rx.xsmk = { n: 'Smoke rent', a: 9000, due: 5, paid: '' };
+      rb.bsmk.a = 2350;
+      if (kMonth('bill', N).bsmk.a !== null) return 'FAIL next month copied the bill amount';
+      if (kMonth('mex', N).xsmk.a !== 9000) return 'FAIL the expense did not keep its amount';
+      const html = kRow('bill', N, kMonth('bill', N), 'bsmk', today());
+      if (!/placeholder="last 2,350"/.test(html) || !/enter this month/.test(html)) return 'FAIL no hint of last month';
+      if (kTotals('bill', N).na < 1) return 'FAIL amounts to enter not counted';
+      x.bills.find(z => z.id === 'bsmk').pr = 's';
+      if (kMonth('bill', N).bsmk.a !== 2350) return 'FAIL a same-price bill did not carry its amount';
+      return true;
+    } finally { x.bills = JSON.parse(b0); x.mexs = JSON.parse(x0); x.bm = JSON.parse(bm0); x.xm = JSON.parse(xm0); save(); render() }
+  });
   await step('Year: the Season under the Year Wheel follows the month on the wheel, now marked, text edited in a long field with ✎, a photo added and removed, in the report', async () => {
     const x = X(), s0 = JSON.stringify(x.sea || null);
     try {
