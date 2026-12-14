@@ -217,6 +217,17 @@ body.plon .wrap{padding-bottom:84px}body.plon .updbar{bottom:calc(78px + env(saf
 .mermph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 4px 4px;background:var(--pink2)}
 .mermph{display:grid;place-items:center;border:1px dashed var(--burg);cursor:pointer;color:var(--burg);font-size:13px;opacity:.75}.mermph:hover,.mermph:focus-within{opacity:1}
 .mermact{margin:4px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.meadd{display:flex;gap:10px;flex-wrap:wrap}
+.tiki{margin:22px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tikib{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 4px;border:0;background:none;cursor:pointer;color:var(--burg);font:italic 400 24px/1.2 'Bodoni Moda',serif;text-align:left}
+.tikib i{font:300 26px Jost,sans-serif;font-style:normal;color:var(--red)}.tikib:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tikin{padding:4px 4px 26px;max-width:760px}
+.tikit{margin:0 0 22px;font:italic 400 20px/1.5 'Bodoni Moda',serif;color:var(--red)}
+.tikin h5{margin:22px 0 10px;font:500 11px/1.4 Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+.tikil{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tikil li{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:2px solid var(--red)}
+.tikil b{font:italic 400 19px 'Bodoni Moda',serif;color:var(--burg)}.tikil span{font-size:15px;line-height:1.6}
+.tikig{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}.tikig p,.tikin>p:not(.tikit):not(.tikip){margin:0;font-size:15.5px;line-height:1.75}
+.tikip{margin:0;font:italic 400 26px/1.35 'Bodoni Moda',serif;color:var(--burg)}
+@media(max-width:700px){.tikig{grid-template-columns:1fr}.tikib{font-size:21px}.tikip{font-size:22px}}
 .memb{margin:26px 0 0}.membx{margin:16px 0 0}.membf{margin:0}.membf img{display:block;width:100%;height:auto;border-radius:4px 4px 18px 4px;box-shadow:0 10px 30px rgba(74,18,32,.12)}.membph{aspect-ratio:2/1;border-radius:4px 4px 18px 4px;max-width:520px}
 .metag small{display:inline-block;margin-left:12px;font:500 11px Jost,sans-serif;letter-spacing:.28em;color:var(--mute);vertical-align:.25em}
 .mebed{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:32px 0 0;padding:38px 26px 44px}
@@ -528,7 +539,7 @@ body.plon .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#u
 const SUPABASE_URL='https://ntykppywmhdxrpdfwsow.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_KrYWq06RV0i7XHwgqjqYMA_mGgWr4yc';
 /* App version: bump it together with version.json on every change (see CLAUDE.md). */
-const APP_VERSION='2026.12.14.1';
+const APP_VERSION='2026.12.14.2';
 
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const HAB=[['pilates','Pilates'],['work','Work on the businesses'],['fish','Fish oil & pill']];
@@ -1126,7 +1137,16 @@ return sec('Cycle',vwrap(`<div class="pbar" aria-hidden="true">${seg.map(s=>`<i 
    tapping it, ✕ on a picture. The moodboard (mb) stays folded under Moodboard until opened (MEMB, this visit only). */
 const ME0={v:3,ft:1,n:'Tiki',e:'🎀',tag:'Graceful & Parisian bold pop muse',ab:'GP BPM',g:[{h:'Style',l:['French editorial']},{h:'Fashion trademarks',l:['Hoops','Rings','Sunglasses','Styled hair','Lipstick','Coats','A base with pop details']},{h:'Main interests',l:['Fashion','Design','Books','Romanticizing life']}],ph:[]};
 const MEN=7,MEBED=[[-7,10],[4,-8],[-3,6],[2,16],[7,-2],[-5,8],[3,-6]];
-let MEED=false,MEUP={},MEMB=false;
+let MEED=false,MEUP={},MEMB=false,MECK=false;
+/* The Tiki Cocktail 🍒: inside the moodboard, under its image, folded until opened (MECK, this visit only) */
+const TIKI={tag:'Shaken, not flattened. Served with bangs.',ing:[['Jeanne Damas','the French bangs, the undone chic, the girl who turns her taste into a brand'],['Audrey Hepburn','the clean lines, the grace, the soft heart'],['Lorelai Gilmore','the chatter, the spark, the joy over tiny things'],['Margita Stefanović','the music, the cool mystery, the artist who doesn’t need to explain herself']],
+ out:'French bangs, a soft black and off-white outfit, and then bam, one cherry red thing that steals the show. Elegant like Audrey, a little undone like Jeanne, with an edge of Margita. You move nimbly, probably on your bike, humming something, looking put together without looking like you tried too hard.',
+ inn:'A Lorelai engine: warm, stubborn, proud and thrilled that the Christmas lights are up. Underneath sits a Margita room, where the music lives and things get felt deeply. Audrey keeps the manners, and Jeanne says, “Lovely, now make it yours.”',
+ poster:'She hums. She sparkles. She has a system for it. 🎀'};
+const tikiHtml=()=>`<div class="tiki"><button class="tikib" data-x="mytiki" aria-expanded="${MECK}"><span>The Tiki Cocktail 🍒</span><i aria-hidden="true">${MECK?'−':'+'}</i></button>${MECK?`<div class="tikin"><p class="tikit">${TIKI.tag}</p>`
+ +`<h5>The ingredients</h5><ul class="tikil">${TIKI.ing.map(([n,d])=>`<li><b>${n}</b><span>${d}</span></li>`).join('')}</ul>`
+ +`<div class="tikig"><div><h5>On the outside</h5><p>${TIKI.out}</p></div><div><h5>On the inside</h5><p>${TIKI.inn}</p></div></div>`
+ +`<h5>Your film poster</h5><p class="tikip">${TIKI.poster}</p></div>`:''}</div>`;
 function meV3(m){if(m.v!==2)return m;if(!m.ft){m.ft=1;const G=m.g=m.g||[];if(!G.some(g=>g.h==='Fashion trademarks'))G.splice(Math.min(1,G.length),0,JSON.parse(JSON.stringify(ME0.g[1])))}
  m.v=3;m.n=m.n||'Tiki';m.e=m.e||'🎀';m.ab=m.t||'GP BPM';delete m.t;m.ph=(m.rm||[]).map(r=>r.path||null).filter(Boolean).slice(0,MEN);delete m.rm;return m}
 const meGet=()=>{const m=X().me;return m&&m.v===3?m:ME0},meOwn=()=>{const x=X();if(x.me&&x.me.v===2)meV3(x.me);if(!x.me||x.me.v!==3)x.me=JSON.parse(JSON.stringify(ME0));return x.me};
@@ -1141,7 +1161,7 @@ function meSec(){meMig();const m=meGet(),ed=MEED,P=m.ph||[],mb=(a,l,extra='')=>`
   +(m.tag||m.ab?`<p class="metag">${esc(m.tag||'')}${m.ab?`<small>${esc(m.ab)}</small>`:''}</p>`:'')
   +`<div class="megr">${(m.g||[]).map((g,i)=>`<div class="meg"><h4><span>${esc(g.h)}</span>${ed?`<span>${mb('mygr','Change '+g.h,`data-i="${i}"`)}✎</button>${mb('mydel','Delete '+g.h,`data-i="${i}"`)}✕</button></span>`:''}</h4><ul>${(g.l||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div>`
   +`<div class="mebed">${[...Array(MEN).keys()].map(pic).join('')}</div>${up.length?`<p class="mut" role="status">${esc(up[0])}</p>`:''}`
-  +`<div class="memb"><button class="pill" data-x="mymb" aria-expanded="${MEMB}">${MEMB?'Close the moodboard':'Moodboard'}</button>${MEMB?`<div class="membx">${m.mb?`<figure class="membf"><img data-ipath="${esc(m.mb)}" src="${IMG.src(m.mb)||BLANK}" alt="My moodboard"></figure>${ed?`<p class="mermact"><label class="qlink">Change the moodboard<input type="file" accept="image/*" data-meimg="mb" hidden></label><button class="qlink" data-x="mymbrm">Remove it</button></p>`:''}`:`<label class="mermph membph"><span>＋ Add the moodboard</span><input type="file" accept="image/*" data-meimg="mb" hidden></label>`}${MEUP.mb?`<p class="mut" role="status">${esc(MEUP.mb)}</p>`:''}</div>`:''}</div>`
+  +`<div class="memb"><button class="pill" data-x="mymb" aria-expanded="${MEMB}">${MEMB?'Close the moodboard':'Moodboard'}</button>${MEMB?`<div class="membx">${m.mb?`<figure class="membf"><img data-ipath="${esc(m.mb)}" src="${IMG.src(m.mb)||BLANK}" alt="My moodboard"></figure>${ed?`<p class="mermact"><label class="qlink">Change the moodboard<input type="file" accept="image/*" data-meimg="mb" hidden></label><button class="qlink" data-x="mymbrm">Remove it</button></p>`:''}`:`<label class="mermph membph"><span>＋ Add the moodboard</span><input type="file" accept="image/*" data-meimg="mb" hidden></label>`}${MEUP.mb?`<p class="mut" role="status">${esc(MEUP.mb)}</p>`:''}${tikiHtml()}</div>`:''}</div>`
   +(ed?`<p class="meadd"><button class="pill" data-x="myadd">Add a part</button></p>`:'')
   +`</div></section>`}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-meimg]'))return;const k=el.dataset.meimg,mb=k==='mb',i=mb?-1:+k.slice(1),f=el.files&&el.files[0];el.value='';if(!f||(!mb&&!(i>=0&&i<MEN)))return;
@@ -2438,6 +2458,7 @@ if(n.startsWith('apl')){aplClick(n,ds);return}
 if(n==='mytog'){MEED=!MEED;render();const e=document.querySelector('[data-x="mytog"]');if(e)e.focus();return}
 if(n==='myhd'){const m=meGet();editOpen('Nickname',m.n,(v,_,ex)=>{const o=meOwn();o.n=v;o.e=ex.e||'';o.tag=ex.tag||'';o.ab=ex.ab||''},undefined,[{l:'Emoji',k:'e',v:m.e},{l:'Who I am, in a few words',k:'tag',v:m.tag},{l:'In short',k:'ab',v:m.ab}],{title:'Me'});return}
 if(n==='mypdel'){const i=+ds.i;if(!(meGet().ph||[])[i])return;askDel('this picture',()=>{const P=meOwn().ph,p=P[i];P[i]=null;setTimeout(()=>IMG.drop([p]),0)});return}
+if(n==='mytiki'){MECK=!MECK;render();const e=document.querySelector('[data-x="mytiki"]');if(e)e.focus();return}
 if(n==='mymb'){MEMB=!MEMB;render();const e=document.querySelector('[data-x="mymb"]');if(e)e.focus();return}
 if(n==='mymbrm'){if(!meGet().mb)return;askDel('the moodboard',()=>{const o=meOwn(),p=o.mb;delete o.mb;setTimeout(()=>IMG.drop([p]),0)});return}
 if(n==='mygr'||n==='myadd'){const i=+ds.i,g=n==='mygr'?(meGet().g||[])[i]:{h:'',l:[]};if(!g)return;

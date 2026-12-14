@@ -125,6 +125,10 @@ module.exports = async function steps(mode, creds) {
       put(mi, 'mb.png');
       if (!(await until(() => X().me.mb, 8000))) return 'FAIL moodboard not uploaded: ' + (MEUP.mb || '');
       await wait(100); if (!q('.membf img')) return 'FAIL moodboard not shown';
+      { const ti = q('.membx .tiki'); if (!ti || !(q('.membf').compareDocumentPosition(ti) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'FAIL The Tiki Cocktail is not under the moodboard image';
+        if (!/The Tiki Cocktail 🍒/.test(ti.textContent) || q('.tikin')) return 'FAIL the cocktail is not folded';
+        q('[data-x="mytiki"]').click(); await wait(80); if (!q('.tikin') || !/Jeanne Damas/.test(q('.tikin').textContent) || !/She hums/.test(q('.tikin').textContent)) return 'FAIL the cocktail does not open';
+        q('[data-x="mytiki"]').click(); await wait(80); if (q('.tikin')) return 'FAIL the cocktail does not fold'; }
       q('[data-x="mymbrm"]').click(); await wait(50); q('#cbtns button').click(); await wait(150);
       if (X().me.mb) return 'FAIL moodboard not removed';
       const r = reportModel(MP()).blocks.find(b => b.h === 'Me');
