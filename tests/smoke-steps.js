@@ -353,23 +353,29 @@ module.exports = async function steps(mode, creds) {
     return (ok && stays) || `FAIL opened on ${s.tab} › ${s.sub}, or it kept forcing Today`;
   });
 
-  await step('no-spend: a day with nothing logged counts; Reminders ask about yesterday (Add spending / No spend)', async () => {
-    const x = X(), y = '2026-11-29', keep = x.exp.filter(e => e.d === y); x.exp = x.exp.filter(e => e.d !== y);
+  await step('no-spend: a day with nothing logged counts; Still to fill in asks for it (No spend / Add spending), not Reminders', async () => {
+    const x = X(), y = '2026-11-29', keep = x.exp.filter(e => e.d === y), s0 = SPD0, mf = x.mustFrom; x.exp = x.exp.filter(e => e.d !== y);
     if (!x.exp.length) x.exp.push({ d: '2026-11-01', a: 100 });
-    await go('overview', 'today');
-    if (!nsDay(y)) return 'FAIL yesterday with nothing logged is not a no-spend day';
-    const row = () => qa('.rgrp .it').find(r => /Yesterday’s spending/.test(r.textContent));
-    if (!row()) return 'FAIL Reminders do not ask about yesterday';
-    row().querySelector('[data-x="expy"]').click(); await wait(100);
-    if (!/Adding for/.test(q('[data-jump="qexp"]').textContent)) return 'FAIL the quick expense is not set to yesterday';
-    const a = q('[data-jump="qexp"] [data-ea]'); a.value = '250'; q('[data-jump="qexp"] [data-x="expadd"]').click(); await wait(100);
-    const e = x.exp.find(z => z.d === y); if (!e || e.a !== 250) return 'FAIL not added for yesterday: ' + JSON.stringify(e);
-    if (row() || nsDay(y) || QXD) return 'FAIL still asking, still no-spend, or still set to yesterday';
-    x.exp = x.exp.filter(z => z.d !== y); render(); await wait(50);
-    row().querySelector('[data-x="rem"][data-a="nsy"]').click(); await wait(100);
-    const ok = x.exp.some(z => z.d === y && z.a === 0) && !row() && nsDay(y);
-    x.exp = x.exp.filter(z => z.d !== y).concat(keep); render();
-    return ok || 'FAIL "No spend" did not confirm it';
+    try {
+      SPD0 = '2026-11-01'; if (!mf || mf > y) x.mustFrom = y;
+      await go('overview', 'today');
+      if (!nsDay(y)) return 'FAIL yesterday with nothing logged is not a no-spend day';
+      if (qa('.rgrp .it').some(r => /spending/i.test(r.textContent))) return 'FAIL Reminders still ask about spending';
+      const miss = q('[data-jump="missed"]');
+      if (!miss || ![...miss.querySelectorAll('.it')].some(r => r.querySelector('[data-d="' + y + '"]') && /Spending/.test(r.textContent))) return 'FAIL Still to fill in does not list the day’s spending';
+      miss.querySelector('[data-x="fillday"][data-d="' + y + '"]').click(); await wait(150);
+      const ns = q('[data-x="dnsp"][data-d="' + y + '"]'); if (!ns) return 'FAIL no "No spend" on the day panel';
+      ns.click(); await wait(100);
+      if (!x.exp.some(z => z.d === y && z.a === 0) || mustOpen(y).some(m => m.f === 'spend') || !nsDay(y)) return 'FAIL "No spend" did not fill it in';
+      if (q('[data-x="dnsp"][data-d="' + y + '"]')) return 'FAIL the panel did not update after "No spend"';
+      x.exp = x.exp.filter(z => z.d !== y); render(); await wait(80);
+      q('[data-x="expy"][data-k="' + y + '"]').click(); await wait(120);
+      if (!/Adding for/.test(q('[data-jump="qexp"]').textContent)) return 'FAIL the quick expense is not set to that day';
+      const a = q('[data-jump="qexp"] [data-ea]'); a.value = '250'; q('[data-jump="qexp"] [data-x="expadd"]').click(); await wait(100);
+      const e = x.exp.find(z => z.d === y); if (!e || e.a !== 250) return 'FAIL not added for that day: ' + JSON.stringify(e);
+      if (mustOpen(y).some(m => m.f === 'spend') || nsDay(y)) return 'FAIL still asking, or still no-spend';
+      return true;
+    } finally { SPD0 = s0; x.mustFrom = mf; TDAY = null; QXD = null; x.exp = x.exp.filter(z => z.d !== y).concat(keep); save(); render() }
   });
 
   await step('reminders: no pilates challenge line (it is on the Today card)', async () => {
@@ -612,6 +618,10 @@ module.exports = async function steps(mode, creds) {
       const html = kRow('bill', N, kMonth('bill', N), 'bsmk', today());
       if (!/placeholder="last 2,350"/.test(html) || !/enter this month/.test(html)) return 'FAIL no hint of last month';
       if (kTotals('bill', N).na < 1) return 'FAIL amounts to enter not counted';
+      rb.bsmk.a = 2350; const old = kRec('bill', N); old.bsmk.a = 2350; const bv = x.bvmig; delete x.bvmig; bvMig(); const was = x.bvmig; x.bvmig = bv;
+      if (was && kMonth('bill', N).bsmk.a !== null) return 'FAIL an amount copied into the month ahead was not emptied';
+      if (was && kMonth('mex', N).xsmk.a !== 9000) return 'FAIL the expense ahead was emptied';
+      delete x.bm[N].bsmk;
       x.bills.find(z => z.id === 'bsmk').pr = 's';
       if (kMonth('bill', N).bsmk.a !== 2350) return 'FAIL a same-price bill did not carry its amount';
       return true;
